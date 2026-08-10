@@ -364,6 +364,16 @@
       ]
     },
     {
+      "id": "workspace-results-audit",
+      "path": "/workspace/results/audit",
+      "title": "Indicator Completeness Audit",
+      "section": "workspace",
+      "state": "local-functional",
+      "audiences": [
+        "signed-in"
+      ]
+    },
+    {
       "id": "workspace-result-detail",
       "path": "/workspace/results/:resultId",
       "title": "Result Record",

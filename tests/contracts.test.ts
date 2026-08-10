@@ -1,8 +1,14 @@
+import { createHash } from "node:crypto";
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import sitemap from "../src/sitemap.json";
-import { decodeAiText, extractText } from "../src/services/ai";
+import {
+  AI_DATA_SOURCE,
+  AI_DATA_SOURCE_STORAGE_KEY,
+  decodeAiText,
+  extractText
+} from "../src/services/ai";
 import { findRoute, routePatternMatches } from "../src/routing";
 import { apiMessage, apiMessageCoverage } from "../src/api-i18n";
 import { OPEN_GRANTS, OPEN_GRANT_THEMES, openGrantById, openGrantHref } from "../src/data/open-grants";
@@ -36,6 +42,13 @@ import {
 } from "../src/lib/ai/starterIdeas";
 
 const root = path.resolve(import.meta.dirname, "..");
+
+describe("AI source defaults", () => {
+  test("starts new and migrated sessions in the Innovation Library corpus", () => {
+    expect(AI_DATA_SOURCE).toBe("innovation_library");
+    expect(AI_DATA_SOURCE_STORAGE_KEY).toBe("sgp-klp-ai-source-v2");
+  });
+});
 
 describe("route contract", () => {
   test("declares unique route ids and paths", () => {
@@ -367,12 +380,18 @@ describe("generated data contract", () => {
   test("contains validated, checksummed build artifacts", async () => {
     const provenance = JSON.parse(await readFile(path.join(root, "public/generated/provenance.json"), "utf8")) as {
       schemaVersion: string;
-      sources: Array<{ artifact: string; sha256: string; records: number; validation: string }>;
+      sources: Array<{ artifact: string; sha256: string; sourceSha256: string; bytes: number; records: number; validation: string }>;
     };
     expect(provenance.schemaVersion).toBe("sgp-klp-mvp-provenance-v1");
     expect(provenance.sources.length).toBeGreaterThanOrEqual(8);
     expect(provenance.sources.every((source) => source.validation === "passed")).toBe(true);
     expect(provenance.sources.every((source) => /^[a-f0-9]{64}$/.test(source.sha256))).toBe(true);
+    expect(provenance.sources.every((source) => /^[a-f0-9]{64}$/.test(source.sourceSha256))).toBe(true);
+    for (const source of provenance.sources) {
+      const artifact = await readFile(path.join(root, "public/generated", source.artifact));
+      expect(source.bytes).toBe(artifact.length);
+      expect(source.sha256).toBe(createHash("sha256").update(artifact).digest("hex"));
+    }
     expect(provenance.sources.find((source) => source.artifact.includes("projects.runtime"))?.records).toBe(30753);
     expect(provenance.sources.find((source) => source.artifact.includes("archive-index"))?.records).toBeGreaterThan(29000);
   });

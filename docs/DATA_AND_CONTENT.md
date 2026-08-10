@@ -14,10 +14,12 @@ manifest records:
 | Country content profiles | 139 |
 | Editorial index | 3,316 |
 | Archive knowledge index | 29,384 |
+| Indicator completeness audit | 30,122 matched rows |
 
 `public/generated/provenance.json` also includes schema version, validation
-state, and SHA-256 hashes. `npm run validate:data` is the executable contract
-for the packaged artifacts.
+state, packaged-artifact SHA-256 hashes, and separate upstream-source hashes.
+`npm run validate:data` recalculates every packaged checksum and byte count as
+the executable contract for the generated artifacts.
 
 The open-grant list in `src/data/open-grants.ts` is curated MVP metadata. Treat
 deadlines, eligibility, funding values, and agency ownership as demonstration
@@ -45,7 +47,7 @@ npm run check
 Alternatively set `SGP_PIPELINE_API` to the pipeline's API export directory.
 The sync command validates inputs, copies only runtime artifacts, prepares the
 knowledge indexes, and updates provenance. Review record-count changes and
-source hashes before committing them.
+both packaged-artifact and source hashes before committing them.
 
 The application must remain deployable from this repository alone. Never add a
 runtime fetch to a developer filesystem path or a sibling checkout.

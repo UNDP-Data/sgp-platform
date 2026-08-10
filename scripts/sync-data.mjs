@@ -12,8 +12,10 @@ const output = path.join(root, "public/generated");
 const portfolioSource = path.join(pipelineApi, "dashboard-runtime");
 const archiveSource = path.join(pipelineApi, "archive-browser/static");
 const editorialSource = path.join(pipelineRoot, "03_Outputs/site_archive/output/sgp_full_site/content");
+const indicatorAuditSource = path.join(pipelineRoot, "03_Outputs/indicator_audit/latest/audit-dashboard.json");
 const portfolioOutput = path.join(output, "portfolio");
 const knowledgeOutput = path.join(output, "knowledge");
+const auditsOutput = path.join(output, "audits");
 const manifest = { schemaVersion: "sgp-klp-mvp-provenance-v1", generatedAt: new Date().toISOString(), sources: [] };
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
@@ -34,8 +36,26 @@ async function copyValidated(relative, validate, count) {
     artifact: `portfolio/${relative}`,
     source: path.relative(root, source),
     sha256: sha256(buffer),
+    sourceSha256: sha256(buffer),
     bytes: buffer.length,
     records: count(value),
+    validation: "passed"
+  });
+}
+
+async function copyIndicatorAudit() {
+  const { value, buffer } = await readJson(indicatorAuditSource);
+  if (value?.schemaVersion !== "sgp-indicator-completeness-audit-v1") throw new Error("Indicator audit has an unsupported schema");
+  if (!value.summary?.population || !value.summary?.completeness || !value.breakdowns?.country) throw new Error("Indicator audit is incomplete");
+  await mkdir(auditsOutput, { recursive: true });
+  await copyFile(indicatorAuditSource, path.join(auditsOutput, "indicator-completeness.json"));
+  manifest.sources.push({
+    artifact: "audits/indicator-completeness.json",
+    source: path.relative(root, indicatorAuditSource),
+    sha256: sha256(buffer),
+    sourceSha256: sha256(buffer),
+    bytes: buffer.length,
+    records: Number(value.summary.source?.indicator_rows_matched || 0),
     validation: "passed"
   });
 }
@@ -122,7 +142,8 @@ async function compileArchive() {
   manifest.sources.push({
     artifact: "knowledge/archive-index.json",
     source: path.relative(root, archiveSource),
-    sha256: sha256(Buffer.concat(sourceBuffers)),
+    sha256: sha256(encoded),
+    sourceSha256: sha256(Buffer.concat(sourceBuffers)),
     bytes: encoded.length,
     records: payload.items.length,
     validation: "passed"
@@ -239,7 +260,8 @@ async function compileEditorial() {
   manifest.sources.push({
     artifact: "knowledge/editorial-index.json",
     source: path.relative(root, editorialSource),
-    sha256: sha256(Buffer.concat(sourcePayloads.map((item) => item.buffer))),
+    sha256: sha256(encoded),
+    sourceSha256: sha256(Buffer.concat(sourcePayloads.map((item) => item.buffer))),
     bytes: encoded.length,
     records: stories.length + videos.length + publications.length + photos.length,
     validation: "passed"
@@ -256,7 +278,9 @@ await Promise.all([
   copyValidated("geo/world-countries.geojson", geoValue, (value) => value.features.length),
   copyValidated("geo/authoritative-provenance.json", objectValue, () => 1),
   compileArchive(),
-  compileEditorial()
+  compileEditorial(),
+  copyIndicatorAudit()
 ]);
+manifest.sources.sort((a, b) => a.artifact.localeCompare(b.artifact));
 await writeFile(path.join(output, "provenance.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`Synced ${manifest.sources.length} validated artifacts to ${path.relative(process.cwd(), output)}`);

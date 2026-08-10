@@ -149,7 +149,7 @@ bypasses record permissions, validation, evidence or audit history.
 | Figma screen | Operational contract represented |
 | --- | --- |
 | NC Prepare Annual Monitoring Report | Cycle context, project selection, evidence readiness, contribution review, duplication controls, and submission gates |
-| NC Project Results and Evidence | Indicator values, qualitative results, project-linked evidence, completion documents, and controlled completion gates |
+| NC Project Results and Evidence | Indicator values, qualitative results, project-linked evidence, completion documents, controlled completion gates, and a denominator-driven completeness audit |
 | CPMT Proposals and Decisions | Portfolio exception queue, lifecycle evidence, approval-date checks, signed-MoA activation, and decision readiness |
 | CPMT Grants and Delivery | Delivery progress, enterprise financial reconciliation, variances, and controlled corrections |
 | CPMT Results and AMR | Country readiness, project-to-indicator traceability, evidence coverage, and validation decisions |

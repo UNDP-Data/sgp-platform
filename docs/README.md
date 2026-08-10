@@ -34,4 +34,4 @@ focused implementation and operating instructions. Changes to behavior,
 routes, deployment, data contracts, or operational assumptions must update the
 central reference and the applicable focused document in the same pull
 request. `npm run docs:check` validates this index, local links, deployment
-files, stale repository references, and alignment with the 99-pattern sitemap.
+files, stale repository references, and alignment with the 100-pattern sitemap.

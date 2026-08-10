@@ -1,5 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AI_DATA_SOURCE,
+  AI_DATA_SOURCE_STORAGE_KEY,
   AI_RUNTIME_ENABLED,
   extractText,
   getAiStatus,
@@ -64,9 +66,9 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
   const [scopeLabel, setScopeLabel] = useState("General SGP knowledge");
   const [dataSource, setDataSource] = useState<AiDataSource>(() => {
     try {
-      const stored = localStorage.getItem("sgp-klp-ai-source");
-      return stored === "innovation_library" || stored === "projects" || stored === "all" ? stored : "all";
-    } catch { return "all"; }
+      const stored = localStorage.getItem(AI_DATA_SOURCE_STORAGE_KEY);
+      return stored === "innovation_library" || stored === "projects" || stored === "all" ? stored : AI_DATA_SOURCE;
+    } catch { return AI_DATA_SOURCE; }
   });
   const controller = useRef<AbortController | null>(null);
   const scopeRef = useRef(DEFAULT_SCOPE);
@@ -107,7 +109,7 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
   }, [dataSource]);
 
   useEffect(() => {
-    try { localStorage.setItem("sgp-klp-ai-source", dataSource); } catch { /* Continue without persistence. */ }
+    try { localStorage.setItem(AI_DATA_SOURCE_STORAGE_KEY, dataSource); } catch { /* Continue without persistence. */ }
   }, [dataSource]);
 
   const stop = () => controller.current?.abort();

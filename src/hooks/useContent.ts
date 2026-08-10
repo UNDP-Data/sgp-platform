@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { loadArchiveItems, loadEditorialIndex, loadProjects, type ArchiveItem, type EditorialIndex } from "../services/content";
+import { loadArchiveItems, loadEditorialIndex, loadIndicatorAudit, loadProjects, type ArchiveItem, type EditorialIndex, type IndicatorAuditPayload } from "../services/content";
 import type { ProjectRecord } from "../lib/data/schema";
 
 type ResourceState<T> = {
@@ -58,6 +58,7 @@ function useCachedResource<T>(resource: ReturnType<typeof createCachedResource<T
 const archiveResource = createCachedResource<ArchiveItem[]>(loadArchiveItems);
 const projectResource = createCachedResource<ProjectRecord[]>(loadProjects);
 const editorialResource = createCachedResource<EditorialIndex>(loadEditorialIndex);
+const indicatorAuditResource = createCachedResource<IndicatorAuditPayload>(loadIndicatorAudit);
 
 export function useArchive() {
   const { data, ...state } = useCachedResource(archiveResource);
@@ -72,4 +73,9 @@ export function useProjects() {
 export function useEditorial() {
   const { data, ...state } = useCachedResource(editorialResource);
   return { editorial: data, ...state };
+}
+
+export function useIndicatorAudit() {
+  const { data, ...state } = useCachedResource(indicatorAuditResource);
+  return { audit: data, ...state };
 }

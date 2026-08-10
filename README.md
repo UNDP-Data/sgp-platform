@@ -16,7 +16,7 @@ testing; GitHub Pages still deploys the static frontend only.
 
 - Repository: `UNDP-Data/sgp-platform`
 - Deployment target: `https://undp-data.github.io/sgp-platform/`
-- Runtime route catalogue: 99 patterns
+- Runtime route catalogue: 100 patterns
 - Locales: English, Portuguese, French, Spanish, Russian, Chinese, and Arabic
 - Node.js: 22 (versions 22 through 24 are accepted)
 - Hosting: GitHub Pages through GitHub Actions
@@ -92,7 +92,8 @@ required. For the full release and rollback procedure, see
 
 The deployed app never reads a sibling repository. Runtime data is packaged
 under `public/generated/` and includes checksums in
-`public/generated/provenance.json`.
+`public/generated/provenance.json`. Each entry distinguishes the packaged
+artifact checksum from its upstream source checksum.
 
 To refresh from a compatible pipeline checkout:
 

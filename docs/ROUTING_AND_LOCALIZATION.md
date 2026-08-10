@@ -2,7 +2,7 @@
 
 ## Route contract
 
-`src/sitemap.json` is the canonical 99-pattern route catalogue.
+`src/sitemap.json` is the canonical 100-pattern route catalogue.
 `scripts/generate-runtime-sitemap.mjs` creates
 `src/runtime-sitemap.json` during build. Unknown paths resolve to the
 application not-found screen, while documented legacy paths redirect to their
@@ -47,6 +47,7 @@ their parent operational area:
 /workspace/monitoring
 /workspace/monitoring/:monitoringId
 /workspace/results
+/workspace/results/audit
 /workspace/results/:resultId
 /workspace/amr
 /workspace/amr/:amrId

@@ -58,6 +58,7 @@
     { "id": "workspace-monitoring", "path": "/workspace/monitoring", "title": "Monitoring and Field Visits", "section": "workspace", "state": "local-functional", "audiences": ["signed-in"] },
     { "id": "workspace-monitoring-detail", "path": "/workspace/monitoring/:monitoringId", "title": "Monitoring Record", "section": "workspace", "state": "local-functional", "audiences": ["signed-in"] },
     { "id": "workspace-results", "path": "/workspace/results", "title": "Results", "section": "workspace", "state": "local-functional", "audiences": ["signed-in"] },
+    { "id": "workspace-results-audit", "path": "/workspace/results/audit", "title": "Indicator Completeness Audit", "section": "workspace", "state": "local-functional", "audiences": ["signed-in"] },
     { "id": "workspace-result-detail", "path": "/workspace/results/:resultId", "title": "Result Record", "section": "workspace", "state": "local-functional", "audiences": ["signed-in"] },
     { "id": "workspace-amr", "path": "/workspace/amr", "title": "Results and AMR", "section": "workspace", "state": "local-functional", "audiences": ["signed-in"] },
     { "id": "workspace-amr-detail", "path": "/workspace/amr/:amrId", "title": "AMR Submission", "section": "workspace", "state": "local-functional", "audiences": ["signed-in"] },

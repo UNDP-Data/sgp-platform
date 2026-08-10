@@ -3,7 +3,8 @@ export const AI_RUNTIME_ENABLED = TEMPORARY_BACKEND_ENABLED || Boolean(import.me
 export const AI_API_BASE = import.meta.env.VITE_SGP_AI_API_BASE
   || (TEMPORARY_BACKEND_ENABLED ? "/api/sgp-ai" : "https://sea-ai-api.azurewebsites.net/pages/sgp-ai");
 export type AiDataSource = "innovation_library" | "projects" | "all";
-export const AI_DATA_SOURCE: AiDataSource = "all";
+export const AI_DATA_SOURCE: AiDataSource = "innovation_library";
+export const AI_DATA_SOURCE_STORAGE_KEY = "sgp-klp-ai-source-v2";
 export type AiUiLocale = "en" | "pt" | "fr" | "es" | "ru" | "zh" | "ar";
 
 function apiEndpoint(path: string) {

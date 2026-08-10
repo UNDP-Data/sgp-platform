@@ -38,6 +38,63 @@ export type EditorialIndex = {
   stories: EditorialStory[]; videos: EditorialVideo[]; publications: EditorialPublication[]; photos: EditorialPhoto[];
 };
 
+export type IndicatorAuditBreakdown = {
+  country?: string;
+  region?: string;
+  phase?: string | number;
+  status?: string;
+  focal_area?: string;
+  portfolio_projects: number;
+  eligible_projects: number;
+  projects_with_indicators: number;
+  project_reporting_coverage_pct: number | null;
+  target_due_projects: number;
+  target_complete_projects: number;
+  target_completeness_pct: number | null;
+  achievement_due_projects: number;
+  achievement_complete_projects: number;
+  achievement_completeness_pct: number | null;
+  fully_complete_projects: number;
+  fully_complete_pct: number | null;
+  quality_issue_count: number;
+  eligible_grant_amount_usd: number;
+};
+
+export type IndicatorAuditPayload = {
+  schemaVersion: "sgp-indicator-completeness-audit-v1";
+  generatedAt: string;
+  summary: {
+    audit_date: string;
+    policy: { name: string; version: number; formal_requirement_rule_count: number };
+    source: {
+      projects: number; indicator_rows_extracted: number; indicator_projects: number;
+      indicator_rows_matched: number; indicator_rows_unmatched: number; indicator_join_rate_pct: number | null;
+      audit_rows_after_denominator_join: number; kind: string; path: string; fields_exposed: Record<string, boolean>;
+    };
+    population: {
+      portfolio_projects: number; eligible_projects: number; excluded_projects: number;
+      exclusion_reasons: Record<string, number>; target_due_projects: number; achievement_due_projects: number;
+    };
+    completeness: {
+      projects_with_indicator_reporting: number; project_reporting_coverage_pct: number | null;
+      target_complete_projects: number; target_completeness_pct: number | null;
+      achievement_complete_projects: number; achievement_completeness_pct: number | null;
+      operationally_complete_projects: number; operational_completeness_pct: number | null;
+      formal_requirements_status: "configured" | "not_configured";
+      formal_requirements_assessable_projects: number; formal_requirements_complete_projects: number;
+      formal_requirements_complete_pct: number | null;
+    };
+    field_quality: Record<string, string | number | null>;
+    quality_issues: { total: number; by_severity: Record<string, number>; by_code: Record<string, number>; projects_with_issues: number };
+    interpretation: Record<string, string>;
+  };
+  breakdowns: Record<"country" | "region" | "phase" | "status" | "focal_area", IndicatorAuditBreakdown[]>;
+  topIssues: Array<{
+    severity: string; code: string; message: string; project_number: string; project_title: string;
+    country: string; region: string; phase: string | number; status: string; indicator_key: string; indicator_label: string;
+  }>;
+};
+
 type CompactTable<T> = { fields: Array<keyof T>; rows: unknown[][] };
 
 function asset(path: string) {
@@ -76,6 +133,10 @@ export async function loadProjects() {
 
 export async function loadProvenance() {
   return fetchJson<{ generatedAt: string; sources: Array<{ artifact: string; records: number; sha256: string }> }>("generated/provenance.json");
+}
+
+export async function loadIndicatorAudit() {
+  return fetchJson<IndicatorAuditPayload>("generated/audits/indicator-completeness.json");
 }
 
 export function normalizedSearch(value: unknown) {

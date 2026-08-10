@@ -72,7 +72,8 @@ Temporary backend
 Portfolio, map, archive, and editorial data are generated before deployment and
 committed under `public/generated/`. Browser loaders fetch those files from the
 configured Vite base path. `public/generated/provenance.json` records source
-artifact names, record counts, validation state, and SHA-256 hashes.
+artifact names, record counts, validation state, packaged-artifact SHA-256
+hashes, and separate upstream-source hashes.
 
 Images are served locally. Responsive images use generated WebP variants and
 `OptimizedImage`; public-directory URLs pass through `publicAssetUrl` at the

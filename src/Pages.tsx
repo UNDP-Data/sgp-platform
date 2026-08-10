@@ -30,6 +30,7 @@ const PortfolioDashboard = lazy(() => import("./PortfolioDashboard").then((modul
 const OpenGrantsExplorer = lazy(() => import("./components/OpenGrantsExplorer").then((module) => ({ default: module.OpenGrantsExplorer })));
 const OpenGrantPage = lazy(() => import("./components/OpenGrantsExplorer").then((module) => ({ default: module.OpenGrantPage })));
 const LearningWorkspace = lazy(() => import("./workspace/LearningWorkspace").then((module) => ({ default: module.LearningWorkspace })));
+const IndicatorAuditWorkspace = lazy(() => import("./workspace/IndicatorAuditWorkspace").then((module) => ({ default: module.IndicatorAuditWorkspace })));
 
 type Opportunity = { id: string; slug: string; title: string; summary: string; managingAgency: string; agencyLabel: string; countries: string[]; regions: string[]; themes: string[]; eligibilitySummary: string; resourceIds: string[]; operationalDestination: string; externalUrl?: string; prototype: boolean };
 type Resource = { id: string; title: string; summary: string; resourceType: string; sourceLabel: string; language: string; year: number; themes: string[]; lifecycleStages: string[]; rightsLabel: string; prototype: boolean };
@@ -850,7 +851,8 @@ export function WorkspacePage({ path, role, saved }: { path: string; role: Role;
   const workspace = workspaceConfigForRole(role);
   const isDetail = path.split("/").length > 3;
   const activeNavItem = workspace.nav.find((item) => navigationHrefIsActive(item.href, path));
-  const routeTitle = sitemap.routes.find((item) => isDetail ? item.path.startsWith(`/workspace/${section}/:`) : item.path === path)?.title;
+  const routeTitle = sitemap.routes.find((item) => item.path === path)?.title
+    || sitemap.routes.find((item) => isDetail && item.path.startsWith(`/workspace/${section}/:`))?.title;
   const title = section === "overview" ? "Overview" : isDetail ? routeTitle || activeNavItem?.label || section.replace(/-/g, " ") : activeNavItem?.label || routeTitle || section.replace(/-/g, " ");
   const operatingRole = operationalRole(role);
   const allRoleRecords = useWorkflowStore((state) => state.records);
@@ -862,7 +864,8 @@ export function WorkspacePage({ path, role, saved }: { path: string; role: Role;
     : `${activeNavItem?.description || workspace.intro} Records remain assignment scoped, lifecycle validated and fully auditable.`;
   const definition = WORKFLOW_DEFINITIONS[section as WorkflowSection];
   let content: ReactNode;
-  if (definition) content = <WorkflowRoute section={section as WorkflowSection} recordId={isDetail ? recordId : undefined} role={role} pageLabel={activeNavItem?.label} pageDescription={activeNavItem?.description} />;
+  if (section === "results" && recordId === "audit") content = <Suspense fallback={<Loading label="Loading indicator audit" />}><IndicatorAuditWorkspace /></Suspense>;
+  else if (definition) content = <WorkflowRoute section={section as WorkflowSection} recordId={isDetail ? recordId : undefined} role={role} pageLabel={activeNavItem?.label} pageDescription={activeNavItem?.description} />;
   else if (section === "support" && operatingRole) content = <SupportWorkspace role={operatingRole} requestId={isDetail ? recordId : undefined} />;
   else if (section === "learning") content = <Suspense fallback={<Loading label="Loading learning courses" />}><LearningWorkspace key={role} role={role} /></Suspense>;
   else if (section === "saved") content = <><div className="workspace-section-head"><h2>Saved and AI History</h2><p>Saved platform items and permitted conversations share one account area while retaining separate tabs.</p></div><div className="admin-tool-tabs" role="tablist" aria-label="Saved and AI History views"><button className={savedTab === "items" ? "active" : ""} type="button" role="tab" aria-selected={savedTab === "items"} onClick={() => setSavedTab("items")}>Saved items</button><button className={savedTab === "ai" ? "active" : ""} type="button" role="tab" aria-selected={savedTab === "ai"} onClick={() => setSavedTab("ai")}>AI Chat History</button></div>{savedTab === "items" ? <><div className="workspace-summary"><div><span>Knowledge resources</span><strong>{saved.length}</strong></div><div><span>Open grants</span><strong>1</strong></div><div><span>Stories and templates</span><strong>2</strong></div></div><AppLink href="/knowledge/saved" className="button button--secondary">Open saved knowledge</AppLink></> : assistant.messages.length ? <div className="chat-history-list"><article><Sparkles /><div><strong>Current Ask SGP conversation</strong><p>{assistant.messages.filter((item) => item.role === "user").at(-1)?.content || "Cited SGP knowledge conversation"}</p><small>{assistant.messages.length} messages · filtered to the active account scope</small></div><AppLink href="/knowledge/studio">Reopen</AppLink></article></div> : <Empty title="No saved conversations yet" body="Questions asked in AI Knowledge Studio will appear here when permitted by the active account scope." />}</>;

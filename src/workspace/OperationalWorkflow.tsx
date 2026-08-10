@@ -1,5 +1,5 @@
 import {
-  ArrowLeft, ArrowRight, CheckCircle2, Download, FileText, History, MessageSquare, Paperclip,
+  ArrowLeft, ArrowRight, BarChart3, CheckCircle2, Download, FileText, History, MessageSquare, Paperclip,
   Plus, RotateCcw, Save, Search, ShieldCheck, Trash2, Upload
 } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -117,6 +117,7 @@ export function OperationalQueue({ section, role, pageLabel, pageDescription }: 
     <div className="workspace-section-head workflow-queue-head">
       <div><h2>{definition.plural}</h2><p>{definition.intro}</p></div>
       <div className="workflow-head-actions">
+        {section === "results" && <AppLink className="button button--secondary" href="/workspace/results/audit"><BarChart3 /> Audit completeness</AppLink>}
         <button className="button button--secondary" type="button" onClick={exportRecords}><Download /> Export</button>
         {canCreateWorkflowRecord(section, role) && <button className="button button--primary" type="button" onClick={create}><Plus /> New {definition.singular}</button>}
       </div>
