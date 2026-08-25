@@ -1,20 +1,20 @@
 {
   "schemaVersion": "sgp-klp-mvp-provenance-v1",
-  "generatedAt": "2026-08-07T21:38:10.511Z",
+  "generatedAt": "2026-08-23T01:31:14.729Z",
   "sources": [
     {
       "artifact": "audits/indicator-completeness.json",
       "source": "../SGP-Data-Pipeline/03_Outputs/indicator_audit/latest/audit-dashboard.json",
-      "sha256": "2ac72e51e69b938225a23bc487f5a7d3b86ce027d05710667a5e065e5a1d41e5",
+      "sha256": "338ac67ad01a4cb5c19c2c912fdc8f534e7b2419b1abdac7cf663d27f2eb74de",
       "sourceSha256": "2ac72e51e69b938225a23bc487f5a7d3b86ce027d05710667a5e065e5a1d41e5",
-      "bytes": 384186,
+      "bytes": 100575,
       "records": 30122,
       "validation": "passed"
     },
     {
       "artifact": "knowledge/archive-index.json",
       "source": "../SGP-Data-Pipeline/00_API/archive-browser/static",
-      "sha256": "fb2ef9069671791a0ce027db47ca9fdbc3dc5747c0c83d59e2b993ff679c812b",
+      "sha256": "962fac969cd265715f683560bebe38c721db5181321cc6aa305a0c9ade19e866",
       "sourceSha256": "d99ae7ba8ceeafe4618d05fcd5109e9dfc25533e3bd2b76535ac7172b8c05d07",
       "bytes": 12221907,
       "records": 29384,
@@ -23,7 +23,7 @@
     {
       "artifact": "knowledge/editorial-index.json",
       "source": "../SGP-Data-Pipeline/03_Outputs/site_archive/output/sgp_full_site/content",
-      "sha256": "7c722f19cb3810e8fc1915a903f51913c585d349a3cf1498b81b42652bc0de02",
+      "sha256": "63706a05058a1de958cbcd6d116f1b1f3465be4e27bec13ad6cce409a4ae3bcb",
       "sourceSha256": "bc7e8b312c59636451a0650396af54e675f9cbb08e798ce072740594a8ab1ff6",
       "bytes": 5070834,
       "records": 3316,

@@ -1,0 +1,7 @@
+﻿programme_code,country_iso2,programme_name,region_code,operating_model,active_from,active_to,legacy_alias,is_synthetic
+DEMO-AFG,AF,Demo Afghanistan Country Programme,AP,STANDARD,2025-07-01,,Afghanistan,True
+DEMO-ALB,AL,Demo Albania Country Programme,ECIS,STANDARD,2025-07-01,,Albania,True
+DEMO-BEN,BJ,Demo Benin Country Programme,AFRICA,STANDARD,2025-07-01,,Benin,True
+DEMO-GHA,GH,Demo Ghana Country Programme,AFRICA,STANDARD,2025-07-01,,Ghana,True
+DEMO-NPL,NP,Demo Nepal Country Programme,AP,STANDARD,2025-07-01,,Nepal,True
+DEMO-PER,PE,Demo Peru Country Programme,LAC,STANDARD,2025-07-01,,Peru,True

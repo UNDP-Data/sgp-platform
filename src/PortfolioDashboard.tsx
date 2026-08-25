@@ -19,10 +19,10 @@ import * as d3 from "d3";
 import { memo, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WorldChoropleth, type WorldGeo } from "./components/WorldChoropleth";
-import { computeProjectMetrics, metricValue } from "./lib/aggregation/metrics";
+import { computeProjectMetrics } from "./lib/aggregation/metrics";
 import { buildRuntimeAggregates } from "./lib/aggregation/aggregateData";
 import { planLocalQuery, type AiQueryPlan, type AllowedFilterValues } from "./lib/ai/localQueryPlanner";
-import { metricLabels, moneyMetrics, sgpRegionOptions, sgpViewTabs } from "./lib/dashboard/config";
+import { sgpRegionOptions, sgpViewTabs } from "./lib/dashboard/config";
 import {
   buildCountryGroupRows,
   clampNumber,
@@ -56,16 +56,21 @@ import { formatMoney, formatNumber } from "./lib/viz/formatters";
 import { replaceUrlSilently } from "./lib/browser/navigation";
 
 function GlobalTooltip() {
-  const [tooltip, setTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [tooltip, setTooltip] = useState<{ text: string; x: number; y: number; placement: "above" | "below" } | null>(null);
   const rafRef = useRef<number | null>(null);
-  const nextTooltipRef = useRef<{ text: string; x: number; y: number } | null>(null);
+  const nextTooltipRef = useRef<{ text: string; x: number; y: number; placement: "above" | "below" } | null>(null);
 
   useEffect(() => {
     const show = (text: string, x: number, y: number) => {
+      const viewportPadding = 12;
+      const tooltipWidth = Math.min(304, Math.max(0, window.innerWidth - viewportPadding * 2));
+      const halfWidth = tooltipWidth / 2;
+      const placement = y >= 88 ? "above" : "below";
       nextTooltipRef.current = {
         text,
-        x: clampNumber(x, 96, Math.max(96, window.innerWidth - 96)),
-        y: clampNumber(y, 72, Math.max(72, window.innerHeight - 24))
+        x: clampNumber(x, viewportPadding + halfWidth, window.innerWidth - viewportPadding - halfWidth),
+        y: placement === "above" ? y - 12 : y + 12,
+        placement
       };
       if (rafRef.current != null) return;
       rafRef.current = window.requestAnimationFrame(() => {
@@ -75,6 +80,7 @@ function GlobalTooltip() {
     };
     const readTooltip = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return null;
+      if (target.closest('[data-global-tooltip="off"]')) return null;
       const element = target.closest("[data-tooltip], button[aria-label], [role='button'][aria-label], input[aria-label], select[aria-label], summary[aria-label]");
       if (!element) return null;
       const text =
@@ -135,7 +141,7 @@ function GlobalTooltip() {
   if (!tooltip || typeof document === "undefined") return null;
   return createPortal(
     <div
-      className="global-tooltip"
+      className={`global-tooltip global-tooltip--${tooltip.placement}`}
       role="tooltip"
       style={{
         left: tooltip.x,

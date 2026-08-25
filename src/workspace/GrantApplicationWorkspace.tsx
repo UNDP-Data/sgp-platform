@@ -6,9 +6,14 @@ import {
 import {
   type ChangeEvent, type CSSProperties, type FormEvent, useCallback, useEffect, useMemo, useRef, useState
 } from "react";
+import { ActionResultMessage } from "../components/ActionResultMessage";
 import { AppLink } from "../components/AppLink";
 import { Empty } from "../components/PagePrimitives";
 import { useAssistant } from "../contexts/AssistantContext";
+import { replaceUrlSilently } from "../lib/browser/navigation";
+import { applicationSubmissionReadiness, authorizationContextForState, operationalSnapshotForRole, type OperationalState } from "../operations/operationalData";
+import { LinkedDocumentsPanel } from "../operations/OperationsWorkspace";
+import { useOperationalStore } from "../operations/operationalStore";
 import {
   DEFAULT_BUDGET_ROWS, DEFAULT_DOCUMENT_CHECKLIST, DEFAULT_RESULT_ROWS, DEFAULT_RISK_ROWS,
   DEFAULT_WORKPLAN_ROWS, GRANT_APPLICATION_SECTIONS, grantApplicationProgress, parseStructuredRows,
@@ -16,12 +21,17 @@ import {
   type BudgetRow, type DocumentChecklistItem, type GrantApplicationField, type GrantApplicationSectionId,
   type ResultRow, type RiskRow, type WorkplanRow
 } from "./grantApplicationModel";
-import { canEditWorkflowRecord, type WorkflowValue } from "./workflowDefinitions";
+import { canEditWorkflowRecord, type OperationalRole, type WorkflowValue } from "./workflowDefinitions";
 import { useWorkflowActions } from "./workflowBackend";
-import { type WorkflowAttachment, type WorkflowNote, useWorkflowStore } from "./workflowStore";
+import {
+  accountRoleForOperationalRole, canonicalWorkflowLinks, recordForRole, type WorkflowAttachment, type WorkflowNote,
+  reviewerAssignedApplicationVersionId, reviewerAssignmentOperationalState, reviewerFrozenOperationalState, useWorkflowStore, workflowRecordForRoleView
+} from "./workflowStore";
+import { WorkflowDataStatus } from "./WorkflowDataStatus";
 
 type SaveState = "Saved" | "Unsaved changes" | "Saving" | "Save failed";
 type ResultState = { tone: "success" | "error"; message: string } | null;
+const EMPTY_WORKFLOW_NOTES: WorkflowNote[] = [];
 
 function uid(prefix: string) {
   const value = typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -81,20 +91,41 @@ function FieldControl({ field, value, disabled, onChange }: {
   return <input type={field.type} min={field.type === "number" ? 0 : undefined} value={String(value ?? "")} disabled={disabled} onChange={(event) => onChange(field.type === "number" ? (event.target.value === "" ? "" : Number(event.target.value)) : event.target.value)} />;
 }
 
+function CanonicalReferenceControl({ field, values, state, disabled, onChange }: {
+  field: GrantApplicationField;
+  values: Record<string, WorkflowValue>;
+  state: OperationalState;
+  disabled: boolean;
+  onChange: (value: WorkflowValue) => void;
+}) {
+  const current = String(values[field.key] || "");
+  if (field.key === "programmeId") return <select value={current} disabled={disabled} onChange={(event) => onChange(event.target.value)}><option value="">Select country programme</option>{state.programmes.map((item) => <option key={item.id} value={item.id}>{item.countryName} · {item.gefPhase} · {item.code}</option>)}</select>;
+  if (field.key === "callId") {
+    const programmeId = String(values.programmeId || "");
+    return <select value={current} disabled={disabled} onChange={(event) => onChange(event.target.value)}><option value="">Select open call version</option>{state.calls.filter((item) => (!programmeId || item.programmeId === programmeId) && (item.status === "Open" || item.id === current)).map((item) => <option key={item.id} value={item.id}>{item.title} · v{item.callVersion} · {item.status}</option>)}</select>;
+  }
+  if (field.key === "organizationId") return <select value={current} disabled={disabled} onChange={(event) => onChange(event.target.value)}><option value="">Select canonical organization</option>{state.organizations.map((item) => <option key={item.id} value={item.id}>{item.displayName} · {item.typeCode} · {item.status}</option>)}</select>;
+  if (field.key === "primaryContactPersonId") {
+    const organizationId = String(values.organizationId || "");
+    return <select value={current} disabled={disabled} onChange={(event) => onChange(event.target.value)}><option value="">Select effective organization contact</option>{state.people.filter((person) => person.affiliations.some((item) => item.organizationId === organizationId) || person.id === current).map((person) => <option key={person.id} value={person.id}>{person.preferredName} · {person.affiliations.find((item) => item.organizationId === organizationId)?.title || "linked contact"}</option>)}</select>;
+  }
+  return <FieldControl field={field} value={values[field.key]} disabled={disabled} onChange={onChange} />;
+}
+
 function ResultsEditor({ rows, disabled, onChange }: { rows: ResultRow[]; disabled: boolean; onChange: (rows: ResultRow[]) => void }) {
   const update = (id: string, patch: Partial<ResultRow>) => onChange(rows.map((row) => row.id === id ? { ...row, ...patch } : row));
   return <div className="grant-structured-table grant-structured-table--results">
-    <div className="grant-structured-head"><span>Level</span><span>Result statement</span><span>Indicator</span><span>Baseline</span><span>Target</span><span>Verification</span><span /></div>
+    <div className="grant-structured-head"><span>Level / code</span><span>Result statement</span><span>Indicator / unit</span><span>Baseline / target</span><span>Frequency / disaggregation</span><span>Owner / verification</span><span /></div>
     {rows.map((row) => <div className="grant-structured-row" key={row.id}>
-      <select aria-label="Result level" disabled={disabled} value={row.level} onChange={(event) => update(row.id, { level: event.target.value as ResultRow["level"] })}><option>Outcome</option><option>Output</option></select>
+      <span><select aria-label="Result level" disabled={disabled} value={row.level} onChange={(event) => update(row.id, { level: event.target.value as ResultRow["level"] })}><option>Outcome</option><option>Output</option></select><input aria-label="Unique indicator code" disabled={disabled} value={row.indicatorCode || ""} onChange={(event) => update(row.id, { indicatorCode: event.target.value })} /></span>
       <input aria-label="Result statement" disabled={disabled} value={row.statement} onChange={(event) => update(row.id, { statement: event.target.value })} />
-      <input aria-label="Result indicator" disabled={disabled} value={row.indicator} onChange={(event) => update(row.id, { indicator: event.target.value })} />
-      <input aria-label="Result baseline" disabled={disabled} value={row.baseline} onChange={(event) => update(row.id, { baseline: event.target.value })} />
-      <input aria-label="Result target" disabled={disabled} value={row.target} onChange={(event) => update(row.id, { target: event.target.value })} />
-      <input aria-label="Verification source" disabled={disabled} value={row.verification} onChange={(event) => update(row.id, { verification: event.target.value })} />
+      <span><input aria-label="Result indicator" disabled={disabled} value={row.indicator} onChange={(event) => update(row.id, { indicator: event.target.value })} /><input aria-label="Indicator unit" disabled={disabled} value={row.unit || ""} onChange={(event) => update(row.id, { unit: event.target.value })} /></span>
+      <span><input aria-label="Result baseline" disabled={disabled} value={row.baseline} onChange={(event) => update(row.id, { baseline: event.target.value })} /><input aria-label="Result target" disabled={disabled} value={row.target} onChange={(event) => update(row.id, { target: event.target.value })} /></span>
+      <span><input aria-label="Measurement frequency" disabled={disabled} value={row.frequency || ""} onChange={(event) => update(row.id, { frequency: event.target.value })} /><input aria-label="Required disaggregation" disabled={disabled} value={row.disaggregation || ""} onChange={(event) => update(row.id, { disaggregation: event.target.value })} /></span>
+      <span><input aria-label="Responsible role" disabled={disabled} value={row.responsibleRole || ""} onChange={(event) => update(row.id, { responsibleRole: event.target.value })} /><input aria-label="Verification source" disabled={disabled} value={row.verification} onChange={(event) => update(row.id, { verification: event.target.value })} /></span>
       <button type="button" disabled={disabled || rows.length === 1} title="Remove result" onClick={() => onChange(rows.filter((item) => item.id !== row.id))}><Trash2 /></button>
     </div>)}
-    <button type="button" disabled={disabled} onClick={() => onChange([...rows, { id: uid("result"), level: "Output", statement: "", indicator: "", baseline: "", target: "", verification: "" }])}><Plus /> Add result</button>
+    <button type="button" disabled={disabled} onClick={() => onChange([...rows, { id: uid("result"), level: "Output", statement: "", indicatorCode: "", indicator: "", baseline: "", target: "", unit: "", frequency: "", disaggregation: "", responsibleRole: "", verification: "" }])}><Plus /> Add result</button>
   </div>;
 }
 
@@ -120,34 +151,35 @@ function BudgetEditor({ rows, disabled, onChange }: { rows: BudgetRow[]; disable
   const requested = rows.reduce((sum, row) => sum + (Number(row.requestedAmount) || 0), 0);
   const cofinancing = rows.reduce((sum, row) => sum + (Number(row.cofinancingAmount) || 0), 0);
   return <div className="grant-structured-table grant-structured-table--budget">
-    <div className="grant-structured-head"><span>Category</span><span>Requested</span><span>Cofinancing</span><span>Type</span><span>Status</span><span>Justification</span><span /></div>
+    <div className="grant-structured-head"><span>Category / source</span><span>Requested / currency</span><span>Cofinancing commitment</span><span>Actual (reported)</span><span>Type / status</span><span>Evidence / justification</span><span /></div>
     {rows.map((row) => <div className="grant-structured-row" key={row.id}>
-      <input aria-label="Budget category" disabled={disabled} value={row.category} onChange={(event) => update(row.id, { category: event.target.value })} />
-      <input aria-label="Requested amount" type="number" min="0" disabled={disabled} value={row.requestedAmount} onChange={(event) => update(row.id, { requestedAmount: Number(event.target.value) })} />
+      <span><input aria-label="Budget category" disabled={disabled} value={row.category} onChange={(event) => update(row.id, { category: event.target.value })} /><input aria-label="Contribution source" disabled={disabled} value={row.source || ""} onChange={(event) => update(row.id, { source: event.target.value })} /></span>
+      <span><input aria-label="Requested amount" type="number" min="0" disabled={disabled} value={row.requestedAmount} onChange={(event) => update(row.id, { requestedAmount: Number(event.target.value) })} /><input aria-label="Currency" disabled={disabled} value={row.currency || "USD"} onChange={(event) => update(row.id, { currency: event.target.value.toUpperCase() })} /></span>
       <input aria-label="Cofinancing amount" type="number" min="0" disabled={disabled} value={row.cofinancingAmount} onChange={(event) => update(row.id, { cofinancingAmount: Number(event.target.value) })} />
-      <select aria-label="Contribution type" disabled={disabled} value={row.contributionType} onChange={(event) => update(row.id, { contributionType: event.target.value as BudgetRow["contributionType"] })}><option>Cash</option><option>In-kind</option><option>Not applicable</option></select>
-      <select aria-label="Contribution status" disabled={disabled} value={row.status} onChange={(event) => update(row.id, { status: event.target.value as BudgetRow["status"] })}><option>Planned</option><option>Confirmed</option></select>
-      <input aria-label="Budget justification" disabled={disabled} value={row.justification} onChange={(event) => update(row.id, { justification: event.target.value })} />
+      <input aria-label="Reported cofinancing actual" type="number" min="0" disabled value={row.actualAmount || 0} title="Actuals are reported during grant delivery, not edited in the application." />
+      <span><select aria-label="Contribution type" disabled={disabled} value={row.contributionType} onChange={(event) => update(row.id, { contributionType: event.target.value as BudgetRow["contributionType"] })}><option>Cash</option><option>In-kind</option><option>Not applicable</option></select><select aria-label="Contribution status" disabled={disabled} value={row.status} onChange={(event) => update(row.id, { status: event.target.value as BudgetRow["status"] })}><option>Planned</option><option>Confirmed</option></select></span>
+      <span><input aria-label="Evidence version ID" disabled={disabled} value={row.evidenceVersionId || ""} onChange={(event) => update(row.id, { evidenceVersionId: event.target.value })} /><input aria-label="Budget justification" disabled={disabled} value={row.justification} onChange={(event) => update(row.id, { justification: event.target.value })} /></span>
       <button type="button" disabled={disabled || rows.length === 1} title="Remove budget row" onClick={() => onChange(rows.filter((item) => item.id !== row.id))}><Trash2 /></button>
     </div>)}
     <div className="grant-structured-total"><strong>Total</strong><span>US$ {requested.toLocaleString()}</span><span>US$ {cofinancing.toLocaleString()}</span><span /><span /><span /><span /></div>
-    <button type="button" disabled={disabled} onClick={() => onChange([...rows, { id: uid("budget"), category: "", requestedAmount: 0, cofinancingAmount: 0, contributionType: "Not applicable", status: "Planned", justification: "" }])}><Plus /> Add budget row</button>
+    <button type="button" disabled={disabled} onClick={() => onChange([...rows, { id: uid("budget"), category: "", source: "", currency: "USD", requestedAmount: 0, cofinancingAmount: 0, actualAmount: 0, contributionType: "Not applicable", status: "Planned", evidenceVersionId: "", justification: "" }])}><Plus /> Add budget row</button>
   </div>;
 }
 
 function RiskEditor({ rows, disabled, onChange }: { rows: RiskRow[]; disabled: boolean; onChange: (rows: RiskRow[]) => void }) {
   const update = (id: string, patch: Partial<RiskRow>) => onChange(rows.map((row) => row.id === id ? { ...row, ...patch } : row));
   return <div className="grant-structured-table grant-structured-table--risks">
-    <div className="grant-structured-head"><span>Risk</span><span>Category</span><span>Rating</span><span>Mitigation</span><span>Owner</span><span /></div>
+    <div className="grant-structured-head"><span>Risk</span><span>Category / rating</span><span>Mitigation / condition</span><span>Owner / evidence</span><span>Status / review</span><span>Gate</span><span /></div>
     {rows.map((row) => <div className="grant-structured-row" key={row.id}>
       <input aria-label="Risk description" disabled={disabled} value={row.risk} onChange={(event) => update(row.id, { risk: event.target.value })} />
-      <select aria-label="Risk category" disabled={disabled} value={row.category} onChange={(event) => update(row.id, { category: event.target.value as RiskRow["category"] })}><option>Environmental</option><option>Social</option><option>Fiduciary</option><option>Delivery</option><option>Safety</option><option>Other</option></select>
-      <select aria-label="Risk rating" disabled={disabled} value={row.rating} onChange={(event) => update(row.id, { rating: event.target.value as RiskRow["rating"] })}><option>Low</option><option>Moderate</option><option>High</option></select>
-      <input aria-label="Risk mitigation" disabled={disabled} value={row.mitigation} onChange={(event) => update(row.id, { mitigation: event.target.value })} />
-      <input aria-label="Risk owner" disabled={disabled} value={row.owner} onChange={(event) => update(row.id, { owner: event.target.value })} />
+      <span><select aria-label="Risk category" disabled={disabled} value={row.category} onChange={(event) => update(row.id, { category: event.target.value as RiskRow["category"] })}><option>Environmental</option><option>Social</option><option>Fiduciary</option><option>Delivery</option><option>Safety</option><option>Other</option></select><select aria-label="Risk rating" disabled={disabled} value={row.rating} onChange={(event) => update(row.id, { rating: event.target.value as RiskRow["rating"] })}><option>Low</option><option>Moderate</option><option>High</option></select></span>
+      <span><input aria-label="Risk mitigation" disabled={disabled} value={row.mitigation} onChange={(event) => update(row.id, { mitigation: event.target.value })} /><input aria-label="Decision or agreement condition" disabled={disabled} value={row.condition || ""} onChange={(event) => update(row.id, { condition: event.target.value })} /></span>
+      <span><input aria-label="Risk owner" disabled={disabled} value={row.owner} onChange={(event) => update(row.id, { owner: event.target.value })} /><input aria-label="Safeguard evidence version" disabled={disabled} value={row.evidenceVersionId || ""} onChange={(event) => update(row.id, { evidenceVersionId: event.target.value })} /></span>
+      <span><select aria-label="Safeguard status" disabled={disabled} value={row.status || "Open"} onChange={(event) => update(row.id, { status: event.target.value as RiskRow["status"] })}><option>Open</option><option>Mitigation planned</option><option>Mitigated</option><option>Accepted</option></select><select aria-label="Specialist review status" disabled={disabled} value={row.specialistReview || "Not required"} onChange={(event) => update(row.id, { specialistReview: event.target.value as RiskRow["specialistReview"] })}><option>Not required</option><option>Pending</option><option>Cleared</option><option>Conditions recorded</option></select></span>
+      <label><input aria-label="Blocking safeguard condition" type="checkbox" disabled={disabled} checked={row.blocking === true} onChange={(event) => update(row.id, { blocking: event.target.checked })} /> Blocking</label>
       <button type="button" disabled={disabled || rows.length === 1} title="Remove risk" onClick={() => onChange(rows.filter((item) => item.id !== row.id))}><Trash2 /></button>
     </div>)}
-    <button type="button" disabled={disabled} onClick={() => onChange([...rows, { id: uid("risk"), risk: "", category: "Other", rating: "Moderate", mitigation: "", owner: "" }])}><Plus /> Add risk</button>
+    <button type="button" disabled={disabled} onClick={() => onChange([...rows, { id: uid("risk"), risk: "", category: "Other", rating: "Moderate", mitigation: "", owner: "", condition: "", status: "Open", blocking: false, evidenceVersionId: "", specialistReview: "Not required" }])}><Plus /> Add risk</button>
   </div>;
 }
 
@@ -157,13 +189,21 @@ function DocumentsEditor({ rows, disabled, onChange }: { rows: DocumentChecklist
   </div>;
 }
 
-function ApplicationFiles({ recordId, sectionId, disabled }: { recordId: string; sectionId: GrantApplicationSectionId; disabled: boolean }) {
+function ApplicationFiles({ recordId, sectionId, role, disabled, visibleAttachmentIds }: {
+  recordId: string;
+  sectionId: GrantApplicationSectionId;
+  role: OperationalRole;
+  disabled: boolean;
+  visibleAttachmentIds?: readonly string[];
+}) {
   const record = useWorkflowStore((state) => state.records.find((item) => item.id === recordId));
   const { uploadEvidence, downloadEvidence, removeEvidence } = useWorkflowActions();
   const input = useRef<HTMLInputElement>(null);
   const [result, setResult] = useState<ResultState>(null);
   const [busy, setBusy] = useState(false);
-  const files = (record?.attachments || []).filter((item) => attachmentSection(recordId, item) === sectionId);
+  const files = (record?.attachments || []).filter((item) => (
+    attachmentSection(recordId, item) === sectionId && (!visibleAttachmentIds || visibleAttachmentIds.includes(item.id))
+  ));
 
   const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(event.target.files || []);
@@ -178,9 +218,9 @@ function ApplicationFiles({ recordId, sectionId, disabled }: { recordId: string;
         size: file.size,
         type: file.type || "application/octet-stream",
         storedAt: new Date().toISOString(),
-        storedBy: "national-coordinator"
+        storedBy: role
       };
-      const response = await uploadEvidence(record, "national-coordinator", file, attachment);
+      const response = await uploadEvidence(record, role, file, attachment);
       if (response.ok) stored += 1;
       else setResult({ tone: "error", message: response.errors.join(" ") });
     }
@@ -190,14 +230,14 @@ function ApplicationFiles({ recordId, sectionId, disabled }: { recordId: string;
 
   const download = async (attachment: WorkflowAttachment) => {
     if (!record) return;
-    const blob = await downloadEvidence(record, "national-coordinator", attachment);
+    const blob = await downloadEvidence(record, role, attachment);
     if (blob) downloadBlob(blob, attachment.name);
     else setResult({ tone: "error", message: "The stored file content is unavailable." });
   };
 
   const remove = async (attachment: WorkflowAttachment) => {
     if (!record) return;
-    const response = await removeEvidence(record, "national-coordinator", attachment);
+    const response = await removeEvidence(record, role, attachment);
     setResult(response.ok ? { tone: "success", message: `${attachment.name} removed.` } : { tone: "error", message: response.errors.join(" ") });
   };
 
@@ -205,12 +245,13 @@ function ApplicationFiles({ recordId, sectionId, disabled }: { recordId: string;
     <header><div><Paperclip /><span><h4>Section documents</h4><p>Attach evidence directly to this application section.</p></span></div>{!disabled && <button type="button" onClick={() => input.current?.click()} disabled={busy}><Upload /> {busy ? "Uploading" : "Add files"}</button>}</header>
     <input ref={input} className="sr-only" type="file" multiple onChange={upload} />
     {files.length ? <div>{files.map((attachment) => <article key={attachment.id}><FileText /><span><strong>{attachment.name}</strong><small>{formatBytes(attachment.size)} · {formatDateTime(attachment.storedAt)}</small></span><button type="button" title={`Download ${attachment.name}`} onClick={() => download(attachment)}><Download /></button>{!disabled && <button type="button" title={`Remove ${attachment.name}`} onClick={() => remove(attachment)}><Trash2 /></button>}</article>)}</div> : <p className="grant-empty-note">No files attached to this section.</p>}
-    {result && <p className={`grant-inline-result grant-inline-result--${result.tone}`} role={result.tone === "error" ? "alert" : "status"}>{result.message}</p>}
+    <ActionResultMessage result={result} className="grant-inline-result" />
   </section>;
 }
 
-function ApplicationComments({ recordId, sectionId, disabled }: { recordId: string; sectionId: GrantApplicationSectionId; disabled: boolean }) {
-  const notes = useWorkflowStore((state) => state.records.find((item) => item.id === recordId)?.notes || []);
+function ApplicationComments({ recordId, sectionId, role, disabled, visibleNotes }: { recordId: string; sectionId: GrantApplicationSectionId; role: OperationalRole; disabled: boolean; visibleNotes?: WorkflowNote[] }) {
+  const storedNotes = useWorkflowStore((state) => state.records.find((item) => item.id === recordId)?.notes || EMPTY_WORKFLOW_NOTES);
+  const notes = visibleNotes || storedNotes;
   const { addNote } = useWorkflowActions();
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
@@ -220,7 +261,7 @@ function ApplicationComments({ recordId, sectionId, disabled }: { recordId: stri
   });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const response = await addNote(recordId, "national-coordinator", `[application-section:${sectionId}] ${comment.trim()}`);
+    const response = await addNote(recordId, role, `[application-section:${sectionId}] ${comment.trim()}`);
     if (response.ok) { setComment(""); setError(""); }
     else setError(response.errors.join(" "));
   };
@@ -247,32 +288,52 @@ function SubmissionSnapshot({ value }: { value: WorkflowValue | undefined }) {
   }
 }
 
-export function GrantApplicationDetail({ recordId }: { recordId: string }) {
-  const record = useWorkflowStore((state) => state.records.find((item) => item.id === recordId));
+export function GrantApplicationDetail({ recordId, role = "national-coordinator" }: { recordId: string; role?: OperationalRole }) {
+  const allRecords = useWorkflowStore((state) => state.records);
+  const backendStatus = useWorkflowStore((state) => state.backendStatus);
+  const operationalState = useOperationalStore();
+  const record = useMemo(() => recordForRole(allRecords, role, recordId, "proposals"), [allRecords, operationalState, recordId, role]);
+  const reviewerPersonId = role === "reviewer"
+    ? authorizationContextForState(operationalState, accountRoleForOperationalRole(role)).personId
+    : undefined;
+  const assignedVersionId = record && role === "reviewer"
+    ? reviewerAssignedApplicationVersionId(allRecords, record.id, reviewerPersonId, operationalState)
+    : undefined;
+  const visibleRecord = record ? workflowRecordForRoleView(record, role, assignedVersionId) : undefined;
+  const scopedOperations = role === "reviewer"
+    ? reviewerAssignmentOperationalState(operationalState, allRecords, reviewerPersonId)
+    : operationalSnapshotForRole(operationalState, accountRoleForOperationalRole(role));
+  const operations = useMemo(() => role === "reviewer" && record
+    ? reviewerFrozenOperationalState(scopedOperations, record, assignedVersionId)
+    : scopedOperations, [assignedVersionId, record, role, scopedOperations]);
   const { updateRecord, advanceRecord, returnRecord } = useWorkflowActions();
   const updateRecordRef = useRef(updateRecord);
   const [title, setTitle] = useState("");
   const [queueSummary, setQueueSummary] = useState("");
   const [values, setValues] = useState<Record<string, WorkflowValue>>({});
-  const [activeSectionId, setActiveSectionId] = useState<GrantApplicationSectionId>("overview");
+  const [activeSectionId, setActiveSectionId] = useState<GrantApplicationSectionId>(() => {
+    const requested = new URLSearchParams(window.location.search).get("section") as GrantApplicationSectionId | null;
+    return GRANT_APPLICATION_SECTIONS.some((section) => section.id === requested) ? requested! : "overview";
+  });
   const [saveState, setSaveState] = useState<SaveState>("Saved");
   const [dirty, setDirty] = useState(false);
   const [online, setOnline] = useState(() => navigator.onLine);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [result, setResult] = useState<ResultState>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const saveTimer = useRef<number | null>(null);
   const revision = useRef(0);
   const modal = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!record) return;
-    setTitle(record.title);
-    setQueueSummary(record.summary);
-    setValues(seedStructuredApplicationValues(record.values));
+    if (!visibleRecord || dirty || saveState === "Saving") return;
+    setTitle(visibleRecord.title);
+    setQueueSummary(visibleRecord.summary);
+    setValues(seedStructuredApplicationValues(visibleRecord.values));
     setDirty(false);
     setSaveState("Saved");
-  }, [record?.id]);
+  }, [visibleRecord?.id, visibleRecord?.version, role, dirty, saveState]);
 
   useEffect(() => {
     updateRecordRef.current = updateRecord;
@@ -286,8 +347,21 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
     return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
   }, []);
 
-  const locked = Boolean(record && (record.stageIndex >= 2 || !canEditWorkflowRecord("proposals", record.stageIndex, "national-coordinator")));
-  const issues = useMemo(() => validateGrantApplication(values, title, queueSummary), [queueSummary, title, values]);
+  useEffect(() => {
+    const restoreDeepLink = () => {
+      const requested = new URLSearchParams(window.location.search).get("section") as GrantApplicationSectionId | null;
+      setActiveSectionId(GRANT_APPLICATION_SECTIONS.some((section) => section.id === requested) ? requested! : "overview");
+    };
+    window.addEventListener("popstate", restoreDeepLink);
+    return () => window.removeEventListener("popstate", restoreDeepLink);
+  }, []);
+
+  const locked = Boolean(record && (record.stageIndex >= 2 || !canEditWorkflowRecord("proposals", record.stageIndex, role)));
+  const canonicalIssues = applicationSubmissionReadiness(operations, values).issues;
+  const issues = useMemo(() => [
+    ...validateGrantApplication(values, title, queueSummary),
+    ...canonicalIssues.map((issue) => ({ sectionId: ["organizationId", "primaryContactPersonId"].includes(issue.fieldKey) ? "organization" as const : "overview" as const, fieldKey: issue.fieldKey, message: issue.message }))
+  ], [queueSummary, title, values, operations.calls, operations.programmes, operations.organizations, operations.people, operations.templates]);
   const progress = useMemo(() => grantApplicationProgress(values, title, queueSummary), [queueSummary, title, values]);
   const issueSections = useMemo(() => new Set(issues.map((issue) => issue.sectionId)), [issues]);
   const activeSection = GRANT_APPLICATION_SECTIONS.find((section) => section.id === activeSectionId) || GRANT_APPLICATION_SECTIONS[0];
@@ -307,7 +381,7 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
   const save = useCallback(async (capturedRevision = revision.current) => {
     if (!record || locked) return false;
     setSaveState("Saving");
-    const response = await updateRecordRef.current(record.id, "national-coordinator", { title, summary: queueSummary, values });
+    const response = await updateRecordRef.current(record.id, role, { title, summary: queueSummary, values, expectedVersion: record.version });
     if (!response.ok) {
       setSaveState("Save failed");
       setResult({ tone: "error", message: response.errors.join(" ") });
@@ -318,7 +392,7 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
       setSaveState("Saved");
     }
     return true;
-  }, [locked, queueSummary, record?.id, title, values]);
+  }, [locked, queueSummary, record?.id, record?.version, role, title, values]);
 
   useEffect(() => {
     if (!dirty || locked) return;
@@ -336,8 +410,11 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [submitOpen]);
 
-  if (!record || record.section !== "proposals" || !record.assignedRoles.includes("national-coordinator")) {
-    return <Empty title="Application unavailable" body="This grant application does not exist or is outside the National Coordinator assignment." />;
+  if (!record) {
+    return <div className="grant-application-workspace"><WorkflowDataStatus /><Empty title={backendStatus.state === "loading" ? "Loading application" : "Application unavailable"} body={backendStatus.state === "loading" ? "The role-scoped application snapshot is still loading." : "This grant application does not exist or is outside the active assignment."} /></div>;
+  }
+  if (role === "reviewer" && (!assignedVersionId || !visibleRecord?.frozenVersions.some((version) => version.id === assignedVersionId))) {
+    return <div className="grant-application-workspace" data-record-id={record.id} data-workflow-role={role}><WorkflowDataStatus /><div className="boundary-callout"><LockKeyhole /><div><strong>Read-only at this stage</strong><p>The assigned application has not produced an immutable submission version. Draft fields remain hidden until controlled submission.</p></div></div><Empty title="Submitted evidence unavailable" body="The immutable application and its frozen attachments will appear here after controlled submission." /></div>;
   }
 
   const rows = {
@@ -347,25 +424,41 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
     risks: parseStructuredRows(values.riskRows, DEFAULT_RISK_ROWS),
     documents: parseStructuredRows(values.documentChecklist, DEFAULT_DOCUMENT_CHECKLIST)
   };
+  const displayRecord = visibleRecord || record;
 
   const selectSection = async (sectionId: GrantApplicationSectionId) => {
     if (dirty) await save();
     setActiveSectionId(sectionId);
+    const search = new URLSearchParams(window.location.search);
+    search.set("section", sectionId);
+    replaceUrlSilently(`${window.location.pathname}?${search}${window.location.hash}`);
     window.requestAnimationFrame(() => document.querySelector(".grant-application-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   const exportApplication = () => {
-    const payload = { schemaVersion: "sgp-klp-grant-application-v1", exportedAt: new Date().toISOString(), record: { ...record, title, summary: queueSummary, values }, validation: issues };
-    downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${record.id}-grant-application.json`);
+    setExporting(true);
+    try {
+      const exportedRecord = role === "reviewer" ? visibleRecord : { ...visibleRecord, title, summary: queueSummary, values, links: canonicalWorkflowLinks(record, values) };
+      const payload = { schemaVersion: "sgp-klp-grant-application-v2", exportedAt: new Date().toISOString(), requester: `demo-${role}`, role, scope: record.scope, ruleVersion: "appointment-scope-v2", recordCount: 1, record: exportedRecord, validation: issues };
+      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `${record.id}-grant-application.json`);
+      setResult({ tone: "success", message: `Application export generated with one ${role.replaceAll("-", " ")}-scoped record and ${issues.length} validation ${issues.length === 1 ? "issue" : "issues"}.` });
+    } catch {
+      setResult({ tone: "error", message: "The application export could not be generated in this browser." });
+    } finally {
+      setExporting(false);
+    }
   };
 
   const confirmSubmission = async () => {
     const attestedValues: Record<string, WorkflowValue> = { ...values, submissionAttested: true };
-    const validation = validateGrantApplication(attestedValues, title, queueSummary);
+    const validation = [
+      ...validateGrantApplication(attestedValues, title, queueSummary),
+      ...applicationSubmissionReadiness(operations, attestedValues).issues.map((issue) => ({ sectionId: ["organizationId", "primaryContactPersonId"].includes(issue.fieldKey) ? "organization" as const : "overview" as const, fieldKey: issue.fieldKey, message: issue.message }))
+    ];
     if (validation.length) {
       setValues(attestedValues);
       markDirty();
-      setActiveSectionId(validation[0].sectionId);
+      void selectSection(validation[0].sectionId);
       setSubmitOpen(false);
       setResult({ tone: "error", message: `${validation.length} validation ${validation.length === 1 ? "issue remains" : "issues remain"}.` });
       return;
@@ -374,10 +467,11 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
     const previous = typeof values.submissionSnapshot === "string" ? (() => { try { return JSON.parse(values.submissionSnapshot as string) as { version?: number }; } catch { return {}; } })() : {};
     const snapshotValues: Record<string, WorkflowValue> = { ...attestedValues };
     delete snapshotValues.submissionSnapshot;
-    const snapshot = JSON.stringify({ version: Number(previous.version || 0) + 1, submittedAt: new Date().toISOString(), submittedBy: "National Coordinator", title, summary: queueSummary, values: snapshotValues, attachments: record.attachments });
+    const submitterAppointmentId = operations.appointments.find((appointment) => appointment.status === "Active" && appointment.approved)?.id || "";
+    const snapshot = JSON.stringify({ version: Number(previous.version || 0) + 1, submittedAt: new Date().toISOString(), submittedBy: `demo-${role}`, submitterAppointmentId, title, summary: queueSummary, values: snapshotValues, links: canonicalWorkflowLinks(record, snapshotValues), attachments: record.attachments });
     const finalValues = { ...attestedValues, submissionSnapshot: snapshot };
     setValues(finalValues);
-    const saved = await updateRecord(record.id, "national-coordinator", { title, summary: queueSummary, values: finalValues });
+    const saved = await updateRecord(record.id, role, { title, summary: queueSummary, values: finalValues, expectedVersion: record.version });
     if (!saved.ok) {
       setSubmitting(false);
       setResult({ tone: "error", message: saved.errors.join(" ") });
@@ -385,7 +479,7 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
     }
     let response = { ok: true } as { ok: true } | { ok: false; errors: string[] };
     const advances = Math.max(1, 2 - record.stageIndex);
-    for (let index = 0; index < advances && response.ok; index += 1) response = await advanceRecord(record.id, "national-coordinator");
+    for (let index = 0; index < advances && response.ok; index += 1) response = await advanceRecord(record.id, role);
     setSubmitting(false);
     setSubmitOpen(false);
     setDirty(false);
@@ -394,7 +488,7 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
   };
 
   const openRevision = async () => {
-    const response = await returnRecord(record.id, "national-coordinator", "Controlled application revision opened after submission.");
+    const response = await returnRecord(record.id, role, "Controlled application revision opened after submission.");
     setResult(response.ok ? { tone: "success", message: "A controlled revision is open. Update and resubmit the application when ready." } : { tone: "error", message: response.errors.join(" ") });
   };
 
@@ -409,35 +503,44 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
           : activeSectionId === "documents"
             ? <DocumentsEditor rows={rows.documents} disabled={locked} onChange={(next) => changeValue("documentChecklist", serializeStructuredRows(next))} />
             : null;
+  const selectedProgramme = operations.programmes.find((item) => item.id === values.programmeId);
+  const selectedCall = operations.calls.find((item) => item.id === values.callId);
+  const selectedOrganization = operations.organizations.find((item) => item.id === values.organizationId);
+  const selectedContact = operations.people.find((item) => item.id === values.primaryContactPersonId);
 
-  return <div className="grant-application-workspace" data-record-id={record.id}>
+  const visibleAttachmentIds = role === "reviewer"
+    ? displayRecord.frozenVersions.find((version) => version.id === assignedVersionId)?.attachmentIds || []
+    : undefined;
+
+  return <div className="grant-application-workspace" data-record-id={record.id} data-workflow-role={role}>
+    <WorkflowDataStatus />
     <AppLink className="workflow-return" href="/workspace/proposals"><ArrowLeft /> Return to grant applications</AppLink>
     <header className="grant-application-header">
-      <div><span>Grant application · {record.id}</span><h2>{title || "Untitled grant application"}</h2><p>{String(values.organization || "Organization not entered")} · {String(values.country || "Country programme not entered")}</p></div>
-      <div><button type="button" className="button button--secondary" onClick={exportApplication}><Download /> Export</button><button type="button" className="button button--secondary" onClick={() => selectSection("review")}><FileCheck2 /> Review</button></div>
+      <div><span>Grant application · {record.id}</span><h2>{title || "Untitled grant application"}</h2><p>{selectedOrganization?.displayName || "Organization not selected"} · {selectedProgramme ? `${selectedProgramme.countryName} ${selectedProgramme.gefPhase}` : "Country programme not selected"}</p></div>
+      <div><button type="button" className="button button--secondary" disabled={exporting} onClick={exportApplication}><Download /> {exporting ? "Generating…" : "Export"}</button><button type="button" className="button button--secondary" onClick={() => selectSection("review")}><FileCheck2 /> Review</button></div>
     </header>
     <div className="grant-application-context">
       <div><span>Lifecycle state</span><strong>{["Draft", "Complete", "Submitted for review", "Decision package"][record.stageIndex]}</strong></div>
-      <div><span>Funding window</span><strong>{String(values.fundingWindow || "Not selected")}</strong></div>
+      <div><span>Governed call</span><strong>{selectedCall ? `${selectedCall.code} · v${selectedCall.callVersion}` : "Not selected"}</strong></div>
       <div><span>Requested amount</span><strong>US$ {Number(values.requestedAmount || 0).toLocaleString()}</strong></div>
       <ApplicationProgress value={progress} />
     </div>
-    <div className="grant-application-save-strip" role="status">{online ? <Save /> : <WifiOff />}<strong>{online ? saveState : "Offline · changes remain in this browser"}</strong><span>Updated {formatDateTime(record.updatedAt)}</span>{locked && <em><LockKeyhole /> Submitted version locked</em>}</div>
+    <div className="grant-application-save-strip" role="status">{online ? <Save /> : <WifiOff />}<strong>{online ? locked ? "Read-only evidence" : saveState : "Offline · changes remain in this browser"}</strong><span>Updated {formatDateTime(displayRecord.updatedAt)}</span>{locked && <em><LockKeyhole /> {role === "reviewer" ? "Immutable assigned submission" : "Submitted version locked"}</em>}</div>
     <SubmissionSnapshot value={values.submissionSnapshot} />
-    {result && <div className={`grant-application-result grant-application-result--${result.tone}`} role={result.tone === "error" ? "alert" : "status"}>{result.tone === "success" ? <CheckCircle2 /> : <AlertCircle />}<span>{result.message}</span></div>}
-    {locked && record.stageIndex === 2 && <div className="grant-revision-strip"><History /><div><strong>The submitted version is read-only</strong><p>Open a controlled revision to respond to review comments without changing the preserved submission.</p></div><button type="button" className="button button--secondary" onClick={openRevision}><RotateCcw /> Open controlled revision</button></div>}
+    <ActionResultMessage result={result} className="grant-application-result" />
+    {locked && <div className="grant-revision-strip"><History /><div><strong>{role === "reviewer" ? "Immutable submission evidence" : "The submitted version is read-only"}</strong><p>{role === "reviewer" ? "This view is resolved from the frozen version assigned to the review and cannot expose a later draft." : "Open a controlled revision to respond to review comments without changing the preserved submission."}</p></div>{record.stageIndex === 2 && role === "national-coordinator" && <button type="button" className="button button--secondary" onClick={openRevision}><RotateCcw /> Open controlled revision</button>}</div>}
     <div className="grant-application-layout">
-      <nav className="grant-application-sections" aria-label="Grant application sections">
+      <nav className="grant-application-sections" role="tablist" aria-label="Grant application sections">
         <h3>Application sections</h3>
         {GRANT_APPLICATION_SECTIONS.map((section, index) => {
           const hasIssue = issueSections.has(section.id);
-          return <button type="button" className={activeSectionId === section.id ? "active" : ""} onClick={() => selectSection(section.id)} key={section.id}><span className={hasIssue ? "incomplete" : "complete"}>{hasIssue ? index + 1 : <Check />}</span><span><strong>{section.title}</strong><small>{hasIssue ? `${issues.filter((issue) => issue.sectionId === section.id).length} to resolve` : "Complete"}</small></span></button>;
+          return <button type="button" role="tab" aria-selected={activeSectionId === section.id} className={activeSectionId === section.id ? "active" : ""} onClick={() => selectSection(section.id)} key={section.id}><span className={hasIssue ? "incomplete" : "complete"}>{hasIssue ? index + 1 : <Check />}</span><span><strong>{section.title}</strong><small>{hasIssue ? `${issues.filter((issue) => issue.sectionId === section.id).length} to resolve` : "Complete"}</small></span></button>;
         })}
       </nav>
-      <main className="grant-application-editor">
+      <main className="grant-application-editor" role="tabpanel">
         <header><div><span>{locked ? "Submitted application" : "Editable section"}</span><h3>{activeSection.title}</h3><p>{activeSection.summary}</p></div><span className={issueSections.has(activeSection.id) ? "grant-section-status grant-section-status--warning" : "grant-section-status grant-section-status--complete"}>{issueSections.has(activeSection.id) ? "Needs attention" : "Complete"}</span></header>
         <div className="grant-application-guidance"><BookOpen /><div><strong>Section guidance</strong><p>{activeSection.guidance}</p></div></div>
-        {activeSection.id === "review" ? <section className="grant-review-panel">
+        {activeSection.id === "history" ? <section className="grant-review-panel"><div className="grant-review-sections">{displayRecord.frozenVersions.length ? displayRecord.frozenVersions.map((version) => <article key={version.id}><span className="complete"><LockKeyhole /></span><span><strong>{version.label}</strong><small>{version.id} · {version.checksum} · {formatDateTime(version.frozenAt)} · {version.frozenBy}</small></span></article>) : <p className="grant-empty-note">No immutable submission version has been created yet.</p>}</div><ol className="workflow-history">{[...displayRecord.history].reverse().map((event) => <li key={event.id}><i /><span><strong>{event.summary}</strong><small>{event.actor.replaceAll("-", " ")} · {formatDateTime(event.at)}</small></span></li>)}</ol></section> : activeSection.id === "review" ? <section className="grant-review-panel">
           <div className="grant-readiness"><strong>{progress}%</strong><span>Application completeness</span></div>
           <div className="grant-review-sections">{GRANT_APPLICATION_SECTIONS.filter((section) => section.id !== "review").map((section) => {
             const count = issues.filter((issue) => issue.sectionId === section.id).length;
@@ -448,19 +551,21 @@ export function GrantApplicationDetail({ recordId }: { recordId: string }) {
           {!locked && <button className="button button--primary grant-submit-button" type="button" disabled={issues.length > 0} onClick={() => setSubmitOpen(true)}><FileCheck2 /> Submit application for review</button>}
         </section> : <>
           {activeSection.id === "overview" && <div className="grant-application-core-fields"><label><span>Project title <b>*</b></span><input disabled={locked} value={title} onChange={(event) => changeTitle(event.target.value)} /></label><label><span>Queue summary <b>*</b></span><textarea rows={3} disabled={locked} value={queueSummary} onChange={(event) => changeQueueSummary(event.target.value)} /></label></div>}
-          <div className="grant-application-fields">{activeSection.fields.map((field) => <label data-grant-field={field.key} className={field.wide ? "wide" : ""} key={field.key}><span>{field.label}{field.required && <b> *</b>}</span><FieldControl field={field} value={values[field.key]} disabled={locked} onChange={(value) => changeValue(field.key, value)} />{field.help && <small>{field.help}</small>}</label>)}</div>
+          {activeSection.id === "organization" && selectedOrganization && <div className="grant-application-guidance"><ShieldCheck /><div><strong>{selectedOrganization.legalName}</strong><p>{selectedOrganization.typeCode} · registration {selectedOrganization.registrationId || "not recorded"} · {selectedOrganization.registrationCountry} · contact {selectedContact?.preferredName || "not selected"}. Eligibility and contact details remain governed in the canonical directories.</p></div></div>}
+          <div className="grant-application-fields">{activeSection.fields.map((field) => <label data-grant-field={field.key} className={field.wide ? "wide" : ""} key={field.key}><span>{field.label}{field.required && <b> *</b>}</span><CanonicalReferenceControl field={field} values={values} state={operations} disabled={locked} onChange={(value) => changeValue(field.key, value)} />{field.help && <small>{field.help}</small>}</label>)}</div>
           {structuredEditor}
-          <ApplicationFiles recordId={record.id} sectionId={activeSection.id} disabled={locked} />
+          <ApplicationFiles recordId={record.id} sectionId={activeSection.id} role={role} disabled={locked} visibleAttachmentIds={visibleAttachmentIds} />
+          {activeSection.id === "documents" && <LinkedDocumentsPanel role={role} state={operations} hostCollection="workflowRecords" hostId={record.id} />}
           {!locked && <div className="grant-section-actions"><button type="button" className="button button--secondary" onClick={() => save()}><Save /> Save section</button><button type="button" className="button button--primary" onClick={() => selectSection(GRANT_APPLICATION_SECTIONS[Math.min(GRANT_APPLICATION_SECTIONS.findIndex((item) => item.id === activeSection.id) + 1, GRANT_APPLICATION_SECTIONS.length - 1)].id)}>Continue <ChevronRight /></button></div>}
         </>}
       </main>
       <aside className="grant-application-context-rail">
         <ContextualAssistant prompt={activeSection.prompt} />
-        <ApplicationComments recordId={record.id} sectionId={activeSection.id} disabled={locked} />
+        <ApplicationComments recordId={record.id} sectionId={activeSection.id} role={role} disabled={locked} visibleNotes={role === "reviewer" ? displayRecord.notes : undefined} />
         <section className="grant-validation-card"><header>{issueSections.has(activeSection.id) ? <AlertCircle /> : <CheckCircle2 />}<div><h4>Section validation</h4><p>{issueSections.has(activeSection.id) ? `${issues.filter((issue) => issue.sectionId === activeSection.id).length} items require attention` : "This section is complete"}</p></div></header>{issues.filter((issue) => issue.sectionId === activeSection.id).slice(0, 4).map((issue) => <button type="button" key={`${issue.fieldKey}:${issue.message}`} onClick={() => issue.fieldKey && document.querySelector<HTMLElement>(`[data-grant-field="${issue.fieldKey}"] input, [data-grant-field="${issue.fieldKey}"] textarea`)?.focus()}>{issue.message}</button>)}</section>
       </aside>
     </div>
-    <section className="grant-application-audit"><header><History /><div><h3>Application history</h3><p>Saved changes, lifecycle transitions, files and notes remain attributable.</p></div></header><ol>{[...record.history].reverse().map((event) => <li key={event.id}><i /><span><strong>{event.summary}</strong><small>{event.actor.replaceAll("-", " ")} · {formatDateTime(event.at)}</small></span></li>)}</ol></section>
-    {submitOpen && <div className="grant-submit-backdrop" role="presentation" onMouseDown={() => setSubmitOpen(false)}><section ref={modal} className="grant-submit-modal" role="dialog" aria-modal="true" aria-labelledby="grant-submit-title" onMouseDown={(event) => event.stopPropagation()}><button type="button" className="grant-submit-close" onClick={() => setSubmitOpen(false)} title="Close"><X /></button><span><FileCheck2 /></span><h2 id="grant-submit-title">Submit grant application</h2><p>This creates a controlled, read-only submission for TAG and NSC review. A later update must be opened as a new controlled revision.</p><div><strong>{title}</strong><small>{record.id} · {progress}% complete · {record.attachments.length} files</small></div><div className="grant-submit-modal-actions"><button type="button" className="button button--secondary" onClick={() => setSubmitOpen(false)}>Cancel</button><button type="button" className="button button--primary" disabled={submitting} onClick={confirmSubmission}>{submitting ? "Submitting..." : "Confirm submission"}</button></div></section></div>}
+    <section className="grant-application-audit"><header><History /><div><h3>Application history</h3><p>Saved changes, lifecycle transitions, files and notes remain attributable.</p></div></header><ol>{[...displayRecord.history].reverse().map((event) => <li key={event.id}><i /><span><strong>{event.summary}</strong><small>{event.actor.replaceAll("-", " ")} · {formatDateTime(event.at)}</small></span></li>)}</ol></section>
+    {submitOpen && <div className="grant-submit-backdrop" role="presentation" onMouseDown={() => setSubmitOpen(false)}><section ref={modal} className="grant-submit-modal" role="dialog" aria-modal="true" aria-labelledby="grant-submit-title" onMouseDown={(event) => event.stopPropagation()}><button type="button" className="grant-submit-close" onClick={() => setSubmitOpen(false)} title="Close"><X /></button><span><FileCheck2 /></span><h2 id="grant-submit-title">Submit grant application</h2><p>This creates a controlled, read-only submission for TAG and NSC review. A later update must be opened as a new controlled revision.</p><div><strong>{title}</strong><small>{record.id} · {progress}% complete · {displayRecord.attachments.length} files</small></div><div className="grant-submit-modal-actions"><button type="button" className="button button--secondary" onClick={() => setSubmitOpen(false)}>Cancel</button><button type="button" className="button button--primary" disabled={submitting} onClick={confirmSubmission}>{submitting ? "Submitting..." : "Confirm submission"}</button></div></section></div>}
   </div>;
 }

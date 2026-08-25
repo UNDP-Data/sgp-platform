@@ -1,0 +1,35 @@
+{
+  "import_run_id": "00000000-0000-4000-8000-000000000401",
+  "source_snapshot_id": "00000000-0000-4000-8000-000000000402",
+  "source_system_code": "ONEUNOPS_EXP",
+  "contract_version": "1.1.0",
+  "status": "QUARANTINED",
+  "query_manifest": {
+    "query_job_id": "DEMO-BQ-JOB-001",
+    "schema_version": "1.1.0",
+    "source_row_count": 6,
+    "source_amount": "34000.00"
+  },
+  "source_row_count": 6,
+  "accepted_row_count": 4,
+  "quarantined_row_count": 1,
+  "duplicate_row_count": 1,
+  "ignored_row_count": 0,
+  "source_amount": "34000.00",
+  "accepted_amount": "27500.00",
+  "quarantined_amount": "1500.00",
+  "duplicate_amount": "5000.00",
+  "ignored_amount": "0.00",
+  "control_totals_reconciled": true,
+  "classification_totals": {
+    "grant_delivery_amount": "25000.00",
+    "management_fee_amount": "2500.00",
+    "other_in_scope_amount": "0.00",
+    "excluded_amount": "0.00",
+    "unknown_amount": "0.00"
+  },
+  "error_summary": {
+    "QA-FIN-016": 1,
+    "QA-FIN-018": 1
+  }
+}

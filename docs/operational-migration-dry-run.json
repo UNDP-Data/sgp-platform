@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "sgp-klp-operational-migration-manifest-v2",
+  "batchId": "DRY-RUN-193821846022",
+  "transformVersion": "operational-transform-v2",
+  "mode": "fixture-dry-run",
+  "generatedAt": "2026-08-22T10:23:24.804Z",
+  "source": {
+    "rows": 9,
+    "bytes": 1245,
+    "checksum": "sha256:193821846022a2fddb72968bf20bbebc641e2cab305415e0bf4cf7bcd1d5dd6e",
+    "inventory": {
+      "supplied": false,
+      "sources": [],
+      "ownersComplete": false,
+      "sourceSystemsObserved": [
+        "intranet.file",
+        "intranet.organization",
+        "legacy.committee",
+        "legacy.country",
+        "legacy.grantee",
+        "legacy.member",
+        "legacy.project"
+      ],
+      "missingSourceSystems": [
+        "intranet.file",
+        "intranet.organization",
+        "legacy.committee",
+        "legacy.country",
+        "legacy.grantee",
+        "legacy.member",
+        "legacy.project"
+      ]
+    }
+  },
+  "target": {
+    "staged": 7,
+    "bytes": 3659,
+    "checksum": "sha256:29e347837420f89b17ffa63ab8006975741615c9332b9c2d2b383fc879ca6074",
+    "preExisting": 0
+  },
+  "fieldCrosswalk": [
+    {
+      "sourceField": "agency",
+      "target": "agencyId",
+      "transformation": "controlled agency crosswalk",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "amount",
+      "target": "amount",
+      "transformation": "decimal-safe import boundary",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "checksum",
+      "target": "documentVersion.checksum",
+      "transformation": "verify or exception",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "committeeId",
+      "target": "committeeId",
+      "transformation": "resolve canonical alias",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "country",
+      "target": "countryCode",
+      "transformation": "ISO3 crosswalk",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "countryId",
+      "target": "programmeId",
+      "transformation": "resolve canonical alias",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "currency",
+      "target": "currency",
+      "transformation": "ISO currency code",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "granteeId",
+      "target": "organizationId",
+      "transformation": "resolve canonical alias",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "hostId",
+      "target": "hostId",
+      "transformation": "resolve canonical alias",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "id",
+      "target": "source.recordId + legacyIds",
+      "transformation": "preserve alias",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "iso3",
+      "target": "countryCode",
+      "transformation": "uppercase",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "name",
+      "target": "legalName / preferredName / name",
+      "transformation": "trim",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "path",
+      "target": "source.storageLocator",
+      "transformation": "preserve source path",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "personId",
+      "target": "personId",
+      "transformation": "resolve canonical alias",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "phase",
+      "target": "gefPhase",
+      "transformation": "controlled phase crosswalk",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "registration",
+      "target": "registrationId",
+      "transformation": "uppercase",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "source",
+      "target": "source.system",
+      "transformation": "copy",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "start",
+      "target": "effectiveFrom",
+      "transformation": "ISO date",
+      "disposition": "mapped"
+    },
+    {
+      "sourceField": "type",
+      "target": "collection",
+      "transformation": "controlled type mapping",
+      "disposition": "mapped"
+    }
+  ],
+  "reconciliation": {
+    "sourceRows": 9,
+    "promotedRows": 7,
+    "insertedRows": 7,
+    "updatedRows": 0,
+    "exactDuplicates": 1,
+    "exceptions": 1,
+    "accountedRows": 9,
+    "unresolvedRelationships": 0,
+    "deterministicChecksum": "sha256:fe607c3addfa6a3db4a4098858f03bbf401f5717d1aa0055ed94716b4042bcd4",
+    "amountsByCurrency": {
+      "USD": 48000
+    }
+  },
+  "fileReconciliation": {
+    "sourceFiles": 2,
+    "migratedFiles": 1,
+    "duplicateFiles": 0,
+    "excludedFiles": 0,
+    "exceptionFiles": 1,
+    "sourceBytes": 0,
+    "migratedBytes": 0,
+    "checksumsVerified": 1
+  },
+  "fileProvenance": [
+    {
+      "sourceSystem": "intranet.file",
+      "sourceId": "FILE-501",
+      "sourcePath": "D01/Kenya-OP8-Strategy.pdf",
+      "sourceCreatedAt": "unknown",
+      "sourceModifiedAt": "unknown",
+      "checksum": "sha256:fixture-strategy",
+      "migrationBatchId": "DRY-RUN-193821846022",
+      "targetId": "DOC-E92178AFDAB4",
+      "status": "migrated"
+    },
+    {
+      "sourceSystem": "intranet.file",
+      "sourceId": "FILE-502",
+      "sourcePath": "D17/missing-agreement.pdf",
+      "sourceCreatedAt": "unknown",
+      "sourceModifiedAt": "unknown",
+      "checksum": "unknown",
+      "migrationBatchId": "DRY-RUN-193821846022",
+      "status": "exception",
+      "exceptionCode": "FILE_UNAVAILABLE",
+      "exceptionDisposition": "block-promotion"
+    }
+  ],
+  "aliases": {
+    "COUNTRY-117": "PRG-80CE08223598",
+    "FILE-501": "DOC-E92178AFDAB4",
+    "GRANTEE-2041": "ORG-0F16557A71DA",
+    "MEMBER-311": "MEM-B3C68B1545B9",
+    "NSC-117": "COM-35AB4C0EB3C4",
+    "ORG-FILE-88": "ORG-0F16557A71DA",
+    "PERSON-311": "PER-2676E285559B",
+    "PROJECT-914": "GRT-76B63E8A7ACB"
+  },
+  "duplicates": [
+    {
+      "sourceId": "ORG-FILE-88",
+      "canonicalId": "ORG-0F16557A71DA",
+      "classification": "exact duplicate",
+      "ruleVersion": "org-match-v1",
+      "evidence": [
+        "normalized name",
+        "registration",
+        "country"
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "source": "intranet.file",
+      "sourceId": "FILE-502",
+      "code": "FILE_UNAVAILABLE",
+      "detail": "D17/missing-agreement.pdf",
+      "disposition": "block-promotion"
+    }
+  ],
+  "promotionGate": {
+    "passed": false,
+    "blockers": [
+      "FILE_UNAVAILABLE",
+      "OWNER_SIGN_OFF_REQUIRED"
+    ],
+    "ownerSignOff": "required",
+    "acceptedResidualExceptions": []
+  },
+  "rollback": {
+    "strategy": "delete inserted IDs and restore immutable before-images by batch ID",
+    "insertedIds": [
+      "PRG-80CE08223598",
+      "ORG-0F16557A71DA",
+      "PER-2676E285559B",
+      "COM-35AB4C0EB3C4",
+      "MEM-B3C68B1545B9",
+      "GRT-76B63E8A7ACB",
+      "DOC-E92178AFDAB4"
+    ],
+    "beforeImages": [],
+    "preBatchCounts": {},
+    "preBatchChecksum": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "rehearsal": {
+      "passed": true,
+      "restoredCounts": {},
+      "restoredChecksum": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  }
+}

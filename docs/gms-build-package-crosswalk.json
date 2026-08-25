@@ -1,0 +1,2739 @@
+{
+  "schemaVersion": "sgp-gms-package-crosswalk-v6",
+  "generatedAt": "2026-08-23T04:05:38.095Z",
+  "packageName": "SGP_UNDP_Integrated_GMS_Build_Package",
+  "metadataMaterialityStandard": {
+    "model": "sparse-explicit",
+    "inclusionCriteria": [
+      "Different accountable authority or delegated role",
+      "Independent state transition, approval or gate",
+      "Independent version history",
+      "Independent classification or access control",
+      "Independent evidence or retention obligation",
+      "Independent reporting, search, linking or export behavior",
+      "Independent relationship requiring lifecycle control",
+      "Material semantic ambiguity that a normal field or step cannot resolve"
+    ],
+    "applicationRule": "Do not create a child for a heading, ordinary field, duplicate stage label or inherited behavior. Every retained child declares its criterion and exact workflow applicability."
+  },
+  "packageVersion": "1.1.0",
+  "sourceRequirementsSha256": "424a864d9ed0932321424563f9774eeccd885cd920ce58c99ae4ee4e248a57c5",
+  "packageManifestSha256": "cae3667eada25ffaf3a1f6aeb1c80af2f920756576400772b9ae028c8c3a45a8",
+  "integrationDecision": "Adopt package requirements and controls as a bounded operational GMS domain inside the existing platform; do not adopt its replacement monorepo, duplicate identity model, parallel shell or production topology blindly.",
+  "counts": {
+    "total": 95,
+    "byDisposition": {
+      "refined-existing": 39,
+      "kept-existing": 10,
+      "added-bounded-domain": 36,
+      "production-integration-gate": 10
+    },
+    "byLocalStatus": {
+      "verified-local-reference": 77,
+      "verified-with-owner-configuration": 8,
+      "external-production-gate": 10
+    },
+    "byModule": {
+      "Common": 8,
+      "Projects": 10,
+      "Allocations": 6,
+      "Financials": 13,
+      "QA": 8,
+      "COB/AWP": 9,
+      "Transition": 5,
+      "Reporting": 6,
+      "Integration": 8,
+      "API": 6,
+      "Security": 6,
+      "Non-functional": 10
+    }
+  },
+  "moduleFits": {
+    "Common": {
+      "disposition": "refined-existing",
+      "fit": "Applied the package's lineage, source-health, unknown-value, search, saved-view and export controls to the existing record-envelope, audit, search and queue patterns.",
+      "productAreas": [
+        "Shared record envelope",
+        "operational search and saved views",
+        "lineage exports"
+      ],
+      "routes": [
+        "/search",
+        "/workspace/imports"
+      ],
+      "files": [
+        "src/operations/operationalData.ts",
+        "src/workspace/OperationalWorkflow.tsx",
+        "src/gms/gmsData.ts",
+        "src/gms/GmsWorkspace.tsx"
+      ],
+      "tests": [
+        "tests/operational-domain.test.ts",
+        "tests/gms-package-integration.test.ts"
+      ]
+    },
+    "Projects": {
+      "disposition": "kept-existing",
+      "fit": "Kept the existing grant application, project, grantee, document, amendment and correction model; package fields and controls are complementary rather than a replacement project module.",
+      "productAreas": [
+        "Grant application and project workspaces",
+        "organization directory",
+        "documents",
+        "corrections"
+      ],
+      "routes": [
+        "/workspace/proposals",
+        "/workspace/grants",
+        "/workspace/organizations",
+        "/workspace/corrections"
+      ],
+      "files": [
+        "src/workspace/workflowDefinitions.ts",
+        "src/workspace/GrantApplicationWorkspace.tsx",
+        "src/operations/operationalData.ts"
+      ],
+      "tests": [
+        "tests/end-to-end-workflows.test.ts",
+        "tests/operational-domain.test.ts"
+      ]
+    },
+    "Allocations": {
+      "disposition": "added-bounded-domain",
+      "fit": "Added envelope-aware allocation events and double-entry recodings inside the current workspace shell and temporary backend, with separation of duties and governed evidence.",
+      "productAreas": [
+        "Allocations and Recodings workspace"
+      ],
+      "routes": [
+        "/workspace/allocations"
+      ],
+      "files": [
+        "src/gms/gmsData.ts",
+        "src/gms/GmsWorkspace.tsx",
+        "server/domain.ts"
+      ],
+      "tests": [
+        "tests/gms-package-integration.test.ts",
+        "tests/e2e/backend-connected.spec.ts"
+      ]
+    },
+    "Financials": {
+      "disposition": "refined-existing",
+      "fit": "Extended the existing finance and data-exchange functions with immutable imports, stable transaction/distribution keys, PO and invoice references, explicit row dispositions, expenditure classes and row/amount reconciliation.",
+      "productAreas": [
+        "Import Center and Source Health",
+        "transaction explorer",
+        "existing finance workspace"
+      ],
+      "routes": [
+        "/workspace/imports",
+        "/workspace/finance"
+      ],
+      "files": [
+        "src/gms/gmsData.ts",
+        "src/gms/GmsWorkspace.tsx",
+        "src/workspace/workflowDefinitions.ts",
+        "server/domain.ts"
+      ],
+      "tests": [
+        "tests/gms-package-integration.test.ts",
+        "tests/end-to-end-workflows.test.ts"
+      ]
+    },
+    "QA": {
+      "disposition": "added-bounded-domain",
+      "fit": "Added a versioned QA rule and issue lifecycle with assignment, evidence, blocking controls, verification, closure and time-bound waivers; existing correction workflows remain the governed write path.",
+      "productAreas": [
+        "QA Inbox",
+        "corrections"
+      ],
+      "routes": [
+        "/workspace/qa",
+        "/workspace/corrections"
+      ],
+      "files": [
+        "src/gms/gmsData.ts",
+        "src/gms/GmsWorkspace.tsx",
+        "src/operations/operationalData.ts"
+      ],
+      "tests": [
+        "tests/gms-package-integration.test.ts",
+        "tests/operational-domain.test.ts"
+      ]
+    },
+    "COB/AWP": {
+      "disposition": "added-bounded-domain",
+      "fit": "Added cycle-bound annual and close-down work plans with normalized cost lines, funding split, prior/actual comparison, eligibility, CPMT clearance, configurable GM approval and locking.",
+      "productAreas": [
+        "COB and Annual Work Plans workspace"
+      ],
+      "routes": [
+        "/workspace/budgets"
+      ],
+      "files": [
+        "src/gms/gmsData.ts",
+        "src/gms/GmsWorkspace.tsx",
+        "server/domain.ts"
+      ],
+      "tests": [
+        "tests/gms-package-integration.test.ts",
+        "tests/e2e/backend-connected.spec.ts"
+      ]
+    },
+    "Transition": {
+      "disposition": "added-bounded-domain",
+      "fit": "Added versioned component scoring, source freshness, explicit missing values, independent review, human decision, governed override and publication.",
+      "productAreas": [
+        "Transition Assessments workspace"
+      ],
+      "routes": [
+        "/workspace/transitions"
+      ],
+      "files": [
+        "src/gms/gmsData.ts",
+        "src/gms/GmsWorkspace.tsx",
+        "server/domain.ts"
+      ],
+      "tests": [
+        "tests/gms-package-integration.test.ts",
+        "tests/e2e/backend-connected.spec.ts"
+      ]
+    },
+    "Reporting": {
+      "disposition": "refined-existing",
+      "fit": "Kept the current AMR and analytics products and added immutable official periods and versioned projection scenarios gated by reconciled sources, QA, sign-off and publication approval.",
+      "productAreas": [
+        "Official Reporting and Projections",
+        "AMR",
+        "portfolio analytics"
+      ],
+      "routes": [
+        "/workspace/reporting",
+        "/workspace/amr",
+        "/workspace/analytics"
+      ],
+      "files": [
+        "src/gms/gmsData.ts",
+        "src/operations/operationalData.ts",
+        "src/operations/OperationsWorkspace.tsx"
+      ],
+      "tests": [
+        "tests/gms-package-integration.test.ts",
+        "tests/operational-domain.test.ts"
+      ]
+    },
+    "Integration": {
+      "disposition": "added-bounded-domain",
+      "fit": "Added source contracts, query manifests, immutable snapshot metadata, explicit completeness controls, atomic governed transitions, idempotency and source-health presentation to the existing backend.",
+      "productAreas": [
+        "Import Center and Source Health",
+        "temporary backend"
+      ],
+      "routes": [
+        "/workspace/imports"
+      ],
+      "files": [
+        "src/gms/gmsData.ts",
+        "src/gms/gmsBackend.tsx",
+        "server/app.ts",
+        "server/domain.ts",
+        "server/state.ts"
+      ],
+      "tests": [
+        "tests/gms-package-integration.test.ts",
+        "tests/e2e/backend-connected.spec.ts"
+      ]
+    },
+    "API": {
+      "disposition": "refined-existing",
+      "fit": "Extended the current authenticated REST surface rather than adopting the package's replacement API. New endpoints use scope filtering, optimistic versions, idempotency keys, structured errors and lineage exports.",
+      "productAreas": [
+        "temporary backend API",
+        "KLP publication boundary"
+      ],
+      "routes": [
+        "/workspace/imports",
+        "/workspace/reporting"
+      ],
+      "files": [
+        "server/app.ts",
+        "server/domain.ts",
+        "src/gms/gmsBackend.tsx"
+      ],
+      "tests": [
+        "server/smoke.ts",
+        "tests/e2e/backend-connected.spec.ts"
+      ]
+    },
+    "Security": {
+      "disposition": "refined-existing",
+      "fit": "Reused the existing role, active-appointment, geographic/record scope and audit model. Enterprise identity, service principals and approved malware-scanned document storage remain production integrations, not local substitutes.",
+      "productAreas": [
+        "identity and assignment scope",
+        "access and audit",
+        "document control"
+      ],
+      "routes": [
+        "/platform-admin/access",
+        "/platform-admin/data"
+      ],
+      "files": [
+        "src/operations/operationalData.ts",
+        "server/domain.ts",
+        "server/database.ts"
+      ],
+      "tests": [
+        "tests/operational-domain.test.ts",
+        "tests/e2e/backend-connected.spec.ts"
+      ]
+    },
+    "Non-functional": {
+      "disposition": "refined-existing",
+      "fit": "Applied the requirements to the existing responsive, localized, keyboard-oriented shell and local health/audit/recovery controls. Production availability, capacity, performance, recovery, observability and deployment evidence remain explicit promotion gates.",
+      "productAreas": [
+        "responsive application shell",
+        "localization",
+        "health and recovery",
+        "production gates"
+      ],
+      "routes": [
+        "/accessibility",
+        "/platform-admin/operations"
+      ],
+      "files": [
+        "src/styles.css",
+        "src/i18n.tsx",
+        "server/app.ts",
+        "server/database.ts",
+        "docs/INTERNAL_SYSTEM_WORKFLOW_MAP.md"
+      ],
+      "tests": [
+        "tests/e2e/principal-journeys.spec.ts",
+        "tests/e2e/operational-expansion.spec.ts",
+        "server/smoke.ts"
+      ]
+    }
+  },
+  "workflowReferences": {
+    "WF-025": {
+      "metadata": {
+        "id": "WF-025",
+        "workflowClass": "composite",
+        "scopeLevels": [
+          "record",
+          "grant",
+          "country-programme",
+          "regional",
+          "global",
+          "platform"
+        ],
+        "initiation": "system",
+        "repeatability": "composite",
+        "controlPattern": "multi-stage-approval",
+        "completionSemantics": "Reconciled provenance graph from programme setup to official reporting",
+        "reworkPolicy": "Failures remain at their owning workflow; correction links preserve every superseded state.",
+        "sensitivity": "Mixed",
+        "phaseUses": [
+          {
+            "phaseCode": "P00",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P01",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P02",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P03",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P04",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P05",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P06",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P07",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P08",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P09",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P10",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST21-PRODUCT"
+        ]
+      }
+    },
+    "WF-002": {
+      "metadata": {
+        "id": "WF-002",
+        "workflowClass": "transactional",
+        "scopeLevels": [
+          "record",
+          "country-programme"
+        ],
+        "initiation": "user",
+        "repeatability": "per-version",
+        "controlPattern": "preparer-approver",
+        "completionSemantics": "Frozen complete application version",
+        "reworkPolicy": "Revise before submission; after submission create a governed successor version.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P03",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P04",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P02",
+            "role": "prerequisite"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-002-CONCEPT",
+          "WF-002-SCREEN",
+          "WF-002-PROPOSAL"
+        ],
+        "phaseActivities": [
+          "P03-CONCEPT",
+          "P03-PLAN",
+          "P04-SCREEN",
+          "P04-PROPOSAL",
+          "P04-SUBMIT",
+          "P02-ELIG"
+        ],
+        "documentComponents": [
+          "D04-ELIG",
+          "D06-CONSULT",
+          "D06-CONSENT",
+          "D12-WORKPLAN",
+          "D12-RESULTS",
+          "D12-ME",
+          "D13-SCREEN"
+        ],
+        "stakeholderRoles": [
+          "ST03-NC",
+          "ST03-NPMT"
+        ]
+      }
+    },
+    "WF-005": {
+      "metadata": {
+        "id": "WF-005",
+        "workflowClass": "transactional",
+        "scopeLevels": [
+          "grant",
+          "country-programme"
+        ],
+        "initiation": "event",
+        "repeatability": "recurring",
+        "controlPattern": "multi-stage-approval",
+        "completionSemantics": "Closed grant with reconciled delivery, result and closure ledgers",
+        "reworkPolicy": "Return unmet gates; correct protected states through supersession and impact reconciliation.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P06",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P07",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P08",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P09",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-005-ACTIVATE",
+          "WF-005-TRANCHE",
+          "WF-005-PROGRESS",
+          "WF-005-CLOSE"
+        ],
+        "phaseActivities": [
+          "P06-CONTRACT",
+          "P07-ACTIVATE",
+          "P07-DISBURSE",
+          "P08-PROGRESS",
+          "P08-TRANCHE",
+          "P09-TECH",
+          "P09-FINANCE",
+          "P09-ASSET",
+          "P09-CLOSE"
+        ],
+        "documentComponents": [
+          "D12-WORKPLAN",
+          "D17-SIGN",
+          "D17-CONDITION",
+          "D18-PAYMENT",
+          "D19-TECH",
+          "D19-FINANCE",
+          "D21-COMMIT",
+          "D21-ACTUAL",
+          "D22-TECH",
+          "D22-FINANCE",
+          "D24-ASSET",
+          "D24-ACTION"
+        ],
+        "stakeholderRoles": [
+          "ST03-NC",
+          "ST03-NPMT",
+          "ST10-PORTFOLIO",
+          "ST09-ORG",
+          "ST09-DELEGATE",
+          "ST07-PROGRAMME",
+          "ST07-FINANCE"
+        ]
+      }
+    },
+    "WF-017": {
+      "metadata": {
+        "id": "WF-017",
+        "workflowClass": "master-data",
+        "scopeLevels": [
+          "record",
+          "country-programme"
+        ],
+        "initiation": "user",
+        "repeatability": "per-version",
+        "controlPattern": "four-eyes",
+        "completionSemantics": "Canonical organization with eligibility and continuity history",
+        "reworkPolicy": "Merge/rollback and protected changes use governed correction with retained aliases.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P02",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-017-IDENTITY",
+          "WF-017-ELIG",
+          "WF-017-MERGE"
+        ],
+        "phaseActivities": [
+          "P02-ORG",
+          "P02-ELIG"
+        ],
+        "documentComponents": [
+          "D04-IDENTITY",
+          "D04-ELIG",
+          "D04-BANK"
+        ],
+        "stakeholderRoles": [
+          "ST03-NC"
+        ]
+      }
+    },
+    "WF-026": {
+      "metadata": {
+        "id": "WF-026",
+        "workflowClass": "governance",
+        "scopeLevels": [
+          "country-programme",
+          "global"
+        ],
+        "initiation": "event",
+        "repeatability": "per-version",
+        "controlPattern": "four-eyes",
+        "completionSemantics": "Approved balanced allocation or recoding event",
+        "reworkPolicy": "Reject unbalanced/stale entries; reversal is a new balanced event.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P06",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P07",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P01",
+            "role": "prerequisite"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "downstream-use"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-026-ALLOCATE",
+          "WF-026-RECODE",
+          "WF-026-REVERSE"
+        ],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST10-PORTFOLIO",
+          "ST12-FINADMIN"
+        ]
+      }
+    },
+    "WF-014": {
+      "metadata": {
+        "id": "WF-014",
+        "workflowClass": "assurance",
+        "scopeLevels": [
+          "grant",
+          "global"
+        ],
+        "initiation": "source-import",
+        "repeatability": "recurring",
+        "controlPattern": "preparer-approver",
+        "completionSemantics": "Reconciled authoritative finance status",
+        "reworkPolicy": "Resolve variances or correct source references; never collect banking credentials.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P07",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P08",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P09",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "downstream-use"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-014-IMPORT",
+          "WF-014-RECONCILE",
+          "WF-014-SIGNOFF"
+        ],
+        "phaseActivities": [
+          "P07-DISBURSE",
+          "P08-TRANCHE",
+          "P09-FINANCE"
+        ],
+        "documentComponents": [
+          "D18-PAYMENT",
+          "D18-RECONCILE",
+          "D21-ACTUAL"
+        ],
+        "stakeholderRoles": [
+          "ST07-FINANCE",
+          "ST12-FINADMIN"
+        ]
+      }
+    },
+    "WF-027": {
+      "metadata": {
+        "id": "WF-027",
+        "workflowClass": "assurance",
+        "scopeLevels": [
+          "global"
+        ],
+        "initiation": "source-import",
+        "repeatability": "idempotent-replay",
+        "controlPattern": "four-eyes",
+        "completionSemantics": "Applied and reconciled row-complete financial import",
+        "reworkPolicy": "Quarantine exceptions; replay cannot duplicate applied ledger effects.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P07",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P08",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P09",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "downstream-use"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-027-VALIDATE",
+          "WF-027-QUARANTINE",
+          "WF-027-APPLY",
+          "WF-027-RECONCILE"
+        ],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST12-FINADMIN",
+          "ST12-INTEGRATE"
+        ]
+      }
+    },
+    "WF-012": {
+      "metadata": {
+        "id": "WF-012",
+        "workflowClass": "governance",
+        "scopeLevels": [
+          "record",
+          "grant",
+          "country-programme",
+          "platform"
+        ],
+        "initiation": "request",
+        "repeatability": "ad-hoc",
+        "controlPattern": "four-eyes",
+        "completionSemantics": "Authorized correction with complete downstream impact manifest",
+        "reworkPolicy": "Withdraw before apply; applied corrections are idempotent and reversed only by a new authorized correction.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P04",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P08",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P09",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "cross-cutting-control"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-012-REQUEST",
+          "WF-012-APPROVE",
+          "WF-012-APPLY",
+          "WF-012-RECONCILE"
+        ],
+        "phaseActivities": [
+          "P08-CORRECT"
+        ],
+        "documentComponents": [
+          "D20-ACTION"
+        ],
+        "stakeholderRoles": []
+      }
+    },
+    "WF-029": {
+      "metadata": {
+        "id": "WF-029",
+        "workflowClass": "assurance",
+        "scopeLevels": [
+          "record",
+          "grant",
+          "country-programme",
+          "global"
+        ],
+        "initiation": "event",
+        "repeatability": "recurring",
+        "controlPattern": "four-eyes",
+        "completionSemantics": "Resolved, independently verified or governed-waived QA issue",
+        "reworkPolicy": "Reopen with new evidence; waivers expire and never erase the original issue.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P02",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P04",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P08",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P09",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "cross-cutting-control"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-029-REMEDIATE",
+          "WF-029-VERIFY",
+          "WF-029-WAIVE"
+        ],
+        "phaseActivities": [
+          "P08-CORRECT",
+          "P11-QA"
+        ],
+        "documentComponents": [
+          "D20-ACTION",
+          "D20-VERIFY"
+        ],
+        "stakeholderRoles": [
+          "ST10-PORTFOLIO",
+          "ST11-QA"
+        ]
+      }
+    },
+    "WF-028": {
+      "metadata": {
+        "id": "WF-028",
+        "workflowClass": "governance",
+        "scopeLevels": [
+          "country-programme",
+          "global"
+        ],
+        "initiation": "scheduled",
+        "repeatability": "recurring",
+        "controlPattern": "multi-stage-approval",
+        "completionSemantics": "Locked annual work plan and budget version",
+        "reworkPolicy": "Return incomplete plans; locked versions change only by an approved successor.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P07",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P08",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P00",
+            "role": "prerequisite"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "downstream-use"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-028-PLAN",
+          "WF-028-REVIEW",
+          "WF-028-LOCK"
+        ],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST03-NC",
+          "ST10-PORTFOLIO",
+          "ST13-RMF",
+          "ST13-STEWARD",
+          "ST12-FINADMIN"
+        ]
+      }
+    },
+    "WF-030": {
+      "metadata": {
+        "id": "WF-030",
+        "workflowClass": "governance",
+        "scopeLevels": [
+          "country-programme",
+          "regional",
+          "global"
+        ],
+        "initiation": "scheduled",
+        "repeatability": "per-version",
+        "controlPattern": "multi-stage-approval",
+        "completionSemantics": "Published human-decided transition assessment",
+        "reworkPolicy": "Recalculate on a new source version; published decisions are superseded, not overwritten.",
+        "sensitivity": "Internal",
+        "phaseUses": [
+          {
+            "phaseCode": "P11",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P00",
+            "role": "downstream-use"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-030-CALCULATE",
+          "WF-030-DECIDE",
+          "WF-030-PUBLISH"
+        ],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST10-REGIONAL",
+          "ST10-PORTFOLIO",
+          "ST13-RMF",
+          "ST13-STEWARD"
+        ]
+      }
+    },
+    "WF-008": {
+      "metadata": {
+        "id": "WF-008",
+        "workflowClass": "reporting",
+        "scopeLevels": [
+          "country-programme",
+          "regional",
+          "global"
+        ],
+        "initiation": "scheduled",
+        "repeatability": "recurring",
+        "controlPattern": "multi-stage-approval",
+        "completionSemantics": "Locked AMR/PIR snapshot with reconciled DOCX/XLSX/PDF/JSON outputs",
+        "reworkPolicy": "Return before lock; after lock supersede or correct with retained prior outputs.",
+        "sensitivity": "Internal",
+        "phaseUses": [
+          {
+            "phaseCode": "P11",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-008-PREPARE",
+          "WF-008-ENDORSE",
+          "WF-008-VALIDATE",
+          "WF-008-LOCK"
+        ],
+        "phaseActivities": [
+          "P11-PREPARE",
+          "P11-QA",
+          "P11-ENDORSE",
+          "P11-LOCK"
+        ],
+        "documentComponents": [
+          "D19-TECH",
+          "D19-FINANCE",
+          "D21-COMMIT",
+          "D21-ACTUAL"
+        ],
+        "stakeholderRoles": [
+          "ST03-NC",
+          "ST03-NPMT",
+          "ST11-ME",
+          "ST11-QA",
+          "ST11-REPORT",
+          "ST07-PROGRAMME"
+        ]
+      }
+    },
+    "WF-010": {
+      "metadata": {
+        "id": "WF-010",
+        "workflowClass": "reporting",
+        "scopeLevels": [
+          "country-programme",
+          "regional",
+          "global"
+        ],
+        "initiation": "request",
+        "repeatability": "ad-hoc",
+        "controlPattern": "scope-and-policy",
+        "completionSemantics": "Authorized scoped export with lineage manifest",
+        "reworkPolicy": "Change filters or request authority; exported manifests remain immutable evidence.",
+        "sensitivity": "Mixed",
+        "phaseUses": [
+          {
+            "phaseCode": "P11",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST11-QA",
+          "ST17-EVALUATOR"
+        ]
+      }
+    },
+    "WF-031": {
+      "metadata": {
+        "id": "WF-031",
+        "workflowClass": "reporting",
+        "scopeLevels": [
+          "regional",
+          "global"
+        ],
+        "initiation": "scheduled",
+        "repeatability": "recurring",
+        "controlPattern": "multi-stage-approval",
+        "completionSemantics": "Published reconciled official reporting period and lineage manifest",
+        "reworkPolicy": "Resolve gates before freeze; republish only through a successor/corrected period.",
+        "sensitivity": "Internal",
+        "phaseUses": [
+          {
+            "phaseCode": "P11",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-031-REPORT",
+          "WF-031-PROJECT"
+        ],
+        "phaseActivities": [
+          "P11-LOCK",
+          "P11-AGGREGATE",
+          "P11-EVAL"
+        ],
+        "documentComponents": [
+          "D29-EVAL",
+          "D29-AUDIT",
+          "D29-RESPONSE"
+        ],
+        "stakeholderRoles": [
+          "ST11-QA",
+          "ST11-REPORT",
+          "ST11-PUBLISH",
+          "ST12-FINADMIN"
+        ]
+      }
+    },
+    "WF-016": {
+      "metadata": {
+        "id": "WF-016",
+        "workflowClass": "assurance",
+        "scopeLevels": [
+          "global"
+        ],
+        "initiation": "source-import",
+        "repeatability": "recurring",
+        "controlPattern": "preparer-approver",
+        "completionSemantics": "Acknowledged versioned UNDP data exchange with complete exceptions",
+        "reworkPolicy": "Reject/quarantine invalid schemas; replay is idempotent against source identity.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P07",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-016-VALIDATE",
+          "WF-016-ACK"
+        ],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST07-PROGRAMME",
+          "ST07-FINANCE",
+          "ST12-INTEGRATE"
+        ]
+      }
+    },
+    "WF-024": {
+      "metadata": {
+        "id": "WF-024",
+        "workflowClass": "administrative",
+        "scopeLevels": [
+          "global",
+          "platform"
+        ],
+        "initiation": "user",
+        "repeatability": "recurring",
+        "controlPattern": "scope-and-policy",
+        "completionSemantics": "Current platform status with governed-workspace routing and retained audit",
+        "reworkPolicy": "Refresh diagnostics or continue the required change in its owning workflow; the administration view creates no parallel state.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P00",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "cross-cutting-control"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST21-OPERATOR",
+          "ST17-AUDITOR"
+        ]
+      }
+    },
+    "WF-018": {
+      "metadata": {
+        "id": "WF-018",
+        "workflowClass": "master-data",
+        "scopeLevels": [
+          "record",
+          "country-programme",
+          "regional",
+          "global"
+        ],
+        "initiation": "user",
+        "repeatability": "recurring",
+        "controlPattern": "four-eyes",
+        "completionSemantics": "Effective person, appointment, delegation and committee authority",
+        "reworkPolicy": "End-date/revoke authority; never rewrite historical attribution or infer authority from affiliation.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P00",
+            "role": "primary"
+          },
+          {
+            "phaseCode": "P05",
+            "role": "primary"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [
+          "WF-018-APPOINT",
+          "WF-018-DELEGATE",
+          "WF-018-COMMITTEE",
+          "WF-018-CONFLICT"
+        ],
+        "phaseActivities": [
+          "P00-GOV"
+        ],
+        "documentComponents": [
+          "D31-PERSON",
+          "D31-APPOINT",
+          "D31-DELEGATE",
+          "D31-COMMITTEE",
+          "D31-MEMBER",
+          "D31-CONFLICT",
+          "D31-RECUSE",
+          "D31-ASSIGN"
+        ],
+        "stakeholderRoles": [
+          "ST03-NC",
+          "ST05-CHAIR",
+          "ST05-SECRETARY",
+          "ST21-IAM"
+        ]
+      }
+    },
+    "WF-023": {
+      "metadata": {
+        "id": "WF-023",
+        "workflowClass": "administrative",
+        "scopeLevels": [
+          "account",
+          "platform"
+        ],
+        "initiation": "user",
+        "repeatability": "ad-hoc",
+        "controlPattern": "scope-and-policy",
+        "completionSemantics": "Read-only role-scoped lifecycle evidence export",
+        "reworkPolicy": "Exclude out-of-scope data and provide no authoritative import path.",
+        "sensitivity": "Confidential",
+        "phaseUses": [
+          {
+            "phaseCode": "P00",
+            "role": "cross-cutting-control"
+          },
+          {
+            "phaseCode": "P11",
+            "role": "cross-cutting-control"
+          }
+        ]
+      },
+      "childCodes": {
+        "subprocesses": [],
+        "phaseActivities": [],
+        "documentComponents": [],
+        "stakeholderRoles": [
+          "ST21-OPERATOR"
+        ]
+      }
+    }
+  },
+  "ownerDecisions": [
+    {
+      "decision": "Planning-grant ceiling and exceptions",
+      "proposedOwner": "CPMT programme policy owner",
+      "packageDefault": "USD 5,000 candidate; warning only",
+      "requiredBefore": "Rule activation"
+    },
+    {
+      "decision": "Strategic/regular threshold",
+      "proposedOwner": "CPMT programme policy owner",
+      "packageDefault": "USD 50,000 legacy exact",
+      "requiredBefore": "Rule activation"
+    },
+    {
+      "decision": "Grant ceilings by phase/fund/type",
+      "proposedOwner": "CPMT and finance",
+      "packageDefault": "USD 150,000 legacy baseline",
+      "requiredBefore": "Migration apply"
+    },
+    {
+      "decision": "Closure prerequisites",
+      "proposedOwner": "Programme operations and finance",
+      "packageDefault": "Report accepted, final payment, no open PO, documents complete",
+      "requiredBefore": "Closure workflow"
+    },
+    {
+      "decision": "Financial reconciliation tolerance",
+      "proposedOwner": "Finance",
+      "packageDefault": "Zero unless approved currency/rounding tolerance",
+      "requiredBefore": "Period publication"
+    },
+    {
+      "decision": "Co-financing outlier policy",
+      "proposedOwner": "Programme and finance",
+      "packageDefault": "USD 500,000 candidate plus ratio check",
+      "requiredBefore": "Rule activation"
+    },
+    {
+      "decision": "Identifier grammar and aliases",
+      "proposedOwner": "CPMT data owner",
+      "packageDefault": "Candidate tokens from legacy outputs",
+      "requiredBefore": "Migration standardization"
+    },
+    {
+      "decision": "Fund inclusion profiles",
+      "proposedOwner": "Report owners",
+      "packageDefault": "Explicit per report; no hidden exclusions",
+      "requiredBefore": "Parallel run"
+    },
+    {
+      "decision": "Transition date bands",
+      "proposedOwner": "Transition decision owner",
+      "packageDefault": "Legacy 2026 thresholds retained only as version 1 candidate",
+      "requiredBefore": "Assessment cycle"
+    },
+    {
+      "decision": "COB eligibility and approval route",
+      "proposedOwner": "Budget owner",
+      "packageDefault": "Configurable by cycle",
+      "requiredBefore": "Budget cycle launch"
+    },
+    {
+      "decision": "Retention and publication classification",
+      "proposedOwner": "Legal/data protection/records management",
+      "packageDefault": "Placeholders in security spec",
+      "requiredBefore": "Production readiness"
+    },
+    {
+      "decision": "Role and geographic scopes",
+      "proposedOwner": "Business owners and security",
+      "packageDefault": "Matrix in catalogue",
+      "requiredBefore": "UAT access testing"
+    },
+    {
+      "decision": "Source-native expenditure distribution key",
+      "proposedOwner": "oneUNOPS/finance source owner",
+      "packageDefault": "Required; no row ordinal or concatenated helper accepted",
+      "requiredBefore": "Contract approval"
+    },
+    {
+      "decision": "Delivery/fee/other/excluded mappings",
+      "proposedOwner": "Finance and reporting policy owners",
+      "packageDefault": "Five governed expenditure types; Unknown blocks publication",
+      "requiredBefore": "Mapping activation"
+    },
+    {
+      "decision": "Currency and USD basis",
+      "proposedOwner": "Finance",
+      "packageDefault": "ISO currency plus rate/date when non-USD; no filename inference",
+      "requiredBefore": "Contract approval"
+    },
+    {
+      "decision": "Trial-balance query manifest",
+      "proposedOwner": "oneUNOPS integration owner",
+      "packageDefault": "Query/job ID, filters, schema, extraction time, rows, amount and date range",
+      "requiredBefore": "Production import"
+    },
+    {
+      "decision": "Exact-duplicate disposition",
+      "proposedOwner": "Finance and integration owners",
+      "packageDefault": "Group, quarantine as Duplicate and investigate upstream; never silently drop",
+      "requiredBefore": "Production import"
+    }
+  ],
+  "requirements": [
+    {
+      "requirementId": "FR-COM-001",
+      "module": "Common",
+      "title": "Canonical identifiers",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall assign immutable UUIDs to every country programme, grantee, project, allocation, financial record, QA issue, budget plan and transition assessment.",
+      "acceptanceCriterion": "Changing a display name or external identifier does not change internal relationships.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-COM-002",
+      "module": "Common",
+      "title": "Revision history",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall preserve an immutable revision history for controlled records.",
+      "acceptanceCriterion": "A reviewer can view actor, time, before/after values and reason for every approved change.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-COM-003",
+      "module": "Common",
+      "title": "Source lineage",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every imported value shall retain source system, snapshot, external key and transformation outcome.",
+      "acceptanceCriterion": "A report value can be traced to canonical records and their raw source snapshots.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-COM-004",
+      "module": "Common",
+      "title": "Global search",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Users shall search projects, countries, grantees, PO numbers, invoice references and source identifiers from one search field.",
+      "acceptanceCriterion": "Search returns authorized matching entities in under two seconds at expected scale.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-COM-005",
+      "module": "Common",
+      "title": "Saved views",
+      "priority": "Should",
+      "targetRelease": "MVP",
+      "requirement": "Users shall save named filter/column configurations within their authorized scope.",
+      "acceptanceCriterion": "Saved views reopen with the same filters and can be made personal or role-shared.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-COM-006",
+      "module": "Common",
+      "title": "Data freshness",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "All financial and portfolio screens shall display reporting period and source freshness.",
+      "acceptanceCriterion": "A user can see last successful import for each contributing source.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-COM-007",
+      "module": "Common",
+      "title": "Explicit unknowns",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall represent unavailable data as NULL/Unknown rather than zero.",
+      "acceptanceCriterion": "Missing PO feed cannot alter a project count, rate or score as if it were zero.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-COM-008",
+      "module": "Common",
+      "title": "Export lineage",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Exports shall include generation time, filters, reporting period, source snapshot IDs and metric-definition version.",
+      "acceptanceCriterion": "Every official export contains a machine-readable metadata sheet or companion manifest.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-025"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-001",
+      "module": "Projects",
+      "title": "Project register",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall provide a filterable, sortable and exportable project register.",
+      "acceptanceCriterion": "Users can reproduce legacy project-list filters without Ctrl-F.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-002",
+      "module": "Projects",
+      "title": "Guided project form",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall group project fields into identity, grantee, classification, dates, financing, results and documents.",
+      "acceptanceCriterion": "A user can create a draft without navigating a wide data grid.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-003",
+      "module": "Projects",
+      "title": "Operational status",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall maintain operational status separately from record-approval workflow state.",
+      "acceptanceCriterion": "A project may be an approved record while its operational status changes through its lifecycle.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-004",
+      "module": "Projects",
+      "title": "Status history",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every operational-status change shall record effective date, actor, reason and supporting evidence when required.",
+      "acceptanceCriterion": "Project history reconstructs status as of any reporting date.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-005",
+      "module": "Projects",
+      "title": "Multiple focal areas",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall support one primary focal area and optional secondary focal areas.",
+      "acceptanceCriterion": "Reporting can filter primary or all focal areas without duplicating project totals.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-006",
+      "module": "Projects",
+      "title": "Co-financing",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall record cash and in-kind co-financing by source, currency, original amount and USD equivalent.",
+      "acceptanceCriterion": "Unknown, confirmed zero and positive amounts are distinguishable.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-007",
+      "module": "Projects",
+      "title": "Grantee registry",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Projects shall reference a reusable grantee registry rather than repeated free text.",
+      "acceptanceCriterion": "A grantee update can be managed without overwriting historical project snapshots.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-008",
+      "module": "Projects",
+      "title": "Project documents",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Authorized users shall attach or reference NSC, MOA, reports and closure evidence with document type and date.",
+      "acceptanceCriterion": "Workflow guards can verify required document types.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-009",
+      "module": "Projects",
+      "title": "Amendments",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Approved project changes shall create controlled amendments with field-level differences and approval.",
+      "acceptanceCriterion": "The prior approved revision remains queryable.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-PRJ-010",
+      "module": "Projects",
+      "title": "Bulk migration review",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Data administrators shall review and resolve duplicate identifiers and mapping exceptions in bulk.",
+      "acceptanceCriterion": "No duplicate legacy record enters official data without an explicit resolution.",
+      "disposition": "kept-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-002",
+        "WF-005",
+        "WF-017"
+      ]
+    },
+    {
+      "requirementId": "FR-ALL-001",
+      "module": "Allocations",
+      "title": "Allocation events",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall store each allocation tranche, amendment, reversal or transfer as a dated event.",
+      "acceptanceCriterion": "An allocation total can be explained as a ledger of approved events.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-026"
+      ]
+    },
+    {
+      "requirementId": "FR-ALL-002",
+      "module": "Allocations",
+      "title": "Allocation approval",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Allocation events shall require submission and approval by different authorized actors.",
+      "acceptanceCriterion": "The system blocks self-approval where separation of duties applies.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-026"
+      ]
+    },
+    {
+      "requirementId": "FR-ALL-003",
+      "module": "Allocations",
+      "title": "Decision evidence",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every allocation event shall record decision authority and reference or attachment.",
+      "acceptanceCriterion": "Approved allocation record cannot lack decision evidence.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-026"
+      ]
+    },
+    {
+      "requirementId": "FR-ALL-004",
+      "module": "Allocations",
+      "title": "Envelope classification",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Allocation events shall identify country programme, phase, fund and optional focal-area earmark.",
+      "acceptanceCriterion": "Portfolio totals group correctly without parsing labels.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-026"
+      ]
+    },
+    {
+      "requirementId": "FR-ALL-005",
+      "module": "Allocations",
+      "title": "Unallocated envelopes",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Global and unallocated resources shall be maintained separately from country-distributed allocations.",
+      "acceptanceCriterion": "Reports disclose both totals and never silently exclude global/unallocated balances.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-026"
+      ]
+    },
+    {
+      "requirementId": "FR-ALL-006",
+      "module": "Allocations",
+      "title": "Balanced recoding",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Transfers and recodings shall use balanced debit/credit entries.",
+      "acceptanceCriterion": "An unbalanced adjustment cannot be approved.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-026"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-001",
+      "module": "Financials",
+      "title": "Source ingestion",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall ingest oneUNOPS expenditure and PO snapshots atomically through a versioned contract.",
+      "acceptanceCriterion": "Partial source loads never replace the last successful official snapshot.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-002",
+      "module": "Financials",
+      "title": "Transaction history",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall store transaction-level expenditures including reversals and source references.",
+      "acceptanceCriterion": "Net expenditure can be traced to individual applied transactions.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-003",
+      "module": "Financials",
+      "title": "PO line history",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall store PO and line status, amounts, balances, schedules and external project references by source version.",
+      "acceptanceCriterion": "Users can identify the latest active version and historical changes.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-004",
+      "module": "Financials",
+      "title": "Deterministic matching",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Financial records shall match to projects using explicit identifiers and reviewed mapping decisions.",
+      "acceptanceCriterion": "No fuzzy suggestion changes official matching without human approval.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-005",
+      "module": "Financials",
+      "title": "Unmatched queue",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Unmatched and ambiguous financial records shall appear in a dedicated reconciliation queue.",
+      "acceptanceCriterion": "A finance user can assign, resolve and approve a match with audit history.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-006",
+      "module": "Financials",
+      "title": "Control totals",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every applied financial snapshot shall store source and loaded control totals.",
+      "acceptanceCriterion": "Applied totals reconcile or have a signed accepted exception.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-007",
+      "module": "Financials",
+      "title": "Period publication",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Financial reporting periods shall be published only after reconciliation sign-off.",
+      "acceptanceCriterion": "Dashboards distinguish working data from an official published period.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-008",
+      "module": "Financials",
+      "title": "Drill-down",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every portfolio financial metric shall drill to country, project and source transactions.",
+      "acceptanceCriterion": "Users can explain any aggregate without opening a separate workbook.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-009",
+      "module": "Financials",
+      "title": "Tolerance configuration",
+      "priority": "Should",
+      "targetRelease": "MVP",
+      "requirement": "Reconciliation and overage tolerances shall be versioned by currency/source/reporting policy.",
+      "acceptanceCriterion": "Changing a tolerance does not rewrite historical issue evaluations.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-010",
+      "module": "Financials",
+      "title": "Stable ledger identity",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Each canonical expenditure shall retain a source transaction or voucher identifier plus a source-native distribution/ledger line identifier.",
+      "acceptanceCriterion": "Reordering or re-exporting a source snapshot does not change transaction identity, and an ambiguous duplicate group cannot enter canonical totals.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-011",
+      "module": "Financials",
+      "title": "Delivery and fee classification",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every expenditure shall use an approved, versioned classification that separates grant delivery, management fees, other in-scope costs and exclusions.",
+      "acceptanceCriterion": "Grant expenditure, fee expenditure and unresolved/excluded controls reconcile to the source without mixing KPI scopes.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-012",
+      "module": "Financials",
+      "title": "Currency and posting date",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every canonical expenditure shall retain signed source amount, currency, USD-conversion basis and posting/accounting date.",
+      "acceptanceCriterion": "A transaction cannot enter an official reporting period without an explicit currency basis and date at or before the reporting cutoff.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-FIN-013",
+      "module": "Financials",
+      "title": "Duplicate and scope review",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Financial import review shall group exact duplicates and unresolved-scope rows, show amount impact, and require explicit disposition before apply.",
+      "acceptanceCriterion": "A reviewer can approve accepted, quarantined, duplicate and ignored outcomes while row and amount controls remain balanced.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-014",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-001",
+      "module": "QA",
+      "title": "Rule versioning",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "QA rules shall be versioned with effective dates, scope, severity, owner and blocking stage.",
+      "acceptanceCriterion": "Historical issue records retain the rule version used.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-002",
+      "module": "QA",
+      "title": "Evaluation events",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Rules shall run on relevant saves/transitions, imports, schedules and publication gates.",
+      "acceptanceCriterion": "Each rule specifies its evaluation trigger and latest result.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-003",
+      "module": "QA",
+      "title": "Issue workflow",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Rule failures shall create or update QA issues with owner, status, severity and evidence.",
+      "acceptanceCriterion": "Repeated evaluation does not create duplicate open issues for the same entity/rule/version.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-004",
+      "module": "QA",
+      "title": "Blocking controls",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Critical issues shall block configured workflow transitions and official publication.",
+      "acceptanceCriterion": "A blocked transition lists the precise issues and remediation path.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-005",
+      "module": "QA",
+      "title": "Waivers",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Authorized users may waive eligible issues with reason, approver and review/expiry date.",
+      "acceptanceCriterion": "Expired waivers reopen or re-evaluate automatically.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-006",
+      "module": "QA",
+      "title": "Assignment and aging",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Issues shall support assignment, due date, comments and aging/SLA views.",
+      "acceptanceCriterion": "QA dashboard shows overdue issues by owner and severity.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-007",
+      "module": "QA",
+      "title": "Impact preview",
+      "priority": "Should",
+      "targetRelease": "MVP",
+      "requirement": "Rule administrators shall test proposed rule versions against non-production snapshots before activation.",
+      "acceptanceCriterion": "Preview reports record counts and totals affected by the rule change.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-QA-008",
+      "module": "QA",
+      "title": "Quarantine",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Invalid imported records shall remain visible in quarantine but excluded from official aggregates.",
+      "acceptanceCriterion": "Reports reconcile official plus quarantined counts to the raw source count.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-012",
+        "WF-029"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-001",
+      "module": "COB/AWP",
+      "title": "Budget cycles",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Administrators shall create annual budget cycles with deadlines, required approvals and policy thresholds.",
+      "acceptanceCriterion": "Cycle policy controls workflow and validation without code changes.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-002",
+      "module": "COB/AWP",
+      "title": "Reusable budget form",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Each country shall complete the same normalized AWP line-item form.",
+      "acceptanceCriterion": "The interface does not create country-specific columns.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-003",
+      "module": "COB/AWP",
+      "title": "Cost categories",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Budget lines shall use versioned cost categories covering personnel, training, travel, premises, supplies and operating-cost subcategories.",
+      "acceptanceCriterion": "Legacy totals with and without staff are reproducible.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-004",
+      "module": "COB/AWP",
+      "title": "Funding split",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Budget lines shall allocate amounts among SGP and one or more co-financing sources.",
+      "acceptanceCriterion": "Line total equals the sum of funding-source amounts.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-005",
+      "module": "COB/AWP",
+      "title": "Prior comparison",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Reviewers shall compare a proposal with the prior approved COB and prior actuals.",
+      "acceptanceCriterion": "Percent and absolute differences show comparison year and source.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-006",
+      "module": "COB/AWP",
+      "title": "Eligibility decision",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Budget reviewers shall record eligibility outcome, rationale and required revisions.",
+      "acceptanceCriterion": "Status dashboard reflects the approved workflow event, not a free-text cell.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-007",
+      "module": "COB/AWP",
+      "title": "Management approval",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The workflow shall support CPMT/UNOPS clearance and conditional GM approval.",
+      "acceptanceCriterion": "Cycle policy determines required approval route.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-008",
+      "module": "COB/AWP",
+      "title": "Close-down plans",
+      "priority": "Should",
+      "targetRelease": "MVP",
+      "requirement": "The system shall support a close-down budget plan type with restricted categories and dates.",
+      "acceptanceCriterion": "Close-down reports reproduce country/category totals.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-BUD-009",
+      "module": "COB/AWP",
+      "title": "Budget actuals",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Mapped actual transactions shall be reported against approved budget lines/categories.",
+      "acceptanceCriterion": "Country reviewers can see budget, actual, variance and unmapped actuals.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-028"
+      ]
+    },
+    {
+      "requirementId": "FR-TRN-001",
+      "module": "Transition",
+      "title": "Versioned scoring",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Transition scoring thresholds and components shall be stored as immutable rule versions.",
+      "acceptanceCriterion": "A historical assessment recalculates only when explicitly copied to a new version.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-030"
+      ]
+    },
+    {
+      "requirementId": "FR-TRN-002",
+      "module": "Transition",
+      "title": "Input snapshot",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every assessment shall store the exact metric values and source snapshots used.",
+      "acceptanceCriterion": "Decision evidence remains reproducible after later data refreshes.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-030"
+      ]
+    },
+    {
+      "requirementId": "FR-TRN-003",
+      "module": "Transition",
+      "title": "Missing-data handling",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "An assessment with unavailable required inputs shall remain incomplete unless an authorized override is recorded.",
+      "acceptanceCriterion": "Unknown PO counts cannot be averaged as zero.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-030"
+      ]
+    },
+    {
+      "requirementId": "FR-TRN-004",
+      "module": "Transition",
+      "title": "Human decision",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Reviewers shall record narrative, recommendation, final decision and effective date.",
+      "acceptanceCriterion": "Manual decision is distinguishable from calculated score.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-030"
+      ]
+    },
+    {
+      "requirementId": "FR-TRN-005",
+      "module": "Transition",
+      "title": "Override governance",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "A decision differing from the configured recommendation shall require documented rationale and approval.",
+      "acceptanceCriterion": "Publication is blocked until the override fields are complete.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-030"
+      ]
+    },
+    {
+      "requirementId": "FR-RPT-001",
+      "module": "Reporting",
+      "title": "Governed metrics",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "All standard reports shall use the approved KPI definitions and SQL views.",
+      "acceptanceCriterion": "No UI or export reimplements financial formulas locally.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-008",
+        "WF-010",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-RPT-002",
+      "module": "Reporting",
+      "title": "Portfolio filters",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Reports shall filter by reporting date, phase, fund, region, country, focal area, project status and QA state.",
+      "acceptanceCriterion": "Filters apply consistently to cards, visualizations, tables and exports.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-008",
+        "WF-010",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-RPT-003",
+      "module": "Reporting",
+      "title": "Official periods",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Authorized users shall publish immutable official reporting periods.",
+      "acceptanceCriterion": "Published output references source runs, rule versions and approval actor.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-008",
+        "WF-010",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-RPT-004",
+      "module": "Reporting",
+      "title": "Board report",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall reproduce allocation, commitment, disbursement, grant count, completion and latest-date indicators required for board reporting.",
+      "acceptanceCriterion": "Report reconciles to published control totals and exports to XLSX/PDF.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-008",
+        "WF-010",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-RPT-005",
+      "module": "Reporting",
+      "title": "Projection scenarios",
+      "priority": "Should",
+      "targetRelease": "Phase 2",
+      "requirement": "Users shall create versioned projection scenarios with assumptions and yearly outputs.",
+      "acceptanceCriterion": "Base, low and high scenarios can be compared without altering official facts.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-008",
+        "WF-010",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-RPT-006",
+      "module": "Reporting",
+      "title": "Data download",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Authorized users shall download normalized project, allocation, finance, QA and budget datasets.",
+      "acceptanceCriterion": "Exports enforce scope, field classification and row limits.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-008",
+        "WF-010",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-001",
+      "module": "Integration",
+      "title": "Raw snapshots",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall store immutable raw source files or records before transformation.",
+      "acceptanceCriterion": "A source snapshot checksum and storage pointer are recorded.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-002",
+      "module": "Integration",
+      "title": "Schema contracts",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every source shall have a versioned required-field and data-type contract.",
+      "acceptanceCriterion": "A schema-breaking file fails before official data changes.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-003",
+      "module": "Integration",
+      "title": "Atomic apply",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "An import shall either apply completely or leave the prior official dataset unchanged.",
+      "acceptanceCriterion": "A forced failure mid-apply rolls back all canonical changes.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-004",
+      "module": "Integration",
+      "title": "Completeness controls",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Every raw row shall receive accepted, quarantined, duplicate or rejected outcome.",
+      "acceptanceCriterion": "Outcome counts sum exactly to raw-row count.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-005",
+      "module": "Integration",
+      "title": "Idempotency",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Reprocessing the same source snapshot shall not duplicate canonical records or financial facts.",
+      "acceptanceCriterion": "Checksum/source-key tests pass on repeated import.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-006",
+      "module": "Integration",
+      "title": "Mapping administration",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Authorized users shall maintain effective-dated country, fund, status, account and identifier mappings.",
+      "acceptanceCriterion": "Ambiguous aliases are blocked and changes show impact preview.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-with-owner-configuration",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-007",
+      "module": "Integration",
+      "title": "Source alerts",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall alert responsible users when a source exceeds freshness SLA or an import fails.",
+      "acceptanceCriterion": "Alert includes source, failed stage, time and run link.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-INT-008",
+      "module": "Integration",
+      "title": "Query manifest",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Production extracts shall include query/job identity, extraction timestamp, filters, schema version, total rows, total amount and applicable date bounds.",
+      "acceptanceCriterion": "The platform rejects an otherwise valid financial file when source-level completeness and filter scope cannot be proven.",
+      "disposition": "added-bounded-domain",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-016",
+        "WF-027"
+      ]
+    },
+    {
+      "requirementId": "FR-API-001",
+      "module": "API",
+      "title": "Versioned REST API",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall expose business capabilities under /api/v1 with OpenAPI documentation.",
+      "acceptanceCriterion": "Contract validation passes and breaking changes require a new major API version.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-024",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-API-002",
+      "module": "API",
+      "title": "Pagination and filtering",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Collection endpoints shall provide cursor pagination, stable sort and documented filters.",
+      "acceptanceCriterion": "Large collections never require unbounded responses.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-024",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-API-003",
+      "module": "API",
+      "title": "Concurrency control",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Mutable resources shall support ETag/If-Match or equivalent optimistic concurrency.",
+      "acceptanceCriterion": "A stale update receives HTTP 412/409 and does not overwrite newer data.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-024",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-API-004",
+      "module": "API",
+      "title": "Idempotent commands",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Import and workflow command endpoints shall accept idempotency keys.",
+      "acceptanceCriterion": "Retried requests return the original command result without duplicate transitions.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-024",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-API-005",
+      "module": "API",
+      "title": "Problem responses",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Errors shall use application/problem+json with code, message, field errors, trace ID and remediation link where applicable.",
+      "acceptanceCriterion": "Clients can handle validation and workflow errors predictably.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-024",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-API-006",
+      "module": "API",
+      "title": "KLP publication",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "A scoped service identity shall retrieve only approved KLP-publication fields and changes.",
+      "acceptanceCriterion": "Operational/private fields are absent from the publication API.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-024",
+        "WF-031"
+      ]
+    },
+    {
+      "requirementId": "FR-SEC-001",
+      "module": "Security",
+      "title": "Entra authentication",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Interactive users shall authenticate through Microsoft Entra ID using OIDC.",
+      "acceptanceCriterion": "No local password store is required for production users.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-018",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "FR-SEC-002",
+      "module": "Security",
+      "title": "Role and scope authorization",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Authorization shall combine role permissions with country/region/fund scope.",
+      "acceptanceCriterion": "A country user cannot retrieve another country's restricted records through UI or API.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-018",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "FR-SEC-003",
+      "module": "Security",
+      "title": "Service identities",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Integrations shall use separate managed identities or service principals with least-privilege scopes.",
+      "acceptanceCriterion": "Human tokens are never used for scheduled imports.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-018",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "FR-SEC-004",
+      "module": "Security",
+      "title": "Audit log",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The system shall write append-only audit events for data changes, workflow actions, imports, exports and access administration.",
+      "acceptanceCriterion": "Audit export reconstructs who changed or published a record.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-018",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "FR-SEC-005",
+      "module": "Security",
+      "title": "Document security",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Attachments shall be scanned, classified and access-controlled before availability.",
+      "acceptanceCriterion": "Malicious or disallowed files remain quarantined.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-018",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "FR-SEC-006",
+      "module": "Security",
+      "title": "Access review",
+      "priority": "Should",
+      "targetRelease": "MVP",
+      "requirement": "Administrators shall export periodic user-role-scope assignments for recertification.",
+      "acceptanceCriterion": "Review output includes effective/expiry dates and last activity.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-018",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-001",
+      "module": "Non-functional",
+      "title": "Availability",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Production shall target at least 99.9% monthly availability excluding approved maintenance.",
+      "acceptanceCriterion": "Monitoring reports service-level result monthly.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-002",
+      "module": "Non-functional",
+      "title": "Performance",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Typical authenticated page and API reads shall complete within two seconds at p95; complex portfolio queries within five seconds at p95.",
+      "acceptanceCriterion": "Load test meets targets at 150 concurrent users and reference data volume.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-003",
+      "module": "Non-functional",
+      "title": "Capacity",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The architecture shall support at least 100,000 projects and 5 million financial lines without redesign.",
+      "acceptanceCriterion": "Performance test at target scale meets NFR-002.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-004",
+      "module": "Non-functional",
+      "title": "Accessibility",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "The web interface shall meet WCAG 2.1 AA.",
+      "acceptanceCriterion": "Automated and manual accessibility testing passes critical flows.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-005",
+      "module": "Non-functional",
+      "title": "Responsive design",
+      "priority": "Should",
+      "targetRelease": "MVP",
+      "requirement": "Core review and lookup screens shall work on standard laptop and tablet widths.",
+      "acceptanceCriterion": "No horizontal page scroll is required for primary workflows.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-006",
+      "module": "Non-functional",
+      "title": "Observability",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Application, job and integration logs shall include correlation IDs and actionable health metrics.",
+      "acceptanceCriterion": "An operator can trace a failed import or API request end to end.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-007",
+      "module": "Non-functional",
+      "title": "Recovery",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Target recovery point shall be 15 minutes and recovery time four hours for the production database.",
+      "acceptanceCriterion": "Restore and failover exercises demonstrate targets.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-008",
+      "module": "Non-functional",
+      "title": "Environments",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Development, test/UAT and production shall use separate resources, identities, secrets and data controls.",
+      "acceptanceCriterion": "Production credentials/data are not present in development.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-009",
+      "module": "Non-functional",
+      "title": "Deployment",
+      "priority": "Must",
+      "targetRelease": "MVP",
+      "requirement": "Database and application changes shall use reviewed, repeatable CI/CD migrations.",
+      "acceptanceCriterion": "A fresh environment can be deployed from version-controlled definitions.",
+      "disposition": "production-integration-gate",
+      "localStatus": "external-production-gate",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    },
+    {
+      "requirementId": "NFR-010",
+      "module": "Non-functional",
+      "title": "Localization readiness",
+      "priority": "Should",
+      "targetRelease": "MVP",
+      "requirement": "Labels, dates, time zones and numeric formats shall be externalized for future localization.",
+      "acceptanceCriterion": "No core business label is irreversibly hard-coded into database values.",
+      "disposition": "refined-existing",
+      "localStatus": "verified-local-reference",
+      "workflowIds": [
+        "WF-023",
+        "WF-024"
+      ]
+    }
+  ],
+  "acceptanceOverlay": {
+    "path": "gms-local-acceptance-overlay.csv",
+    "sourceMatrixSha256": "25c4f1b7c0064318566e49c9fd2a6c7ac123929ae18fe9d6f414204ecee26087",
+    "counts": {
+      "LOCAL_AUTOMATED_PASS": 77,
+      "LOCAL_PASS_OWNER_CONFIGURATION": 8,
+      "EXTERNAL_PRODUCTION_GATE": 10
+    }
+  }
+}

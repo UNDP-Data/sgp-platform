@@ -1,0 +1,15 @@
+# Names only: never store credentials in source control.
+APP_ENV=local
+API_BASE_PATH=/api/v1
+DATABASE_URL=postgresql://sgp_app:change-me@localhost:5432/sgp
+ENTRA_TENANT_ID=replace-me
+ENTRA_CLIENT_ID=replace-me
+ENTRA_AUDIENCE=api://replace-me
+BLOB_ENDPOINT=http://127.0.0.1:10000/devstoreaccount1
+SOURCE_CONTAINER=source-snapshots
+DOCUMENT_CONTAINER=documents
+EXPORT_CONTAINER=exports
+QUEUE_CONNECTION=replace-me
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+LOG_LEVEL=INFO
+PII_LOGGING_ENABLED=false

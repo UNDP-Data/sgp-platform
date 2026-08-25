@@ -3,6 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import sitemap from "../src/sitemap.json";
+import internalSystemMap from "../docs/internal-system-capability-map.json";
 import {
   AI_DATA_SOURCE,
   AI_DATA_SOURCE_STORAGE_KEY,
@@ -20,16 +21,24 @@ import { canAccessPath, requiredAccessArea } from "../src/routing/access";
 import {
   demoRoleFromLocation, demoRoleFromSearch, isDemoRoleRoute, withDemoRole
 } from "../src/routing/demoRoleRouting";
-import { workspaceConfigForRole } from "../src/workspace/workspaceConfig";
+import {
+  WORKSPACE_HERO_INTRO_WORD_LIMIT, WORKSPACE_HERO_SECTION_SUFFIX,
+  workspaceConfigForRole, workspaceHeroIntro, workspaceHeroWordCount
+} from "../src/workspace/workspaceConfig";
 import {
   detailedOperationalWorkbenchKeys, operationalWorkbenchDefinition
 } from "../src/workspace/operationalWorkspacePresentation";
 import {
   WORKFLOW_DEFINITIONS, WORKFLOW_SECTIONS, type OperationalRole, type WorkflowSection
 } from "../src/workspace/workflowDefinitions";
+import { LEARNING_COURSE_CONTRACT, learningCourseContractForRole } from "../src/workspace/learningContract";
+import { learningCoursesForRole } from "../src/workspace/LearningWorkspace";
 import { legacyDestination, preserveLocation } from "../src/routing/legacyRedirects";
 import { localizedRouteHref, normalizePath, splitLocalizedPath } from "../src/lib/browser/navigation";
 import { publicAssetUrl } from "../src/lib/browser/assets";
+import { persistenceModeForState } from "../src/services/backend";
+import { resolveRuntimeConfig } from "../src/services/runtimeConfig";
+import { operationalListPage } from "../server/pagination";
 import { hasVisibleFocalArea, projectYearDomain, topValues } from "../src/lib/dashboard/model";
 import { parseAssistantSnapshot } from "../src/lib/ai/assistantPersistence";
 import {
@@ -48,9 +57,70 @@ describe("AI source defaults", () => {
     expect(AI_DATA_SOURCE).toBe("innovation_library");
     expect(AI_DATA_SOURCE_STORAGE_KEY).toBe("sgp-klp-ai-source-v2");
   });
+
+  test("centralizes browser runtime adapter configuration without duplicate environment parsing", async () => {
+    const files = await Promise.all([
+      "src/services/backend.ts",
+      "src/services/ai.ts",
+      "src/ApiDocumentationPage.tsx"
+    ].map((file) => readFile(path.join(root, file), "utf8")));
+    expect(files.every((source) => source.includes("runtimeConfig"))).toBe(true);
+    expect(files.join("\n")).not.toContain("import.meta.env");
+    const runtimeConfig = await readFile(path.join(root, "src/services/runtimeConfig.ts"), "utf8");
+    for (const variable of ["VITE_SGP_BACKEND_ENABLED", "VITE_SGP_BACKEND_URL", "VITE_SGP_AI_API_BASE", "VITE_SGP_PARTNER_API_BASE"]) {
+      expect(runtimeConfig).toContain(variable);
+    }
+    expect(resolveRuntimeConfig({ DEV: false })).toMatchObject({
+      temporaryBackendEnabled: false,
+      aiRuntimeEnabled: true,
+      aiApiBase: "https://sea-ai-api.azurewebsites.net/pages/sgp-ai"
+    });
+    expect(resolveRuntimeConfig({ DEV: true, VITE_SGP_BACKEND_ENABLED: "true" })).toMatchObject({
+      temporaryBackendEnabled: true,
+      aiRuntimeEnabled: true,
+      aiApiBase: "/api/sgp-ai"
+    });
+  });
+
+  test("shares dependency-free workflow contracts without coupling the server to the browser store", async () => {
+    const [model, store, operations, ...serverSources] = await Promise.all([
+      "src/workspace/workflowModel.ts",
+      "src/workspace/workflowStore.ts",
+      "src/operations/OperationsWorkspace.tsx",
+      "server/app.ts",
+      "server/domain.ts",
+      "server/state.ts"
+    ].map((file) => readFile(path.join(root, file), "utf8")));
+    for (const contract of ["canonicalWorkflowLinks", "freezeWorkflowVersion", "reviewIndependenceIssues", "monitoringEvidenceMutationIssues"]) {
+      expect(model).toContain(`export function ${contract}`);
+    }
+    expect(store).toContain('export * from "./workflowModel"');
+    expect(serverSources.every((source) => !source.includes("workflowStore"))).toBe(true);
+    expect(operations).toContain("const accountRole = role;");
+    expect(operations).not.toContain("agency-programme");
+  });
 });
 
 describe("route contract", () => {
+  test("SYS-INTERNAL-003 keeps the server-safe learning contract aligned with the rendered catalogue", () => {
+    expect(LEARNING_COURSE_CONTRACT).toHaveLength(6);
+    for (const role of TEST_ROLES) {
+      const rendered = learningCoursesForRole(role).map((course) => ({ id: course.id, lessonIds: course.lessons.map((lesson) => lesson.id) }));
+      const backend = learningCourseContractForRole(role).map((course) => ({ id: course.id, lessonIds: course.lessonIds }));
+      expect(backend).toEqual(rendered);
+    }
+  });
+  test("SYS-INTERNAL-002 maps every signed-in route to a complete local backend contract", () => {
+    const internalRoutes = sitemap.routes.filter((route) => ["workspace", "platform-admin"].includes(route.section));
+    expect(internalRoutes).toHaveLength(68);
+    expect(internalRoutes.every((route) => route.state === "local-functional")).toBe(true);
+    expect(internalSystemMap.counts).toMatchObject({ internalRoutes: 68, locallyCoherentRoutes: 68, workflowFamilies: 22, lifecyclePhases: 12 });
+    expect(new Set(internalSystemMap.routes.map((route) => route.path))).toEqual(new Set(internalRoutes.map((route) => route.path)));
+    const backendProfiles: Record<string, { contracts: string[] }> = internalSystemMap.routeBackendProfiles;
+    expect(internalSystemMap.routes.every((route) => backendProfiles[route.backendProfile]?.contracts.length > 0)).toBe(true);
+    expect(internalSystemMap.routeContractDefaults).toMatchObject({ localCoherence: "complete", authorization: expect.any(String), audit: expect.any(String), persistence: expect.any(String) });
+    expect(internalSystemMap.remainingGaps.every((gap) => gap.status === "external-blocked" && gap.owner && gap.closure)).toBe(true);
+  });
   test("declares unique route ids and paths", () => {
     const ids = sitemap.routes.map((route) => route.id);
     const paths = sitemap.routes.map((route) => route.path);
@@ -66,20 +136,33 @@ describe("route contract", () => {
     ["/community/events/:eventId", "/community/events/learning-session"],
     ["/workspace/monitoring/:monitoringId", "/workspace/monitoring/demo-visit"],
     ["/workspace/amr/:amrId", "/workspace/amr/demo-report"],
+    ["/platform-admin/reporting-cycles/:cycleId/reports/:reportId", "/platform-admin/reporting-cycles/demo-cycle/reports/demo-report"],
     ["/workspace/support/:requestId", "/workspace/support/support-1042"]
   ])("matches %s", (pattern, concretePath) => {
     expect(routePatternMatches(pattern, concretePath)).toBe(true);
     expect(findRoute(sitemap.routes, concretePath)?.path).toBe(pattern);
   });
 
-  test("publishes every scoped administration route family", () => {
-    expect(findRoute(sitemap.routes, "/admin/integrations")?.id).toBe("admin-integrations");
-    expect(findRoute(sitemap.routes, "/platform-admin/governance")?.id).toBe("platform-admin-governance");
-    expect(findRoute(sitemap.routes, "/platform-admin/audit")?.id).toBe("platform-admin-audit");
-    expect(findRoute(sitemap.routes, "/it-admin/frontend/incidents")?.id).toBe("it-frontend-incidents");
-    expect(findRoute(sitemap.routes, "/it-admin/backend/ai-audit")?.id).toBe("it-backend-ai-audit");
+  test("SYS-001 RCA-001 publishes one scoped UNDP administration route family", () => {
+    expect(findRoute(sitemap.routes, "/platform-admin/operations")?.id).toBe("platform-admin-operations");
+    expect(findRoute(sitemap.routes, "/platform-admin/data/organizations/ORG-KEN-001")?.id).toBe("platform-admin-organization-detail");
+    expect(findRoute(sitemap.routes, "/platform-admin/data/corrections")?.id).toBe("platform-admin-corrections");
+    expect(findRoute(sitemap.routes, "/platform-admin/reporting-cycles/CYC-AMR-2026/reports/AMR-KEN-2026")?.id).toBe("platform-admin-reporting-cycle-report");
+    expect(findRoute(sitemap.routes, "/platform-admin/access")?.id).toBe("platform-admin-access");
+    expect(findRoute(sitemap.routes, "/admin/data")?.path).toBe("*");
+    expect(findRoute(sitemap.routes, "/it-admin/frontend")?.path).toBe("*");
     expect(findRoute(sitemap.routes, "/admin/undp/integrations")?.path).toBe("*");
     expect(findRoute(sitemap.routes, "/super-admin/audit")?.path).toBe("*");
+  });
+
+  test("DOC-010 keeps document governance inside scoped records without adding public knowledge or community routes", () => {
+    expect(sitemap.routes.filter((route) => route.path.startsWith("/knowledge")).map((route) => route.path)).toEqual([
+      "/knowledge", "/knowledge/studio", "/knowledge/library", "/knowledge/resources/:resourceId", "/knowledge/saved"
+    ]);
+    expect(sitemap.routes.filter((route) => route.path.startsWith("/community")).map((route) => route.path)).toEqual([
+      "/community", "/community/events/:eventId"
+    ]);
+    expect(sitemap.routes.filter((route) => /^\/(?:knowledge|community)\/(?:documents|templates|wiki|forums|talent|news)/.test(route.path))).toHaveLength(0);
   });
 
   test("removes consolidated prototype routes from the canonical contract", () => {
@@ -116,52 +199,48 @@ describe("navigation and access policy", () => {
     expect(preserveLocation("/stories#sgp-voices", "?theme=water", "")).toBe("/stories?theme=water#sgp-voices");
   });
 
-  test("rejects invalid persisted roles and enforces scoped route access", () => {
+  test("SYS-001 ACR-011 rejects invalid persisted roles and enforces scoped route access", () => {
     expect(parseRole("not-a-role")).toBe("public");
-    expect(parseRole("agency-admin")).toBe("agency-admin");
-    expect(parseRole("fao-admin")).toBe("agency-admin");
-    expect(parseRole("ci-admin")).toBe("agency-admin");
-    expect(parseRole("undp-admin")).toBe("agency-admin");
-    expect(parseRole("agency-programme")).toBe("agency-admin");
+    expect(parseRole("agency-admin")).toBe("public");
+    expect(parseRole("fao-admin")).toBe("public");
+    expect(parseRole("ci-admin")).toBe("public");
+    expect(parseRole("undp-admin")).toBe("public");
+    expect(parseRole("agency-programme")).toBe("public");
     expect(parseRole("reviewer")).toBe("reviewer");
-    expect(parseRole("super-admin")).toBe("platform-admin");
-    expect(parseRole("applicant")).toBe("national-coordinator");
-    expect(parseRole("grantee")).toBe("national-coordinator");
-    expect(parseRole("national")).toBe("national-coordinator");
-    expect(parseRole("klp-admin")).toBe("platform-admin");
-    expect(parseRole("it-admin")).toBe("it-admin");
-    expect(parseRole("it-frontend")).toBe("it-admin");
-    expect(parseRole("it-backend")).toBe("it-admin");
+    expect(parseRole("super-admin")).toBe("public");
+    expect(parseRole("applicant")).toBe("public");
+    expect(parseRole("grantee")).toBe("public");
+    expect(parseRole("national")).toBe("public");
+    expect(parseRole("klp-admin")).toBe("public");
+    expect(parseRole("it-admin")).toBe("public");
+    expect(parseRole("it-frontend")).toBe("public");
+    expect(parseRole("it-backend")).toBe("public");
     expect(requiredAccessArea("/knowledge/saved")).toBe("your workspace");
-    expect(requiredAccessArea("/admin/undp/data")).toBe("agency administration");
-    expect(requiredAccessArea("/platform-admin/agencies")).toBe("platform administration");
-    expect(requiredAccessArea("/it-admin/frontend")).toBe("IT administration");
-    expect(requiredAccessArea("/it-admin/backend/documents")).toBe("IT administration");
+    expect(requiredAccessArea("/admin/undp/data")).toBeNull();
+    expect(requiredAccessArea("/platform-admin/data")).toBe("platform administration");
+    expect(requiredAccessArea("/it-admin/frontend")).toBeNull();
     expect(requiredAccessArea("/super-admin/audit")).toBeNull();
     expect(canAccessPath("public", "/workspace")).toBe(false);
     expect(canAccessPath("national-coordinator", "/workspace")).toBe(true);
-    expect(canAccessPath("agency-admin", "/admin/data")).toBe(true);
-    expect(canAccessPath("platform-admin", "/platform-admin/governance")).toBe(true);
-    expect(canAccessPath("platform-admin", "/admin/data")).toBe(false);
-    expect(canAccessPath("it-admin", "/it-admin/frontend/incidents")).toBe(true);
-    expect(canAccessPath("it-admin", "/it-admin/backend/documents")).toBe(true);
-    expect(canAccessPath("it-admin", "/platform-admin/agencies")).toBe(false);
-    expect(canAccessPath("platform-admin", "/platform-admin/audit")).toBe(true);
-    expect(canAccessPath("platform-admin", "/it-admin/backend/security")).toBe(false);
-    expect(legacyDestination("/admin/undp/data")).toBe("/admin/data");
-    expect(legacyDestination("/super-admin/audit")).toBe("/platform-admin/audit");
+    expect(canAccessPath("platform-admin", "/platform-admin/operations")).toBe(true);
+    expect(canAccessPath("platform-admin", "/platform-admin/data/organizations/ORG-KEN-001")).toBe(true);
+    expect(canAccessPath("platform-admin", "/platform-admin/data/corrections/COR-KEN-014")).toBe(true);
+    expect(canAccessPath("platform-admin", "/platform-admin/reporting-cycles/CYC-AMR-2026")).toBe(true);
+    expect(canAccessPath("national-coordinator", "/platform-admin/data")).toBe(false);
+    expect(legacyDestination("/admin/undp/data")).toBeNull();
+    expect(legacyDestination("/super-admin/audit")).toBeNull();
   });
 
   test("encodes validated technical-demo roles in permissioned routes", () => {
     expect(demoRoleFromSearch("?role=cpmt")).toBe("cpmt");
-    expect(demoRoleFromSearch("?role=grantee")).toBe("national-coordinator");
-    expect(demoRoleFromSearch("?role=agency-admin")).toBe("agency-admin");
-    expect(demoRoleFromSearch("?role=super-admin")).toBe("platform-admin");
+    expect(demoRoleFromSearch("?role=grantee")).toBeNull();
+    expect(demoRoleFromSearch("?role=agency-admin")).toBeNull();
+    expect(demoRoleFromSearch("?role=super-admin")).toBeNull();
     expect(demoRoleFromSearch("?role=not-a-role")).toBeNull();
     expect(demoRoleFromLocation("/workspace/grants/demo-grant", "?role=national-coordinator")).toBe("national-coordinator");
     expect(demoRoleFromLocation("/funding", "?role=national-coordinator")).toBeNull();
     expect(isDemoRoleRoute("/workspace/reviews/demo-review")).toBe(true);
-    expect(isDemoRoleRoute("/admin/documents")).toBe(true);
+    expect(isDemoRoleRoute("/admin/documents")).toBe(false);
     expect(isDemoRoleRoute("/knowledge/saved")).toBe(true);
     expect(isDemoRoleRoute("/knowledge/library")).toBe(false);
     expect(withDemoRole("/workspace/amr/demo-report", "national-coordinator")).toBe(
@@ -170,8 +249,8 @@ describe("navigation and access policy", () => {
     expect(withDemoRole("/workspace/amr/demo-report?view=history#activity", "national-coordinator")).toBe(
       "/workspace/amr/demo-report?view=history&role=national-coordinator#activity"
     );
-    expect(withDemoRole("/fr/workspace/reviews/demo-review?role=national-coordinator", "agency-admin")).toBe(
-      "/fr/workspace/reviews/demo-review?role=agency-admin"
+    expect(withDemoRole("/fr/workspace/reviews/demo-review?role=national-coordinator", "platform-admin")).toBe(
+      "/fr/workspace/reviews/demo-review?role=platform-admin"
     );
     expect(withDemoRole("/workspace?role=national-coordinator", "public")).toBe("/workspace");
     expect(withDemoRole("/portfolio?countries=KEN", "national-coordinator")).toBe("/portfolio?countries=KEN");
@@ -190,23 +269,16 @@ describe("navigation and access policy", () => {
     expect(canAccessPath("nsc", "/workspace/proposals")).toBe(false);
     expect(canAccessPath("national-coordinator", "/workspace/amr")).toBe(true);
     expect(canAccessPath("cpmt", "/workspace/corrections")).toBe(true);
-    expect(canAccessPath("cpmt", "/workspace/finance")).toBe(false);
-    expect(canAccessPath("agency-admin", "/workspace/agreements")).toBe(true);
-    expect(canAccessPath("agency-admin", "/workspace/corrections")).toBe(false);
-    expect(canAccessPath("agency-admin", "/admin/documents")).toBe(true);
-    expect(canAccessPath("platform-admin", "/workspace/saved")).toBe(true);
-    expect(canAccessPath("platform-admin", "/workspace/learning")).toBe(true);
+    expect(canAccessPath("cpmt", "/workspace/finance")).toBe(true);
+    expect(canAccessPath("cpmt", "/workspace/agreements")).toBe(true);
+    expect(canAccessPath("platform-admin", "/workspace/saved")).toBe(false);
+    expect(canAccessPath("platform-admin", "/workspace/learning")).toBe(false);
     expect(canAccessPath("platform-admin", "/workspace/proposals")).toBe(false);
-    expect(workspaceConfigForRole("agency-admin").accessCards[0].href).toBe("/workspace/agreements");
-    expect(workspaceConfigForRole("it-admin").accessCards[0].href).toBe("/it-admin/frontend");
+    expect(workspaceConfigForRole("platform-admin").nav.map((item) => item.href)).toContain("/platform-admin/reporting-cycles");
   });
 
   test("exposes one role-specific primary area without duplicate privileged homes", () => {
-    const privilegedAreas = [
-      ["agency-admin", "Agency workspace", "/admin", 14],
-      ["platform-admin", "Platform administration", "/platform-admin", 14],
-      ["it-admin", "IT administration", "/it-admin", 17]
-    ] as const;
+    const privilegedAreas = [["platform-admin", "Platform administration", "/platform-admin", 5]] as const;
 
     for (const [role, label, homeHref, roleSectionCount] of privilegedAreas) {
       const workspace = workspaceConfigForRole(role);
@@ -216,7 +288,7 @@ describe("navigation and access policy", () => {
       expect(workspace.nav[0].label).toBe("Overview");
       expect(workspace.nav.every((item) => item.description.length > 0)).toBe(true);
       expect(workspace.nav.filter((item) => item.href === "/workspace")).toHaveLength(0);
-      expect(workspace.nav).toHaveLength(roleSectionCount + 3);
+      expect(workspace.nav).toHaveLength(roleSectionCount + 1);
       expect(new Set(workspace.nav.map((item) => item.href)).size).toBe(workspace.nav.length);
     }
 
@@ -227,6 +299,19 @@ describe("navigation and access policy", () => {
       expect(workspace.nav[0]).toMatchObject({ id: "overview", href: "/workspace", label: "Overview" });
       expect(workspace.nav.every((item) => item.description.length > 0)).toBe(true);
       expect(workspace.scope).toHaveLength(3);
+    }
+  });
+
+  test("keeps every workspace hero introduction within the 24-word copy limit", () => {
+    for (const role of TEST_ROLES) {
+      const workspace = workspaceConfigForRole(role);
+      expect(workspaceHeroWordCount(workspace.intro)).toBeLessThanOrEqual(WORKSPACE_HERO_INTRO_WORD_LIMIT);
+      expect(workspaceHeroIntro(workspace.intro)).toBe(workspace.intro);
+      for (const item of workspace.nav) {
+        const sectionCopy = `${item.description} ${WORKSPACE_HERO_SECTION_SUFFIX}`;
+        expect(workspaceHeroWordCount(sectionCopy), `${role}:${item.id}`).toBeLessThanOrEqual(WORKSPACE_HERO_INTRO_WORD_LIMIT);
+        expect(workspaceHeroIntro(workspace.intro, item.description)).toBe(sectionCopy);
+      }
     }
   });
 
@@ -250,31 +335,24 @@ describe("navigation and access policy", () => {
     }
   });
 
-  test("keeps consolidated privileged administration configurations distinct", () => {
-    expect(ADMIN_CONFIGS.map((config) => config.role)).toEqual([
-      "agency-admin", "platform-admin", "it-admin"
+  test("keeps one focused UNDP administration configuration", () => {
+    expect(ADMIN_CONFIGS.map((config) => config.role)).toEqual(["platform-admin"]);
+    expect(ADMIN_CONFIGS[0].sections.map((section) => section.id)).toEqual([
+      "overview", "reporting-cycles", "data", "access", "operations"
     ]);
-    expect(ADMIN_CONFIGS.find((config) => config.role === "agency-admin")?.sections).toHaveLength(7);
-    expect(ADMIN_CONFIGS.find((config) => config.role === "platform-admin")?.sections).toHaveLength(14);
-    expect(ADMIN_CONFIGS.find((config) => config.role === "it-admin")?.sections).toHaveLength(17);
-    expect(ADMIN_CONFIGS.find((config) => config.role === "it-admin")?.sections.filter((section) => section.group === "frontend")).toHaveLength(8);
-    expect(ADMIN_CONFIGS.find((config) => config.role === "it-admin")?.sections.filter((section) => section.group === "backend")).toHaveLength(8);
-    expect(ADMIN_CONFIGS.every((config) => config.sections[0].id === "overview")).toBe(true);
   });
 
   test("keeps operational account journeys distinct and assignment-scoped", () => {
     expect(workspaceConfigForRole("programme-assistant").nav.map((item) => item.id)).toEqual([
-      "overview", "intake", "proposals", "grants", "monitoring", "results", "knowledge", "support", "learning", "saved", "profile"
+      "overview", "programmes", "organizations", "people", "committees", "intake", "proposals", "grants", "monitoring", "results", "amr", "budgets", "corrections", "knowledge", "support", "learning", "saved", "profile"
     ]);
     expect(workspaceConfigForRole("cpmt").nav.map((item) => item.id)).toEqual([
-      "overview", "programmes", "proposals", "grants", "results", "amr", "corrections", "knowledge", "analytics", "support", "learning", "saved", "profile"
+      "overview", "programmes", "proposals", "grants", "agreements", "safeguards", "results", "amr", "reporting", "data-exchange", "analytics", "finance", "allocations", "budgets", "imports", "qa", "corrections", "transitions", "organizations", "people", "committees", "knowledge", "support", "learning", "saved", "profile"
     ]);
-    expect(workspaceConfigForRole("agency-admin").nav.map((item) => item.id)).toEqual([
-      "access-overview", "programmes", "agreements", "finance", "safeguards", "data-exchange", "knowledge", "support",
-      "access-documents", "access-data", "access-site-content", "access-ai", "access-integrations", "access-users", "learning", "saved", "profile"
+    expect(workspaceConfigForRole("platform-admin").nav.map((item) => item.id)).toEqual([
+      "access-overview", "access-reporting-cycles", "access-data", "access-access", "access-operations", "profile"
     ]);
-    expect(workspaceConfigForRole("cpmt").scope[0]).toEqual({ label: "CPMT assignment", value: "Regional support" });
-    expect(workspaceConfigForRole("agency-admin").scope[1]).toEqual({ label: "Operating mode", value: "Native KLP grant management" });
+    expect(workspaceConfigForRole("cpmt").scope[0]).toEqual({ label: "CPMT assignment", value: "Regional support · APT-CPMT-ECA-001 v1 · through 30 June 2027" });
   });
 
   test("provides a role-aware workbench for every operational rail destination", () => {
@@ -283,8 +361,7 @@ describe("navigation and access policy", () => {
       ["reviewer", "reviewer"],
       ["nsc", "nsc"],
       ["national-coordinator", "national-coordinator"],
-      ["cpmt", "cpmt"],
-      ["agency-admin", "agency-programme"]
+      ["cpmt", "cpmt"]
     ] as const;
     const workflowSections = new Set<string>(WORKFLOW_SECTIONS);
 
@@ -303,7 +380,7 @@ describe("navigation and access policy", () => {
     }
   });
 
-  test("retains the detailed NC, CPMT and agency workbench contracts", () => {
+  test("retains the detailed NC and CPMT assurance workbench contracts", () => {
     expect(detailedOperationalWorkbenchKeys()).toEqual(expect.arrayContaining([
       "national-coordinator:results",
       "national-coordinator:amr",
@@ -315,11 +392,69 @@ describe("navigation and access policy", () => {
       "cpmt:corrections",
       "cpmt:knowledge",
       "cpmt:analytics",
-      "agency-programme:agreements",
-      "agency-programme:finance",
-      "agency-programme:safeguards",
-      "agency-programme:data-exchange"
+      "cpmt:agreements",
+      "cpmt:finance",
+      "cpmt:safeguards",
+      "cpmt:data-exchange"
     ]));
+  });
+
+  test("SYS-002 reuses shared shells, workbenches and one linked-document component", async () => {
+    const files = await Promise.all([
+      "src/operations/OperationsWorkspace.tsx",
+      "src/workspace/GrantApplicationWorkspace.tsx",
+      "src/workspace/GrantDeliveryWorkspace.tsx",
+      "src/workspace/OperationalWorkflow.tsx",
+      "src/Pages.tsx",
+      "src/components/ActionResultMessage.tsx"
+    ].map((file) => readFile(path.join(root, file), "utf8")));
+    const combined = files.join("\n");
+    expect(combined.match(/export function LinkedDocumentsPanel/g)).toHaveLength(1);
+    expect(files.slice(1, 4).every((source) => source.includes("LinkedDocumentsPanel"))).toBe(true);
+    expect(files[3]).toContain("<OperationalWorkbench");
+    expect(files[4].match(/export function WorkspacePage/g)).toHaveLength(1);
+    expect(files[4].match(/export function AdminPage/g)).toHaveLength(1);
+    expect(files.slice(0, 4).every((source) => source.includes("ActionResultMessage"))).toBe(true);
+    expect(combined.match(/export function ActionResultMessage/g)).toHaveLength(1);
+    expect(combined).not.toMatch(/function ResultMessage/);
+  });
+
+  test("SYS-008 resolves persistence modes without requiring a global environment disclaimer", () => {
+    expect(persistenceModeForState({ backendEnabled: true, backendReachable: true, browserStorageAvailable: true })).toBe("temporary-backend");
+    expect(persistenceModeForState({ backendEnabled: false, backendReachable: false, browserStorageAvailable: true })).toBe("local-browser");
+    expect(persistenceModeForState({ backendEnabled: true, backendReachable: false, browserStorageAvailable: false })).toBe("unavailable");
+  });
+
+  test("QA-005 verifies isolated backend schemas, errors, concurrency, idempotency, pagination, filters and role enforcement", async () => {
+    const smoke = await readFile(path.join(root, "server/smoke.ts"), "utf8");
+    for (const evidence of ["mkdtempSync", "test.sqlite3", "status, 401", "status, 403", "status, 409", "status, 422", "Idempotency-Key", "pageSize=1", "countryCode=KEN", "If-Match"]) {
+      expect(smoke, evidence).toContain(evidence);
+    }
+    const page = operationalListPage([
+      { id: "A", code: "A", status: "Active", scope: { countryCode: "KEN" }, history: [1, 2] },
+      { id: "B", code: "B", status: "Inactive", scope: { countryCode: "GEO" }, history: [3] }
+    ], new URL("http://local.test/api/operations/organizations?page=1&pageSize=1&countryCode=KEN&status=Active"));
+    expect(page).toEqual({ items: [{ id: "A", code: "A", status: "Active", scope: { countryCode: "KEN" } }], count: 1, page: 1, pageSize: 1, totalPages: 1 });
+  });
+
+  test("QA-010 paginates bounded operational lists and omits detail histories without redundant persistence mirrors", async () => {
+    const operations = await readFile(path.join(root, "src/operations/OperationsWorkspace.tsx"), "utf8");
+    const workflow = await readFile(path.join(root, "src/workspace/OperationalWorkflow.tsx"), "utf8");
+    expect(operations.match(/const pageSize = 25;/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(workflow).toContain("const pageSize = 25;");
+    const records = Array.from({ length: 10_000 }, (_, index) => ({ id: `ORG-${index}`, code: `ORG-${index}`, status: index % 2 ? "Active" : "Inactive", scope: { countryCode: index % 3 ? "KEN" : "GEO" }, history: Array(20).fill("detail") }));
+    const started = performance.now();
+    const page = operationalListPage(records, new URL("http://local.test/api/operations/organizations?page=2&pageSize=25&countryCode=KEN&status=Active"));
+    expect(performance.now() - started).toBeLessThan(250);
+    expect(page.items).toHaveLength(25);
+    expect(page.items.every((item) => !("history" in item))).toBe(true);
+  });
+
+  test("QA-011 covers IDOR, scope bypass, export/file leakage, authority expiry, conflict restrictions, bearer-session assumptions and sensitive logging", async () => {
+    const smoke = await readFile(path.join(root, "server/smoke.ts"), "utf8");
+    const domain = await readFile(path.join(root, "tests/operational-domain.test.ts"), "utf8");
+    for (const evidence of ["reviewerOutOfScope", "cookieOnly", "deniedFileLink", "doesNotMatch", "operations/snapshot", "/files/", "/versions"]) expect(smoke).toContain(evidence);
+    for (const evidence of ["revocation immediately removes business scope", "recusal removes protected record access", "rejects nested financial credentials"]) expect(domain).toContain(evidence);
   });
 });
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import type { Role } from "../auth/roles";
 import { loadArchiveItems, loadEditorialIndex, loadIndicatorAudit, loadProjects, type ArchiveItem, type EditorialIndex, type IndicatorAuditPayload } from "../services/content";
 import type { ProjectRecord } from "../lib/data/schema";
 
@@ -58,7 +59,15 @@ function useCachedResource<T>(resource: ReturnType<typeof createCachedResource<T
 const archiveResource = createCachedResource<ArchiveItem[]>(loadArchiveItems);
 const projectResource = createCachedResource<ProjectRecord[]>(loadProjects);
 const editorialResource = createCachedResource<EditorialIndex>(loadEditorialIndex);
-const indicatorAuditResource = createCachedResource<IndicatorAuditPayload>(loadIndicatorAudit);
+const indicatorAuditResources = new Map<Role, ReturnType<typeof createCachedResource<IndicatorAuditPayload>>>();
+
+function indicatorAuditResource(role: Role) {
+  const existing = indicatorAuditResources.get(role);
+  if (existing) return existing;
+  const resource = createCachedResource<IndicatorAuditPayload>(() => loadIndicatorAudit(role));
+  indicatorAuditResources.set(role, resource);
+  return resource;
+}
 
 export function useArchive() {
   const { data, ...state } = useCachedResource(archiveResource);
@@ -75,7 +84,7 @@ export function useEditorial() {
   return { editorial: data, ...state };
 }
 
-export function useIndicatorAudit() {
-  const { data, ...state } = useCachedResource(indicatorAuditResource);
+export function useIndicatorAudit(role: Role) {
+  const { data, ...state } = useCachedResource(indicatorAuditResource(role));
   return { audit: data, ...state };
 }

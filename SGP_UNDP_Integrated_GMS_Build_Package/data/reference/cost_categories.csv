@@ -1,0 +1,14 @@
+﻿code,name,category_group,legacy_column
+PER_INT_CONS,International Consultants (UNOPS I-ICA),PERSONNEL,PERSONNEL (Temp/Consultant)
+PER_LOCAL_CONS,Local Consultants (UNOPS L-ICA),PERSONNEL,PERSONNEL (Temp/Consultant)
+PER_NC,National Coordinator personnel,PERSONNEL,PERSONNEL (NC)
+PER_PA,Programme Assistant personnel,PERSONNEL,PERSONNEL (PA)
+PER_TEMP,Temporary/contractual personnel,PERSONNEL,PERSONNEL (Temp)
+TRAINING,"Trainings, Workshops and Meetings",NON_STAFF,TRAININGS / WORKSHOPS / MEETINGS
+TRAVEL_ME,"Travel, Monitoring and Evaluation",NON_STAFF,TRAVEL / M&E
+PREMISES,Premises,NON_STAFF,PREMISES
+OFFICE_SUPPLIES,Office Supplies,NON_STAFF,OFFICE SUPPLIES
+OOC_TECH_ASSIST,Other Operating Costs - Technical Assistance,NON_STAFF,OTHER OPERATING COSTS (Technical Assistance)
+OOC_EQUIP,Other Operating Costs - Equipment/Operations/Maintenance,NON_STAFF,OTHER OPERATING COSTS (Equip / Oper / Maint)
+OOC_OUTREACH,Other Operating Costs - Outreach/Knowledge Management,NON_STAFF,OTHER OPERATING COSTS (Outreach / KM)
+OOC_SUNDRY,Other Operating Costs - Sundry,NON_STAFF,OTHER OPERATING COSTS (Sundry)

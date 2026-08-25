@@ -1,0 +1,2 @@
+﻿external_reference,cycle_code,country_programme_code,revision_number,plan_type,workflow_state,comments,close_down_plan,is_synthetic
+DEMO-AWP-2027-AFG-R1,DEMO-COB-2027,DEMO-AFG,1,STANDARD,DRAFT,Synthetic annual work plan used with annual_work_plan_lines_synthetic.csv,,True

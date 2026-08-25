@@ -1,0 +1,4 @@
+﻿issue_key,rule_id,entity_type,entity_external_key,status,severity,owner_role_id,evidence,is_synthetic
+DEMO-QA-001,QA-PRJ-024,project,DEMO/SGP/OP8/Y1/CORE/BD/2026/004,OPEN,Blocker,cpmt_data_admin,grant_amount_usd=250000,True
+DEMO-QA-002,QA-PRJ-004,project,DEMO/SGP/OP8/Y1/STAR/BD/2026/005,OPEN,Warning,country_editor,identifier token BD; primary focal area CC,True
+DEMO-QA-003,QA-FIN-003,expenditure,DEMO-TXN-004|DEMO-DIST-004,ASSIGNED,Blocker,finance_admin,external_project_reference=DEMO/UNKNOWN/PROJECT,True

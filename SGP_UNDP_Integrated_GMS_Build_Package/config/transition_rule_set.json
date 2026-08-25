@@ -1,0 +1,93 @@
+{
+  "code": "LEGACY_TRANSITION_SCORE",
+  "version": "1.0.0",
+  "status": "candidate_for_confirmation",
+  "source": "Remaining Grant Funds and Projections columns AZ:BD",
+  "score_range": {
+    "minimum": 4,
+    "maximum": 12
+  },
+  "higher_score_meaning": "Greater transition readiness under the legacy convention",
+  "components": [
+    {
+      "code": "COMMITMENT",
+      "metric": "commitment_rate",
+      "bands": [
+        {
+          "condition": "> 0.95",
+          "score": 3
+        },
+        {
+          "condition": "> 0.85 and <= 0.95",
+          "score": 2
+        },
+        {
+          "condition": "<= 0.85",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "code": "PROJECTED_EXPENDITURE",
+      "metric": "projected_expenditure_rate_excluding_cba",
+      "bands": [
+        {
+          "condition": "> 0.90",
+          "score": 3
+        },
+        {
+          "condition": "> 0.80 and <= 0.90",
+          "score": 2
+        },
+        {
+          "condition": "<= 0.80",
+          "score": 1
+        }
+      ]
+    },
+    {
+      "code": "PROJECT_COUNT",
+      "metric": "active_project_count",
+      "bands": [
+        {
+          "condition": "< 10",
+          "score": 3
+        },
+        {
+          "condition": ">= 10 and < 25",
+          "score": 2
+        },
+        {
+          "condition": ">= 25",
+          "score": 1
+        }
+      ],
+      "migration_change": "Use canonical active-project count. Do not average DB and PO counts."
+    },
+    {
+      "code": "PROJECT_END_DATE",
+      "metric": "estimated_latest_project_end_date",
+      "bands": [
+        {
+          "condition": "no active projects",
+          "score": 3
+        },
+        {
+          "condition": "date < 2026-01-01",
+          "score": 3
+        },
+        {
+          "condition": "2026-01-01 <= date < 2026-07-01",
+          "score": 2
+        },
+        {
+          "condition": "date >= 2026-07-01",
+          "score": 1
+        }
+      ],
+      "migration_change": "Dates must be parameters of an assessment-cycle rule version rather than permanent constants."
+    }
+  ],
+  "missing_data_policy": "Any unavailable required input keeps the assessment incomplete unless an authorized, documented override is approved.",
+  "manual_decision_policy": "Final decision remains a human decision with actor, rationale, effective date and override reason where applicable."
+}

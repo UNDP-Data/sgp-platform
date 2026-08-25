@@ -1,0 +1,2 @@
+﻿assessment_key,country_programme_code,rule_set_code,rule_set_version,assessment_date,reporting_period_code,status,input_complete,total_score,is_synthetic
+DEMO-TRANS-AFG-2026-Q2,DEMO-AFG,LEGACY_TRANSITION_SCORE,1.0.0,2026-06-30,DEMO-2026-Q2,CALCULATED,True,7,True

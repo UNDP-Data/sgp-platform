@@ -1,0 +1,5 @@
+﻿budget_year,country_programme_code,plan_type,cost_category_code,account_code,activity,description,sgp_amount_usd,cofinancing_source,cofinancing_amount_usd,is_synthetic
+2027,DEMO-AFG,STANDARD,PER_NC,PAYROLL,National Coordinator,Twelve months of personnel cost,62000,,0,True
+2027,DEMO-AFG,STANDARD,TRAINING,71600,Community grant management training,Two national workshops,8000,UNDP Country Office,2000,True
+2027,DEMO-AFG,STANDARD,TRAVEL_ME,71600,Monitoring visits,Four field monitoring missions,12000,,0,True
+2027,DEMO-AFG,STANDARD,OOC_OUTREACH,74200,Knowledge products,Local language case studies,5000,Partner NGO,1000,True

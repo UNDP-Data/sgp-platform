@@ -1,0 +1,26 @@
+version: 1.1.0
+rules:
+- Flags cannot bypass authentication, authorization, RLS, audit, approval or financial controls.
+- Production changes require named owner, expiry/review date and change record.
+- A flag affecting calculations is stored with reporting-period parameters.
+flags:
+- key: projects.enabled
+  default: true
+  owner: Product Owner
+  kind: release
+- key: finance.imports.enabled
+  default: false
+  owner: Finance Product Owner
+  kind: release
+- key: budget.enabled
+  default: false
+  owner: Budget Product Owner
+  kind: release
+- key: transition.enabled
+  default: false
+  owner: Transition Policy Owner
+  kind: release
+- key: publication.enabled
+  default: false
+  owner: Knowledge/Product Owner
+  kind: release

@@ -2,11 +2,13 @@ import {
   ArrowLeft, ArrowRight, Award, BookOpen, Check, CheckCircle2, Circle, Clock3, FileCheck2,
   Lightbulb, ListChecks, Play, RotateCcw, ShieldCheck, Sparkles
 } from "lucide-react";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Role } from "../auth/roles";
 import { AppLink } from "../components/AppLink";
 import { readStoredJson, writeStoredJson } from "../lib/browser/storage";
+import { backendRequest } from "../services/backend";
 import { workspaceConfigForRole } from "./workspaceConfig";
+import { LEARNING_CATALOGUE_VERSION } from "./learningContract";
 
 type SignedInRole = Exclude<Role, "public">;
 
@@ -34,7 +36,7 @@ type LearningCourse = {
 export type LearningProgress = Record<string, string[]>;
 
 const ALL_SIGNED_IN_ROLES: SignedInRole[] = [
-  "programme-assistant", "reviewer", "nsc", "national-coordinator", "cpmt", "agency-admin", "platform-admin", "it-admin"
+  "programme-assistant", "reviewer", "nsc", "national-coordinator", "cpmt", "platform-admin"
 ];
 
 const COURSE_CATALOG: LearningCourse[] = [
@@ -187,7 +189,7 @@ const COURSE_CATALOG: LearningCourse[] = [
     title: "Manage delivery and reporting",
     description: "Move from an approved award through agreement, monitoring, evidence, results and annual reporting.",
     accent: "#c64d2f",
-    roles: ["programme-assistant", "reviewer", "nsc", "national-coordinator", "cpmt", "agency-admin"],
+    roles: ["programme-assistant", "reviewer", "nsc", "national-coordinator", "cpmt"],
     lessons: [
       {
         id: "agreement-startup", title: "Set up the grant for delivery", minutes: 12,
@@ -232,7 +234,7 @@ const COURSE_CATALOG: LearningCourse[] = [
     title: "Turn evidence into reusable knowledge",
     description: "Classify, clear and share practical learning without exposing restricted programme information.",
     accent: "#8b6b08",
-    roles: ["programme-assistant", "national-coordinator", "cpmt", "agency-admin", "platform-admin"],
+    roles: ["programme-assistant", "national-coordinator", "cpmt", "platform-admin"],
     lessons: [
       {
         id: "select-material", title: "Select useful learning material", minutes: 8,
@@ -268,7 +270,7 @@ const COURSE_CATALOG: LearningCourse[] = [
     title: "Govern the platform safely",
     description: "Understand configuration, identity, integrations, audit history and controlled operational changes.",
     accent: "#244f75",
-    roles: ["agency-admin", "platform-admin", "it-admin"],
+    roles: ["platform-admin"],
     lessons: [
       {
         id: "identity-access", title: "Manage identity and access", minutes: 12,
@@ -329,6 +331,9 @@ export function LearningWorkspace({ role }: { role: Role }) {
   const courses = useMemo(() => learningCoursesForRole(role), [role]);
   const storageKey = `sgp-klp-learning-progress-v1:${role}`;
   const [progress, setProgress] = useState<LearningProgress>(() => readStoredJson(storageKey, {}, parseProgress));
+  const backendVersion = useRef(0);
+  const [catalogueVersion, setCatalogueVersion] = useState(LEARNING_CATALOGUE_VERSION);
+  const [syncError, setSyncError] = useState("");
   const [courseId, setCourseId] = useState(() => courses.find((course) => course.id === "complete-application")?.id || courses[0]?.id || "");
   const activeCourse = courses.find((course) => course.id === courseId) || courses[0];
   const [lessonId, setLessonId] = useState(() => activeCourse ? firstIncompleteLesson(activeCourse, progress).id : "");
@@ -339,8 +344,21 @@ export function LearningWorkspace({ role }: { role: Role }) {
   }, [activeCourse?.id]);
 
   useEffect(() => {
-    writeStoredJson(storageKey, progress);
-  }, [progress, storageKey]);
+    let active = true;
+    backendVersion.current = 0;
+    setSyncError("");
+    backendRequest<{ record: { progress: LearningProgress; version: number; catalogueVersion: string } }>(role, "/learning/progress").then((payload) => {
+      if (!active || !payload?.record) return;
+      const restored = parseProgress(payload.record.progress);
+      backendVersion.current = payload.record.version;
+      setCatalogueVersion(payload.record.catalogueVersion || LEARNING_CATALOGUE_VERSION);
+      setProgress(restored);
+      writeStoredJson(storageKey, restored);
+    }).catch((error) => {
+      if (active) setSyncError(error instanceof Error ? error.message : "Learning progress could not be synchronized.");
+    });
+    return () => { active = false; };
+  }, [role, storageKey]);
 
   if (!activeCourse) return null;
 
@@ -370,26 +388,41 @@ export function LearningWorkspace({ role }: { role: Role }) {
     setLessonId(firstIncompleteLesson(course, progress).id);
   };
 
+  const persistProgress = (next: LearningProgress) => {
+    setProgress(next);
+    writeStoredJson(storageKey, next);
+    backendRequest<{ record: { version: number; catalogueVersion: string } }>(role, "/learning/progress", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ progress: next, expectedVersion: backendVersion.current })
+    }).then((payload) => {
+      if (payload?.record) {
+        backendVersion.current = payload.record.version;
+        setCatalogueVersion(payload.record.catalogueVersion || LEARNING_CATALOGUE_VERSION);
+      }
+      setSyncError("");
+    }).catch((error) => setSyncError(error instanceof Error ? error.message : "Learning progress could not be synchronized."));
+  };
+
   const toggleComplete = () => {
-    setProgress((current) => {
-      const completed = new Set(current[activeCourse.id] || []);
-      if (completed.has(activeLesson.id)) completed.delete(activeLesson.id);
-      else completed.add(activeLesson.id);
-      return { ...current, [activeCourse.id]: [...completed] };
-    });
+    const completed = new Set(progress[activeCourse.id] || []);
+    if (completed.has(activeLesson.id)) completed.delete(activeLesson.id);
+    else completed.add(activeLesson.id);
+    persistProgress({ ...progress, [activeCourse.id]: [...completed] });
   };
 
   const resetCourse = () => {
-    setProgress((current) => ({ ...current, [activeCourse.id]: [] }));
+    persistProgress({ ...progress, [activeCourse.id]: [] });
     setLessonId(activeCourse.lessons[0].id);
   };
 
   return <div className="learning-workspace" style={courseStyle}>
+    {syncError && <p className="form-error" role="alert">{syncError} Progress remains available in this browser.</p>}
     <section className="learning-overview" aria-labelledby="learning-heading">
       <div>
         <span className="learning-eyebrow"><Sparkles /> Guided learning</span>
         <h2 id="learning-heading">Learn the work while you do it</h2>
-        <p>Short, role-aware courses explain how to prepare materials, use evidence and complete each controlled workflow.</p>
+        <p>Short, role-aware courses explain how to prepare materials, use evidence and complete each controlled workflow.</p><small>Progress evidence · {catalogueVersion}</small>
       </div>
       <div className="learning-overview__metrics" aria-label="Learning progress">
         <div><strong>{completedLessonCount}<span>/{lessonCount}</span></strong><small>Lessons complete</small></div>
@@ -484,6 +517,6 @@ export function LearningWorkspace({ role }: { role: Role }) {
       </div>
     </section>
 
-    {activeProgress.percent === 100 && <section className="learning-complete" role="status"><ShieldCheck /><div><span>Course complete</span><h3>{activeCourse.title}</h3><p>Your progress is saved in this browser. You can revisit any lesson while completing real work.</p></div><Award /></section>}
+    {activeProgress.percent === 100 && <section className="learning-complete" role="status"><ShieldCheck /><div><span>Course complete</span><h3>{activeCourse.title}</h3><p>Your progress is retained by the available workspace service with a browser fallback. You can revisit any lesson while completing real work.</p></div><Award /></section>}
   </div>;
 }

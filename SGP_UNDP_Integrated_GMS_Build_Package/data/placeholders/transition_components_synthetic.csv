@@ -1,0 +1,5 @@
+﻿assessment_key,component_code,metric_name,metric_value,band,score,is_synthetic
+DEMO-TRANS-AFG-2026-Q2,COMMITMENT,commitment_rate,0.88,>0.85 and <=0.95,2,True
+DEMO-TRANS-AFG-2026-Q2,PROJECTED_EXPENDITURE,projected_expenditure_rate_excluding_cba,0.72,<=0.80,1,True
+DEMO-TRANS-AFG-2026-Q2,PROJECT_COUNT,active_project_count,8,<10,3,True
+DEMO-TRANS-AFG-2026-Q2,PROJECT_END_DATE,estimated_latest_project_end_date,2027-01-31,>=2026-07-01,1,True

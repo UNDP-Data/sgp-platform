@@ -1,0 +1,8 @@
+version: 1.1.0
+workflows:
+- project_record
+- allocation
+- qa_issue
+- annual_work_plan
+- financial_import
+- transition_assessment

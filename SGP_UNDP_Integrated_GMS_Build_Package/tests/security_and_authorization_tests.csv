@@ -1,0 +1,13 @@
+﻿test_id,control,scenario,expected,automation
+SEC-001,Authentication,"Missing, expired, wrong-tenant and wrong-audience tokens",401 with no data; event logged without token,API security suite
+SEC-002,Country scope,"Country user requests another country's IDs, lists and exports",No existence disclosure; 403/404; RLS direct-query test also denies,API + SQL integration
+SEC-003,Region scope,Regional reviewer accesses in-region and out-of-region records,Only in-region rows returned,API + SQL integration
+SEC-004,Separation of duties,"Submitter attempts approval on allocation, AWP and decision",Transition blocked with QA-SYS-010; audit event records attempt,Workflow integration
+SEC-005,Object reference,Replace authorized UUID with inaccessible entity UUID,No unauthorized data/action,API authorization suite
+SEC-006,Upload,"Oversize, executable, macro-enabled, malformed and malware test files",Rejected/quarantined; no parsing execution; event recorded,Upload/AV integration
+SEC-007,Injection,"SQL, template, CSV-formula and log injection payloads",Encoded/parameterized; exported cells neutralized; logs safe,SAST/DAST/integration
+SEC-008,Audit immutability,Application/admin role attempts audit update/delete,Denied; append-only retention verified,SQL integration
+SEC-009,Service account,API service attempts interactive approval or broader scope,Denied despite valid client credential,API authorization suite
+SEC-010,Export,Request report containing unauthorized country or restricted fields,Scope-filtered; classification and short-lived URL applied; export audited,API/UAT
+SEC-011,Concurrency,Two actors update/approve same stale ETag,One succeeds; stale request receives 412/409; no lost update,API integration
+SEC-012,Idempotency,Repeat create/apply request with same key and checksum,Same result returned; no duplicate financial or allocation fact,API/integration

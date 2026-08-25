@@ -1,0 +1,1231 @@
+{
+  "schemaVersion": "sgp-klp-system-simplification-v1",
+  "generatedAt": "2026-08-23T04:05:38.634Z",
+  "objective": "Focus the UNDP grant-management product on lifecycle work and one bounded administration surface without reducing the public experience or developed workspace functionality.",
+  "invariants": {
+    "publicExperienceRoutes": 22,
+    "workspaceDestinations": 29,
+    "signedInRoleProfiles": 6,
+    "endToEndWorkflows": 31,
+    "materialMetadataChildren": 177
+  },
+  "counts": {
+    "canonicalRoutes": 91,
+    "runtimeRouteObjects": 25,
+    "runtimeRouteTrees": 2,
+    "runtimeRouteTreeLeaves": 68,
+    "publicExperienceRoutes": 22,
+    "internalRoutePatterns": 68,
+    "runtimeInternalRouteObjects": 2,
+    "workspaceRoutePatterns": 57,
+    "cumulativeWorkspaceDestinations": 29,
+    "cumulativeSignedInFirstLevelDestinations": 35,
+    "roleProfiles": 6
+  },
+  "optimizationMetrics": {
+    "runtimeRoutes": {
+      "beforeObjects": 91,
+      "afterObjects": 25,
+      "reductionPercent": 72.5
+    },
+    "browserMetadataDependency": {
+      "beforeBytes": 188768,
+      "afterBytes": 28706,
+      "reductionPercent": 84.8,
+      "compactTraceBytes": 22910
+    },
+    "primaryMachineEvidence": {
+      "beforeBytes": 705516,
+      "afterBytes": 364090,
+      "reductionPercent": 48.4
+    },
+    "measuredPublicEntry": {
+      "beforeBytes": 1600710,
+      "afterBytes": 483540,
+      "beforeGzipBytes": 425660,
+      "afterGzipBytes": 146780,
+      "gzipReductionPercent": 65.5
+    }
+  },
+  "preservation": {
+    "publicExperience": {
+      "status": "preserved",
+      "routes": [
+        {
+          "id": "home",
+          "path": "/",
+          "title": "Home",
+          "section": "home"
+        },
+        {
+          "id": "funding",
+          "path": "/funding",
+          "title": "Open Grants",
+          "section": "funding"
+        },
+        {
+          "id": "open-grant-detail",
+          "path": "/funding/grants/:grantId",
+          "title": "Grant Opportunity",
+          "section": "funding"
+        },
+        {
+          "id": "portfolio",
+          "path": "/portfolio",
+          "title": "Portfolio Dashboard",
+          "section": "portfolio"
+        },
+        {
+          "id": "knowledge",
+          "path": "/knowledge",
+          "title": "Knowledge and AI",
+          "section": "knowledge"
+        },
+        {
+          "id": "knowledge-studio",
+          "path": "/knowledge/studio",
+          "title": "AI Knowledge Studio",
+          "section": "knowledge"
+        },
+        {
+          "id": "library",
+          "path": "/knowledge/library",
+          "title": "Innovation Library",
+          "section": "knowledge"
+        },
+        {
+          "id": "resource-detail",
+          "path": "/knowledge/resources/:resourceId",
+          "title": "Knowledge Resource",
+          "section": "knowledge"
+        },
+        {
+          "id": "saved-knowledge",
+          "path": "/knowledge/saved",
+          "title": "Saved Knowledge",
+          "section": "knowledge"
+        },
+        {
+          "id": "stories",
+          "path": "/stories",
+          "title": "Stories and Voices",
+          "section": "stories"
+        },
+        {
+          "id": "story-detail",
+          "path": "/stories/:contentId",
+          "title": "Story or Voice",
+          "section": "stories"
+        },
+        {
+          "id": "community",
+          "path": "/community",
+          "title": "Community Events",
+          "section": "community"
+        },
+        {
+          "id": "event-detail",
+          "path": "/community/events/:eventId",
+          "title": "Event",
+          "section": "community"
+        },
+        {
+          "id": "help",
+          "path": "/help",
+          "title": "Help",
+          "section": "help"
+        },
+        {
+          "id": "applicant-help",
+          "path": "/help/applicants",
+          "title": "Funding Pathway Guidance",
+          "section": "help"
+        },
+        {
+          "id": "faq",
+          "path": "/help/faq",
+          "title": "Frequently Asked Questions",
+          "section": "help"
+        },
+        {
+          "id": "help-templates",
+          "path": "/help/templates",
+          "title": "Templates",
+          "section": "help"
+        },
+        {
+          "id": "help-contact",
+          "path": "/help/contact",
+          "title": "Contact",
+          "section": "help"
+        },
+        {
+          "id": "search",
+          "path": "/search",
+          "title": "Search",
+          "section": "utility"
+        },
+        {
+          "id": "prototype-notice",
+          "path": "/prototype-notice",
+          "title": "About this Prototype",
+          "section": "utility"
+        },
+        {
+          "id": "privacy",
+          "path": "/privacy",
+          "title": "Privacy",
+          "section": "utility"
+        },
+        {
+          "id": "accessibility",
+          "path": "/accessibility",
+          "title": "Accessibility",
+          "section": "utility"
+        }
+      ],
+      "capabilities": [
+        {
+          "capability": "Open-grant discovery and grant visualization",
+          "routes": [
+            "/funding",
+            "/funding/grants/:grantId"
+          ]
+        },
+        {
+          "capability": "Portfolio visualization and public exports",
+          "routes": [
+            "/portfolio"
+          ]
+        },
+        {
+          "capability": "AI Knowledge Studio",
+          "routes": [
+            "/knowledge/studio"
+          ]
+        },
+        {
+          "capability": "Events and community calendar",
+          "routes": [
+            "/community",
+            "/community/events/:eventId"
+          ]
+        },
+        {
+          "capability": "Stories, library and public knowledge",
+          "routes": [
+            "/stories",
+            "/stories/:contentId",
+            "/knowledge",
+            "/knowledge/library"
+          ]
+        }
+      ]
+    },
+    "workspaceDestinations": [
+      {
+        "section": "agreements",
+        "href": "/workspace/agreements",
+        "roles": [
+          "cpmt"
+        ]
+      },
+      {
+        "section": "allocations",
+        "href": "/workspace/allocations",
+        "roles": [
+          "cpmt"
+        ]
+      },
+      {
+        "section": "amr",
+        "href": "/workspace/amr",
+        "roles": [
+          "programme-assistant",
+          "nsc",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "analytics",
+        "href": "/workspace/analytics",
+        "roles": [
+          "nsc",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "budgets",
+        "href": "/workspace/budgets",
+        "roles": [
+          "programme-assistant",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "committees",
+        "href": "/workspace/committees",
+        "roles": [
+          "programme-assistant",
+          "nsc",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "corrections",
+        "href": "/workspace/corrections",
+        "roles": [
+          "programme-assistant",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "data-exchange",
+        "href": "/workspace/data-exchange",
+        "roles": [
+          "cpmt"
+        ]
+      },
+      {
+        "section": "decisions",
+        "href": "/workspace/decisions",
+        "roles": [
+          "nsc",
+          "national-coordinator"
+        ]
+      },
+      {
+        "section": "finance",
+        "href": "/workspace/finance",
+        "roles": [
+          "cpmt"
+        ]
+      },
+      {
+        "section": "grants",
+        "href": "/workspace/grants",
+        "roles": [
+          "programme-assistant",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "imports",
+        "href": "/workspace/imports",
+        "roles": [
+          "cpmt"
+        ]
+      },
+      {
+        "section": "intake",
+        "href": "/workspace/intake",
+        "roles": [
+          "programme-assistant",
+          "national-coordinator"
+        ]
+      },
+      {
+        "section": "knowledge",
+        "href": "/workspace/knowledge",
+        "roles": [
+          "programme-assistant",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "learning",
+        "href": "/workspace/learning",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "nsc",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "monitoring",
+        "href": "/workspace/monitoring",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "national-coordinator"
+        ]
+      },
+      {
+        "section": "organizations",
+        "href": "/workspace/organizations",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "people",
+        "href": "/workspace/people",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "profile",
+        "href": "/workspace/profile",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "nsc",
+          "national-coordinator",
+          "cpmt",
+          "platform-admin"
+        ]
+      },
+      {
+        "section": "programmes",
+        "href": "/workspace/programmes",
+        "roles": [
+          "programme-assistant",
+          "nsc",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "proposals",
+        "href": "/workspace/proposals",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "qa",
+        "href": "/workspace/qa",
+        "roles": [
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "reporting",
+        "href": "/workspace/reporting",
+        "roles": [
+          "cpmt"
+        ]
+      },
+      {
+        "section": "results",
+        "href": "/workspace/results",
+        "roles": [
+          "programme-assistant",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "reviews",
+        "href": "/workspace/reviews",
+        "roles": [
+          "reviewer",
+          "national-coordinator"
+        ]
+      },
+      {
+        "section": "safeguards",
+        "href": "/workspace/safeguards",
+        "roles": [
+          "cpmt"
+        ]
+      },
+      {
+        "section": "saved",
+        "href": "/workspace/saved",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "nsc",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "support",
+        "href": "/workspace/support",
+        "roles": [
+          "programme-assistant",
+          "reviewer",
+          "nsc",
+          "national-coordinator",
+          "cpmt"
+        ]
+      },
+      {
+        "section": "transitions",
+        "href": "/workspace/transitions",
+        "roles": [
+          "cpmt"
+        ]
+      }
+    ],
+    "navigationModel": "role-specific",
+    "universalWorkspaceMenu": false,
+    "maturePagesRemoved": 0
+  },
+  "signedInDestinationRegistry": {
+    "inventory": {
+      "total": 35,
+      "work": 27,
+      "access": 5,
+      "account": 3,
+      "areas": {
+        "workspace": 30,
+        "platformAdmin": 5
+      }
+    },
+    "destinations": [
+      {
+        "id": "workspace:overview",
+        "label": "Overview",
+        "href": "/workspace",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:programmes",
+        "label": "Country Programme",
+        "href": "/workspace/programmes",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:organizations",
+        "label": "Organizations and Grantees",
+        "href": "/workspace/organizations",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:people",
+        "label": "People and Appointments",
+        "href": "/workspace/people",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:committees",
+        "label": "Committees",
+        "href": "/workspace/committees",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:intake",
+        "label": "Grant Opportunities and Intake",
+        "href": "/workspace/intake",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:proposals",
+        "label": "Grant Applications",
+        "href": "/workspace/proposals",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:reviews",
+        "label": "Application Review",
+        "href": "/workspace/reviews",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:decisions",
+        "label": "NSC Decisions",
+        "href": "/workspace/decisions",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:grants",
+        "label": "Grants",
+        "href": "/workspace/grants",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:monitoring",
+        "label": "Monitoring and Field Visits",
+        "href": "/workspace/monitoring",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:results",
+        "label": "Results",
+        "href": "/workspace/results",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:amr",
+        "label": "Results and AMR",
+        "href": "/workspace/amr",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:corrections",
+        "label": "Data Quality and Corrections",
+        "href": "/workspace/corrections",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:allocations",
+        "label": "Allocations",
+        "href": "/workspace/allocations",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:imports",
+        "label": "Import Center and Source Health",
+        "href": "/workspace/imports",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:budgets",
+        "label": "COB and Annual Work Plans",
+        "href": "/workspace/budgets",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:qa",
+        "label": "QA Inbox",
+        "href": "/workspace/qa",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:transitions",
+        "label": "Transition Assessments",
+        "href": "/workspace/transitions",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:reporting",
+        "label": "Official Reporting",
+        "href": "/workspace/reporting",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:agreements",
+        "label": "Agreements and Assurance",
+        "href": "/workspace/agreements",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:finance",
+        "label": "Finance and Reconciliation",
+        "href": "/workspace/finance",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:safeguards",
+        "label": "Safeguards and Risk",
+        "href": "/workspace/safeguards",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:data-exchange",
+        "label": "Reporting and Data Exchange",
+        "href": "/workspace/data-exchange",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:knowledge",
+        "label": "Documents and Knowledge",
+        "href": "/workspace/knowledge",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:analytics",
+        "label": "Country Analytics and Exports",
+        "href": "/workspace/analytics",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:support",
+        "label": "Support",
+        "href": "/workspace/support",
+        "area": "workspace",
+        "group": "work"
+      },
+      {
+        "id": "workspace:learning",
+        "label": "Learning",
+        "href": "/workspace/learning",
+        "area": "workspace",
+        "group": "account"
+      },
+      {
+        "id": "workspace:saved",
+        "label": "Saved and AI History",
+        "href": "/workspace/saved",
+        "area": "workspace",
+        "group": "account"
+      },
+      {
+        "id": "workspace:profile",
+        "label": "Profile",
+        "href": "/workspace/profile",
+        "area": "workspace",
+        "group": "account"
+      },
+      {
+        "id": "platform-admin:overview",
+        "label": "Overview",
+        "href": "/platform-admin",
+        "area": "platform-admin",
+        "group": "access"
+      },
+      {
+        "id": "platform-admin:reporting-cycles",
+        "label": "Reporting Cycles",
+        "href": "/platform-admin/reporting-cycles",
+        "area": "platform-admin",
+        "group": "access"
+      },
+      {
+        "id": "platform-admin:data",
+        "label": "Data & Documents",
+        "href": "/platform-admin/data",
+        "area": "platform-admin",
+        "group": "access"
+      },
+      {
+        "id": "platform-admin:access",
+        "label": "Access & Audit",
+        "href": "/platform-admin/access",
+        "area": "platform-admin",
+        "group": "access"
+      },
+      {
+        "id": "platform-admin:operations",
+        "label": "System Operations",
+        "href": "/platform-admin/operations",
+        "area": "platform-admin",
+        "group": "access"
+      }
+    ]
+  },
+  "roleNavigation": [
+    {
+      "role": "programme-assistant",
+      "label": "Programme Assistant",
+      "homeHref": "/workspace",
+      "counts": {
+        "total": 18,
+        "work": 15,
+        "access": 0,
+        "account": 3
+      },
+      "destinationIds": [
+        "workspace:overview",
+        "workspace:programmes",
+        "workspace:organizations",
+        "workspace:people",
+        "workspace:committees",
+        "workspace:intake",
+        "workspace:proposals",
+        "workspace:grants",
+        "workspace:monitoring",
+        "workspace:results",
+        "workspace:amr",
+        "workspace:budgets",
+        "workspace:corrections",
+        "workspace:knowledge",
+        "workspace:support",
+        "workspace:learning",
+        "workspace:saved",
+        "workspace:profile"
+      ]
+    },
+    {
+      "role": "reviewer",
+      "label": "TAG Reviewer",
+      "homeHref": "/workspace",
+      "counts": {
+        "total": 10,
+        "work": 7,
+        "access": 0,
+        "account": 3
+      },
+      "destinationIds": [
+        "workspace:overview",
+        "workspace:reviews",
+        "workspace:monitoring",
+        "workspace:proposals",
+        "workspace:organizations",
+        "workspace:people",
+        "workspace:support",
+        "workspace:learning",
+        "workspace:saved",
+        "workspace:profile"
+      ]
+    },
+    {
+      "role": "nsc",
+      "label": "NSC Member / Chair",
+      "homeHref": "/workspace",
+      "counts": {
+        "total": 10,
+        "work": 7,
+        "access": 0,
+        "account": 3
+      },
+      "destinationIds": [
+        "workspace:overview",
+        "workspace:programmes",
+        "workspace:committees",
+        "workspace:decisions",
+        "workspace:analytics",
+        "workspace:amr",
+        "workspace:support",
+        "workspace:learning",
+        "workspace:saved",
+        "workspace:profile"
+      ]
+    },
+    {
+      "role": "national-coordinator",
+      "label": "National Coordinator",
+      "homeHref": "/workspace",
+      "counts": {
+        "total": 22,
+        "work": 19,
+        "access": 0,
+        "account": 3
+      },
+      "destinationIds": [
+        "workspace:overview",
+        "workspace:programmes",
+        "workspace:organizations",
+        "workspace:people",
+        "workspace:committees",
+        "workspace:intake",
+        "workspace:proposals",
+        "workspace:reviews",
+        "workspace:decisions",
+        "workspace:grants",
+        "workspace:monitoring",
+        "workspace:results",
+        "workspace:amr",
+        "workspace:budgets",
+        "workspace:qa",
+        "workspace:corrections",
+        "workspace:knowledge",
+        "workspace:analytics",
+        "workspace:support",
+        "workspace:learning",
+        "workspace:saved",
+        "workspace:profile"
+      ]
+    },
+    {
+      "role": "cpmt",
+      "label": "CPMT programme user",
+      "homeHref": "/workspace",
+      "counts": {
+        "total": 26,
+        "work": 23,
+        "access": 0,
+        "account": 3
+      },
+      "destinationIds": [
+        "workspace:overview",
+        "workspace:programmes",
+        "workspace:proposals",
+        "workspace:grants",
+        "workspace:agreements",
+        "workspace:safeguards",
+        "workspace:results",
+        "workspace:amr",
+        "workspace:reporting",
+        "workspace:data-exchange",
+        "workspace:analytics",
+        "workspace:finance",
+        "workspace:allocations",
+        "workspace:budgets",
+        "workspace:imports",
+        "workspace:qa",
+        "workspace:corrections",
+        "workspace:transitions",
+        "workspace:organizations",
+        "workspace:people",
+        "workspace:committees",
+        "workspace:knowledge",
+        "workspace:support",
+        "workspace:learning",
+        "workspace:saved",
+        "workspace:profile"
+      ]
+    },
+    {
+      "role": "platform-admin",
+      "label": "Platform administrator",
+      "homeHref": "/platform-admin",
+      "counts": {
+        "total": 6,
+        "work": 0,
+        "access": 5,
+        "account": 1
+      },
+      "destinationIds": [
+        "platform-admin:overview",
+        "platform-admin:reporting-cycles",
+        "platform-admin:data",
+        "platform-admin:access",
+        "platform-admin:operations",
+        "workspace:profile"
+      ]
+    }
+  ],
+  "simplifications": [
+    {
+      "id": "SIM-NAV-001",
+      "area": "Signed-in navigation",
+      "decision": "Use one typed destination catalogue with ordered role profiles and role-specific copy overrides.",
+      "removes": "Repeated route, group and default-copy declarations.",
+      "preserves": "Every role-specific link, label, order, page and account boundary.",
+      "evidence": [
+        "src/workspace/workspaceConfig.ts",
+        "tests/workspace-navigation.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-AUTH-001",
+      "area": "Workspace authorization",
+      "decision": "Keep route entitlements independent from navigation presentation.",
+      "removes": "The accidental coupling in which hiding a link could revoke access.",
+      "preserves": "Existing assignment, record, lifecycle and role checks.",
+      "evidence": [
+        "src/workspace/workspaceConfig.ts",
+        "src/routing/access.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-NAV-002",
+      "area": "Signed-in navigation rendering",
+      "decision": "Render workspace and the single UNDP administration rail through one shared component.",
+      "removes": "Duplicated administration renderers, IT subgroup branches and special-case active-route logic.",
+      "preserves": "Role-specific workspace links, account grouping and nested-route highlighting.",
+      "evidence": [
+        "src/components/SignedInNavigation.tsx",
+        "tests/signed-in-navigation.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-ROUTE-001",
+      "area": "Browser route matching",
+      "decision": "Compile all signed-in paths into two constrained nested route trees: workspace and UNDP administration.",
+      "removes": "Retired role-specific administration route families, superseded platform controls, flat sibling matchers and repeated regular-expression compilation.",
+      "preserves": "All 91 focused canonical URL patterns, route metadata, deep links, unknown-route rejection and authorization behavior.",
+      "evidence": [
+        "scripts/generate-runtime-sitemap.mjs",
+        "tests/route-runtime-compaction.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-ROUTE-002",
+      "area": "Historic route compatibility",
+      "decision": "Resolve retained legacy links through one exact map and data-driven prefix rules.",
+      "removes": "Repeated imperative redirect branches for equivalent historic URL families.",
+      "preserves": "The 26 exact and 9 prefix public/workspace compatibility paths; obsolete administrative aliases are intentionally removed.",
+      "evidence": [
+        "src/routing/legacyRedirects.ts",
+        "tests/legacy-route-compatibility.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-DATA-001",
+      "area": "Temporary backend persistence",
+      "decision": "Persist canonical state once and remove unused write-only SQL mirrors.",
+      "removes": "Full-table index rebuilds after every state mutation.",
+      "preserves": "SQLite WAL durability, canonical state, sessions, evidence and report-output bytes, audit and public support.",
+      "evidence": [
+        "server/database.ts",
+        "server/smoke.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-DATA-002",
+      "area": "Platform administration",
+      "decision": "Read actual status and diagnostics, then route business changes to their canonical governed workspaces.",
+      "removes": "Twelve seeded control-plane rows, fake counts and state-changing approval/certification verbs with no owning system.",
+      "preserves": "Five bounded Platform Admin destinations, reporting-cycle and data deep links, real diagnostics and retained audit.",
+      "evidence": [
+        "src/admin/AdminControlWorkspace.tsx",
+        "server/app.ts",
+        "server/smoke.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-DATA-003",
+      "area": "Unconsumed administrative configuration",
+      "decision": "Retire opaque notes and content overrides that no runtime feature consumed.",
+      "removes": "Unused settings/content tables, endpoints and configuration-history UI.",
+      "preserves": "Actual reporting-cycle, programme, metadata and governed-record configuration in their owning workflows.",
+      "evidence": [
+        "server/database.ts",
+        "server/smoke.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-DATA-004",
+      "area": "Account preferences",
+      "decision": "Validate and write operational and privileged-account preferences through one canonical role-aware path.",
+      "removes": "Parallel validation and duplicate compatible preference values for the same signed-in account.",
+      "preserves": "Both compatibility endpoints, browser-local role preferences and divergent legacy values until an explicit user save resolves them.",
+      "evidence": [
+        "server/domain.ts",
+        "server/state.ts",
+        "tests/backend-persistence.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-WF-001",
+      "area": "Workflow rules",
+      "decision": "Share dependency-free workflow records, links, freezing and immutability rules between browser fallback and server enforcement.",
+      "removes": "Duplicate workflow types and pure business-rule implementations in the browser store and backend domain.",
+      "preserves": "Offline behavior, server authorization, immutable versions, review independence and monitoring evidence controls.",
+      "evidence": [
+        "src/workspace/workflowModel.ts",
+        "src/workspace/workflowStore.ts",
+        "server/domain.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-CONFIG-001",
+      "area": "Browser runtime configuration",
+      "decision": "Resolve backend, AI and partner adapter settings once and reuse the result across browser services.",
+      "removes": "Repeated environment parsing and redundant local-development adapter overrides.",
+      "preserves": "The production public AI service, connected local proxy, optional approved adapters and static browser fallback.",
+      "evidence": [
+        "src/services/runtimeConfig.ts",
+        "scripts/dev-full.mjs",
+        "tests/contracts.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-API-001",
+      "area": "Operational API compatibility",
+      "decision": "Keep one explicit compatibility-alias registry and remove only the unused, undocumented calls alias.",
+      "removes": "Per-request alias construction and an endpoint with no documented or tested consumer.",
+      "preserves": "Every documented programme, master-data, reporting, correction and document compatibility route.",
+      "evidence": [
+        "server/app.ts",
+        "server/smoke.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-META-001",
+      "area": "Workflow metadata artifacts",
+      "decision": "Serialize compact code references and resolve semantics from the canonical P/D/ST/WF catalogues.",
+      "removes": "Repeated catalogue records, stakeholder profiles and inherited child prose in generated JSON.",
+      "preserves": "All 31 WF journeys, 177 material children, RACI, document use, handoffs and validation.",
+      "evidence": [
+        "src/workspace/workflowIntersections.ts",
+        "scripts/generate-end-to-end-workflows.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-META-002",
+      "area": "Route metadata traces",
+      "decision": "Store each route's WF code and resolve one shared trace per workflow.",
+      "removes": "Repeated full traces for routes that implement the same workflow.",
+      "preserves": "Route-level traceability and metadata API/export evidence.",
+      "evidence": [
+        "src/workspace/metadataTrace.ts",
+        "scripts/generate-internal-system-map.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-META-003",
+      "area": "Browser metadata loading",
+      "decision": "Load one compact route-to-WF index and a generated normalized display trace instead of rich workflow intersections.",
+      "removes": "Full workflow prose, RACI intersections and child catalogue objects from the normal browser dependency path.",
+      "preserves": "All 31 workflows, 177 material children, UI traces, exports and the full authenticated metadata API.",
+      "evidence": [
+        "src/workspace/workflowRouteRegistry.ts",
+        "src/workspace/metadata-traces.json",
+        "tests/metadata-disaggregation.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-PERF-001",
+      "area": "Public browser entry",
+      "decision": "Load signed-in pages and the three backend bridges only for roles and routes that use them.",
+      "removes": "Operational stores, GMS modules and workspace metadata from anonymous public page startup.",
+      "preserves": "Every public page, every developed workspace, connected persistence and offline fallback behavior.",
+      "evidence": [
+        "src/SignedInPages.tsx",
+        "src/App.tsx",
+        "tests/runtime-compaction.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-I18N-001",
+      "area": "Translation delivery",
+      "decision": "Generate one audited projection per non-English locale and load only the selected language.",
+      "removes": "The all-language extension payload from English and single-language sessions.",
+      "preserves": "All seven interface languages, locale-aware URLs, RTL behavior and translation freshness checks.",
+      "evidence": [
+        "scripts/generate-runtime-translations.mjs",
+        "src/generated/i18n",
+        "scripts/audit-interface-translations.mjs"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-CLEAN-001",
+      "area": "Unused runtime surface",
+      "decision": "Remove two unreferenced prototype modules and their unused search dependency.",
+      "removes": "An abandoned color selector, an unused AI insights helper and Fuse.js from the maintained dependency surface.",
+      "preserves": "Every rendered control, search journey, visualization and AI function.",
+      "evidence": [
+        "package.json",
+        "tests/runtime-compaction.test.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-GMS-001",
+      "area": "Integrated GMS modules",
+      "decision": "Use one typed registry for the six section, collection and workflow mappings.",
+      "removes": "Parallel section maps in UI, generators and validation code.",
+      "preserves": "Allocations, imports, budgets, QA, transitions, reporting and every tested export.",
+      "evidence": [
+        "src/gms/gmsRegistry.ts",
+        "src/gms/GmsWorkspace.tsx"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-ARCH-001",
+      "area": "Delivery architecture",
+      "decision": "Retain one modular application and one temporary local backend; production-only services remain explicit gates.",
+      "removes": "A parallel shell, duplicate master data and speculative service topology.",
+      "preserves": "Offline reference behavior and clean replacement seams for identity, storage, notifications and UNDP source systems.",
+      "evidence": [
+        "docs/ARCHITECTURE.md",
+        "docs/TEMPORARY_BACKEND.md"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-DEV-001",
+      "area": "Connected test infrastructure",
+      "decision": "Keep disposable backend browser fixtures in the operating-system temporary directory on isolated default ports.",
+      "removes": "Accumulating test databases from the project workspace and collisions with unrelated local services.",
+      "preserves": "Durability, reload, migration, file and connected-browser coverage within each test run.",
+      "evidence": [
+        "server/e2e-index.ts",
+        "playwright.backend.config.ts"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "SIM-QUALITY-001",
+      "area": "Complexity regression prevention",
+      "decision": "Make unused locals and parameters compiler errors for browser and server code.",
+      "removes": "Dead imports and abandoned local code before they accumulate.",
+      "preserves": "The existing strict type, unit, backend and browser validation pipeline.",
+      "evidence": [
+        "tsconfig.app.json",
+        "tsconfig.server.json"
+      ],
+      "status": "implemented"
+    }
+  ],
+  "reviewedAndRetained": [
+    {
+      "area": "Canonical URL inventory",
+      "decision": "Retain 91 focused authored patterns",
+      "reason": "The 38 obsolete role-specific administration and platform-control patterns were removed. Two protected route trees retain every current public, workspace and Platform Admin deep link."
+    },
+    {
+      "area": "Persistent backend tables",
+      "decision": "Retain six bounded tables",
+      "reason": "Canonical state, sessions, evidence files, immutable report outputs, public support and audit have distinct security, retention and query behavior; obsolete settings and content overrides are removed."
+    },
+    {
+      "area": "Material metadata children",
+      "decision": "Retain 177 child codes",
+      "reason": "Each retained child meets the independent-characteristic rule and is exercised by a workflow; synthetic Platform Admin proposal/approval/publication children were removed."
+    },
+    {
+      "area": "Developed public and workspace pages",
+      "decision": "Retain all capabilities and page boundaries",
+      "reason": "They represent distinct user journeys and are already protected by route, role, export and browser regression tests. Lazy loading addresses startup cost without flattening the interface."
+    },
+    {
+      "area": "Documented API and historic URL compatibility",
+      "decision": "Retain only public and workspace compatibility surfaces",
+      "reason": "Obsolete administration aliases were removed; the remaining aliases still support current public or workspace links."
+    }
+  ],
+  "deliberatelyNotSimplified": [
+    "Public events, AI Knowledge Studio, grant and portfolio visualization, public exports, stories and knowledge journeys",
+    "The complete grant application editor and its controlled submission/version workflow",
+    "Grant delivery, AMR, reporting, correction, organization, people, committee and country-programme pages",
+    "Role, assignment, lifecycle, separation-of-duties, evidence, audit and export controls",
+    "Safe browser fallback for the static reference build"
+  ],
+  "deferredUntilProductionNeed": [
+    "A generic visual workflow designer or rules engine",
+    "Microservice extraction, event streaming and independently deployed read models",
+    "A second application shell or duplicate master-data model",
+    "Production identity, object storage, notifications and UNDP system connectors before their owners and environments are available"
+  ]
+}

@@ -1,0 +1,3 @@
+﻿user_principal_name,role_id,scope_type,scope_code,effective_from,effective_to,approved_by,is_synthetic
+demo.country.editor@example.invalid,country_editor,COUNTRY_PROGRAMME,DEMO-AFG,2026-01-01T00:00:00Z,,demo.security.admin@example.invalid,True
+demo.regional.reviewer@example.invalid,regional_reviewer,REGION,AP,2026-01-01T00:00:00Z,,demo.security.admin@example.invalid,True

@@ -1,150 +1,87 @@
 # Access and roles
 
-## Important MVP boundary
+## MVP boundary
 
-The current account selector is an interactive product-validation mechanism.
-A visitor can select a public-safe test account. The temporary backend issues a
-development session and independently enforces role, assignment and lifecycle
-rules; the browser implementation remains an offline fallback. This is useful
-authorization behavior for testing, but selecting a role is not identity proof
-and cannot protect confidential data or authorize a production operation.
+The account selector is a product-validation mechanism. The temporary backend
+issues a development session and enforces role, assignment and lifecycle rules;
+the browser keeps an offline fallback. Selecting a role is not identity proof
+and cannot authorize production access.
 
-GitHub Pages is a public static host. Only content safe for anonymous public
-delivery may be committed to this repository, build artifact, browser bundle,
-or generated JSON.
+GitHub Pages is public. Only anonymous-safe content may be committed to the
+repository, build artifact, browser bundle or generated JSON.
 
-## Demonstrated roles
+## Active account types
 
-| Level | Role | Demonstrated area |
+| Level | Role | Demonstrated scope |
 | ---: | --- | --- |
 | L0 | Public visitor | Cleared public platform |
-| L1 | Programme Assistant | Delegated country records, documents, monitoring, and reporting preparation |
-| L2 | TAG Reviewer | Time-bound technical reviews, protected evidence, independent recommendations, and assigned visits |
-| L3 | NSC Member / Chair | Country committee packs, conflicts, quorum, decisions, and oversight |
-| L4 | National Coordinator | Grant opportunities, complete applications, review coordination, grants, monitoring, results, AMR, and knowledge nomination |
-| L5 | CPMT programme user | Assignment-scoped regional, global, M&E, correction, knowledge, or analytics work |
-| L6 | Agency administrator | Assignment-scoped agency programme operations, agreements, finance, safeguards, reporting, users, integrations, content, data, AI, and configuration |
-| L9 | IT administrator | Frontend delivery plus purpose-bound backend, data, identity, document, and AI operations, separated inside the technical workspace |
-| L10 | Platform administrator | Cross-agency oversight, identity, access policy, global configuration, feature controls, audit, and emergency access |
+| L1 | Programme Assistant | Delegated country records, documents, monitoring and reporting preparation |
+| L2 | TAG Reviewer | Assigned reviews, protected evidence and independent recommendations |
+| L3 | NSC Member / Chair | Committee packs, conflicts, quorum, decisions and oversight |
+| L4 | National Coordinator | Applications and end-to-end country grant operations |
+| L5 | CPMT programme user | Assigned regional, global, M&E, assurance, finance, QA and knowledge work |
+| L10 | Platform administrator | UNDP reporting-cycle control, data stewardship, access, audit and essential system operations |
 
-Project proponents, applicant organizations, grantee organizations, community
-groups, and beneficiaries are domain records and external actors. They do not
-receive a direct account in the current product model. The NC or delegated PA
-records proposals received through the authorized country process.
+External proponents, grantees, community groups and beneficiaries are domain
+records and workflow participants, not direct account types in this MVP.
 
-The route policy is defined in `src/routing/access.ts`; role metadata is in
-`src/auth/roles.ts`; operational workspace composition is in
-`src/workspace/workspaceConfig.ts`; privileged-area definitions are in
-`src/admin/adminConfig.ts`.
+## Workspace model
 
-Executable acceptance criteria are maintained in
-`docs/OPERATIONAL_WORKFLOW_ACCEPTANCE.md`.
+The five programme roles use one Workspace shell with role-specific navigation.
+There is no universal tab menu. Across the five profiles there are 29 cumulative
+first-level `/workspace/*` destinations, but each account sees only its ordered,
+authorized subset. Platform Admin has one separate five-section administration
+portal.
 
-## Operational workspace model
+| Account type | Work links | Administration links | Account links | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Programme Assistant | 15 | 0 | 3 | 18 |
+| TAG Reviewer | 7 | 0 | 3 | 10 |
+| NSC Member / Chair | 7 | 0 | 3 | 10 |
+| National Coordinator | 19 | 0 | 3 | 22 |
+| CPMT programme user | 23 | 0 | 3 | 26 |
+| Platform administrator | 0 | 5 | 1 | 6 |
 
-The five programme account types and the merged Agency Administrator use the
-same Workspace shell: Overview,
-role-specific work pages, Saved and AI History, Profile, and Support. The
-active role and assignment determine the records, fields, actions, metrics,
-and navigation available to the user.
+Navigation and authorization are separate. Hiding a link cannot grant or revoke
+the underlying route entitlement.
 
-- **Programme Assistant:** prepares records and evidence delegated by the NC;
-  the PA does not approve proposals or attest decisions.
-- **TAG Reviewer:** declares conflicts, reviews a fixed application version,
-  requests clarification, and submits a recommendation; the reviewer does not
-  make the NSC decision.
-- **NSC:** reviews meeting packs and records conflicts, quorum, conditions, and
-  decisions; NSC access is limited by committee appointment and term.
-- **National Coordinator:** owns the end-to-end country programme workflow,
-  including funding windows and complete grant application materials for
-  organization eligibility, outcomes, workplan, budget and cofinancing,
-  safeguards, supporting documents, validation and controlled submission. The
-  NC can edit every application section, manage structured planning rows and
-  section evidence, resolve validation, attest the complete package, create a
-  locked submission snapshot and open an attributable controlled revision. The
-  NC confirms delegated PA work, coordinates TAG assignments and clarification,
-  and prepares NSC packages without replacing independent TAG recommendations
-  or NSC decision authority.
-- **CPMT:** one account type and one interface serves regional, global, M&E,
-  knowledge, and correction work. Each assignment grants only its named
-  geography, function, datasets, fields, cases, actions, and expiry. A CPMT
-  label never grants automatic global access.
-- **Agency Administrator:** combines assigned operational agency functions with
-  agency-scoped administration in one account and navigation area. Programme
-  permissions remain assignment-specific and never confer cross-agency access
-  or NSC decision authority.
+- Programme Assistants prepare delegated records and evidence.
+- TAG Reviewers assess a fixed application version independently.
+- NSC users record committee authority, conflicts, quorum and decisions.
+- National Coordinators own the complete country grant chain without replacing
+  TAG or NSC authority.
+- CPMT handles assigned programme assurance, agreements, finance, safeguards,
+  imports, data exchange, QA, corrections, results and reporting support.
+- Platform Admin manages Reporting Cycles, Data & Documents, Access & Audit,
+  and System Operations through one overview.
 
-## Agency operating modes
+## Routes and legacy state
 
-Agency Administrators support three integration modes:
+Canonical protected URLs live under `/workspace` and `/platform-admin` only.
+Retired `/admin` and `/it-admin` URLs do not redirect.
 
-1. **UNDP native:** approved country records can continue through agreement,
-   assurance, finance, safeguards, reporting, and closure workflows in KLP.
-2. **FAO/CI federated:** the agency system remains authoritative; KLP exposes
-   governed status, metadata, exceptions, evidence links, and handoffs without
-   recreating the agency-owned transaction workflow.
-3. **Shared public and knowledge:** only cleared metadata, publications,
-   portfolio evidence, API records, and AI-eligible material cross into the
-   shared public layer.
+The active session and preview-role boundary accepts only the six signed-in
+roles listed above. Obsolete role names are not aliases and cannot open a
+workspace. A one-time database migration may rewrite historical stored session
+values to preserve local test data; that migration is not an active role,
+route or navigation contract.
 
-Agency Administrator is one shared L6 account type whose active assignment
-supplies the agency boundary. It combines assigned programme workflows with
-agency user administration, integration credentials, mappings, governed
-configuration, and administrative audit. Individual functions still require
-explicit assignment and do not become available merely because the account is
-associated with an agency.
+The internal operational product is UNDP-only. `agencyId` is retained on
+governed and imported records only as source-lineage metadata; it is not a
+tenant selector, account role, navigation family or authorization substitute.
 
-## Shareable local-reference routes
+The `role` query parameter supports local test links. It is not production
+authentication. A production service must evaluate identity, MFA, account
+state, assignment, geography, programme, record, field, lifecycle state,
+classification, purpose, delegation, separation of duties and expiry.
 
-Permissioned local-reference URLs include the selected test role as a `role` query
-parameter, for example
-`/workspace/grants/KEN-GRT-014?role=national-coordinator`. Opening a shared URL
-selects that preview role before the client-side guard runs, and workspace
-links retain the role alongside other query parameters or anchors. Legacy
-`applicant`, `grantee`, and `national` values resolve to National Coordinator
-only to preserve old preview links; they are not current account types. Legacy
-`fao-admin`, `ci-admin`, and `undp-admin` values resolve to Agency Admin, while
-`super-admin` and `klp-admin` resolve to Platform Admin. Legacy `it-frontend`
-and `it-backend` values resolve to the unified IT Administrator. Their former
-route families remain available as separately grouped frontend and backend
-technical areas under `/it-admin`.
+## Production requirements
 
-Legacy `agency-programme` values resolve to Agency Administrator. Existing
-workflow records retain `agency-programme` as an internal provenance label so
-their assignments and audit history do not need to be rewritten.
+Production protected access requires server-side sessions and policy evaluation,
+secure document custody, immutable audit, malware controls, access reviews,
+retention/deletion, incident response and denial by default when policy services
+are unavailable.
 
-The current MVP uses one IT account type for testing. Its navigation enforces a
-clear visual and functional boundary: frontend operations use sanitized,
-data-minimized telemetry, while backend operations cover protected systems and
-require purpose-bound, time-limited, audited access. A production authorization
-service must preserve these separate entitlements even when one person can be
-assigned both.
-
-This routing parameter is local test state. The backend still enforces the role
-named in its temporary session, but neither the route parameter nor the
-development session is authentication, identity proof or a production sharing
-mechanism.
-
-## Production authorization
-
-Every protected read and action must evaluate the intersection of:
-
-- identity, MFA status, account state, agency, and employment relationship;
-- role and explicit assignment;
-- country, region, programme, organization, record, field, and document scope;
-- lifecycle state and permitted action;
-- information classification, publication status, AI/API eligibility, and
-  purpose of use; and
-- delegation, approval, separation-of-duties, and expiry constraints.
-
-A production restricted workspace also requires server-side sessions and
-policy evaluation, tenant-scoped data services, immutable audit events, secure
-document storage and malware controls, access reviews, retention/deletion,
-incident response, and denial by default when policy services are unavailable.
-Visible navigation is only an orientation aid.
-
-## Contribution rule
-
-Do not commit passwords, tokens, applicant records, unpublished grant
-decisions, personal data, confidential documents, or internal diagnostics.
-Follow [SECURITY.md](../SECURITY.md) for vulnerability reporting.
+Do not commit passwords, tokens, applicant records, unpublished decisions,
+personal data, confidential documents or internal diagnostics. Follow
+[SECURITY.md](../SECURITY.md) for vulnerability reporting.

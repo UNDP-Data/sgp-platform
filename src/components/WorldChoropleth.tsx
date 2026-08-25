@@ -2,6 +2,7 @@ import * as d3 from "d3";
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { metricValue } from "../lib/aggregation/metrics";
 import { mapMetricOptions, metricLabels, moneyMetrics } from "../lib/dashboard/config";
 import type { AggregateRow, MetricKey, ProjectRecord } from "../lib/data/schema";
@@ -509,9 +510,9 @@ function WorldChoroplethComponent({
     if (!leftEdge || !rightEdge) return 0;
     return Math.max(0, rightEdge[0] - leftEdge[0]);
   }, [projection]);
-  const [tooltip, setTooltip] = useState<{ x: number; y: number; text: string } | null>(null);
+  const [tooltip, setTooltip] = useState<{ x: number; y: number; text: string; placement: "above" | "below" } | null>(null);
   const tooltipFrameRef = useRef<number | null>(null);
-  const nextTooltipRef = useRef<{ x: number; y: number; text: string } | null>(null);
+  const nextTooltipRef = useRef<{ x: number; y: number; text: string; placement: "above" | "below" } | null>(null);
   const [isDraggingMap, setIsDraggingMap] = useState(false);
   const applyTransform = useCallback((nextView: MapViewTransform) => {
     const clamped = clampMapTransform(nextView);
@@ -530,7 +531,15 @@ function WorldChoroplethComponent({
   }, []);
 
   const showTooltip = useCallback((nextTooltip: { x: number; y: number; text: string }) => {
-    nextTooltipRef.current = nextTooltip;
+    const viewportPadding = 12;
+    const halfWidth = Math.min(155, Math.max(0, (window.innerWidth - viewportPadding * 2) / 2));
+    const placement = nextTooltip.y >= 76 ? "above" : "below";
+    nextTooltipRef.current = {
+      ...nextTooltip,
+      x: clampNumber(nextTooltip.x, viewportPadding + halfWidth, window.innerWidth - viewportPadding - halfWidth),
+      y: placement === "above" ? nextTooltip.y - 12 : nextTooltip.y + 12,
+      placement
+    };
     if (tooltipFrameRef.current !== null) return;
     tooltipFrameRef.current = window.requestAnimationFrame(() => {
       tooltipFrameRef.current = null;
@@ -909,6 +918,7 @@ function WorldChoroplethComponent({
                   tabIndex={selectable ? 0 : -1}
                   role={selectable ? "button" : undefined}
                   aria-label={selectable ? `Select ${displayRow?.label ?? iso3}` : undefined}
+                  data-global-tooltip="off"
                 />
               ));
             })}
@@ -950,12 +960,17 @@ function WorldChoroplethComponent({
             </div>
           )}
         </section>
-        {tooltip && (
-          <div className="floating-tooltip" style={{ left: tooltip.x + 12, top: tooltip.y + 12 }}>
-            {tooltip.text}
-          </div>
-        )}
       </div>
+      {tooltip && typeof document !== "undefined" && createPortal(
+        <div
+          className={`floating-tooltip floating-tooltip--${tooltip.placement}`}
+          role="tooltip"
+          style={{ left: tooltip.x, top: tooltip.y }}
+        >
+          {tooltip.text}
+        </div>,
+        document.body
+      )}
       <details className="map-legend-card" open>
         <summary data-tooltip="Indicator notes describe the current choropleth scale and map interaction model.">Indicator and interaction</summary>
         <div className="map-legend">

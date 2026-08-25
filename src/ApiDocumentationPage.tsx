@@ -6,8 +6,9 @@ import { useState } from "react";
 import { AppLink } from "./components/AppLink";
 import { apiMessage, type ApiMessageId } from "./api-i18n";
 import { useI18n } from "./i18n";
+import { PARTNER_API_BASE } from "./services/runtimeConfig";
 
-const API_BASE = String(import.meta.env.VITE_SGP_PARTNER_API_BASE || "/api/v1").replace(/\/$/, "");
+const API_BASE = PARTNER_API_BASE;
 
 const assistantCurl = `curl -X POST "${API_BASE}/assistant/query" \\
   -H "X-API-Key: $SGP_KLP_API_KEY" \\

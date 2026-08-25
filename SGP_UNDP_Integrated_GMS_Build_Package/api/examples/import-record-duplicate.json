@@ -1,0 +1,18 @@
+{
+  "raw_record_id": "00000000-0000-4000-8000-000000000421",
+  "source_row_number": 4,
+  "source_record_key": "DEMO-VCH-102|DEMO-DIST-TB-003",
+  "payload_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+  "duplicate_group_key": "DEMO-DUP-GROUP-001",
+  "disposition": "DUPLICATE",
+  "disposition_reason": "Exact normalized duplicate within snapshot; upstream investigation required",
+  "rule_ids": [
+    "QA-FIN-016"
+  ],
+  "canonical_entity_type": null,
+  "canonical_entity_id": null,
+  "redacted_payload": {
+    "Voucher_No": "DEMO-VCH-102",
+    "Amount": "5000.00"
+  }
+}

@@ -1,0 +1,163 @@
+version: 1.1.0
+global_controls:
+  checksum_algorithm: SHA-256
+  raw_records_immutable: true
+  required_disposition:
+  - ACCEPTED
+  - QUARANTINED
+  - DUPLICATE
+  - IGNORED
+  row_control_identity: source_row_count = accepted_row_count + quarantined_row_count + duplicate_row_count + ignored_row_count
+  amount_control_identity: source_amount = accepted_amount + quarantined_amount + duplicate_amount + ignored_amount
+  duplicate_checksum_behavior: reject duplicate snapshots unless an authorized reprocess flag is used; retain within-snapshot
+    duplicate rows with DUPLICATE disposition; never duplicate canonical facts
+  missing_source_behavior: mark unavailable and block publication when source is critical
+  apply_behavior: independent approval plus atomic canonical apply after all keys, schema, query manifest, disposition and
+    control checks pass
+sources:
+- code: LEGACY_SGP_DB
+  name: Legacy SGP operational database export
+  contract_version: 1.0.0
+  data_domains: Projects, grantees, status, dates, grant/cofinancing
+  target_frequency: Daily during transition; event/API when available
+  freshness_sla_hours: 30
+  owner_role: CPMT Data and QA Administrator
+  ingestion_mode: Versioned file/API contract
+  publication_critical: true
+  required_snapshot_metadata:
+  - reporting_at
+  - retrieved_at
+  - checksum_sha256
+  - row_count
+  - storage_uri
+  - contract_version
+- code: CPMT_ALLOC
+  name: CPMT allocation decisions
+  contract_version: 1.0.0
+  data_domains: Funding envelopes, tranches, amendments
+  target_frequency: On approval/event
+  freshness_sla_hours: 168
+  owner_role: Allocation Administrator
+  ingestion_mode: Native GMS entry; legacy import for migration
+  publication_critical: true
+  required_snapshot_metadata:
+  - reporting_at
+  - retrieved_at
+  - checksum_sha256
+  - row_count
+  - storage_uri
+  - contract_version
+- code: ONEUNOPS_EXP
+  name: oneUNOPS trial-balance expenditure extract
+  contract_version: 1.1.0
+  data_domains: Grant delivery, management fees, other/excluded financial rows, credits and reversals
+  target_frequency: Daily
+  freshness_sla_hours: 30
+  owner_role: Finance Administrator
+  ingestion_mode: Approved BigQuery/API/SFTP extract with signed query manifest
+  publication_critical: true
+  required_snapshot_metadata:
+  - reporting_at
+  - retrieved_at
+  - checksum_sha256
+  - row_count
+  - storage_uri
+  - contract_version
+  observed_fields:
+  - Purchase_Order
+  - Purchase_Order_Line_No
+  - External_Purchase_Order_Reference
+  - Supplier_Name
+  - Engagement
+  - Voucher_No
+  - External_Invoice_Reference
+  - Amount
+  - PO-Line CONCAT
+  - PO-Amount CONCAT
+  required_production_additions:
+  - Source_Distribution_Line_ID
+  - Transaction_Date
+  - Currency_Code
+  - Expenditure_Type
+  - Country_or_Business_Unit
+  - Account_or_Ledger_Code
+  - Query_Manifest
+  canonical_identity:
+    source_transaction_id: Voucher_No
+    source_line_id: Source_Distribution_Line_ID
+    rule: Both values are required and stable across reorder/re-export; row ordinal and helper concatenations are prohibited.
+  expenditure_types:
+  - GRANT_DELIVERY
+  - MANAGEMENT_FEE
+  - OTHER_IN_SCOPE
+  - EXCLUDED
+  - UNKNOWN
+  classification_rule: Versioned source/account/engagement mapping to GRANT_DELIVERY, MANAGEMENT_FEE, OTHER_IN_SCOPE, EXCLUDED
+    or UNKNOWN; UNKNOWN cannot be published.
+  required_query_manifest:
+  - query_job_id
+  - query_executed_at
+  - extraction_timestamp
+  - filters_and_parameters
+  - schema_version
+  - source_row_count
+  - source_amount
+  - min_transaction_date
+  - max_transaction_date
+  - currency_basis
+  currency_rule: ISO 4217 per row or an owner-signed all-USD assertion; non-USD rows require amount_usd, fx_rate and fx_rate_date.
+  duplicate_rule: Group stable-key or normalized-fingerprint duplicates, retain every raw row, set excess copies to DUPLICATE,
+    expose signed amount impact and require source-owner investigation.
+  helper_fields:
+    PO-Line CONCAT: audit payload only
+    PO-Amount CONCAT: audit payload only
+  evidence_profile: catalogues/trial_balance_extract_profile.csv
+  field_mapping: catalogues/oneunops_trial_balance_field_mapping.csv
+- code: ONEUNOPS_PO
+  name: oneUNOPS purchase-order extract
+  contract_version: 1.0.0
+  data_domains: PO header/lines, open balances, schedules
+  target_frequency: Daily
+  freshness_sla_hours: 30
+  owner_role: Finance Administrator
+  ingestion_mode: Approved API/BigQuery export/SFTP
+  publication_critical: true
+  required_snapshot_metadata:
+  - reporting_at
+  - retrieved_at
+  - checksum_sha256
+  - row_count
+  - storage_uri
+  - contract_version
+- code: ONEUNOPS_ACTUALS
+  name: oneUNOPS COB/AWP actuals
+  contract_version: 1.0.0
+  data_domains: Account-coded non-grant and personnel transactions
+  target_frequency: Monthly/daily as available
+  freshness_sla_hours: 744
+  owner_role: Finance Administrator
+  ingestion_mode: Shared financial pipeline
+  publication_critical: false
+  required_snapshot_metadata:
+  - reporting_at
+  - retrieved_at
+  - checksum_sha256
+  - row_count
+  - storage_uri
+  - contract_version
+- code: ENTRA_ID
+  name: Microsoft Entra ID
+  contract_version: 1.0.0
+  data_domains: Users and identity claims
+  target_frequency: At sign-in/SCIM if available
+  freshness_sla_hours: 24
+  owner_role: System Administrator
+  ingestion_mode: OIDC and directory integration
+  publication_critical: false
+  required_snapshot_metadata:
+  - reporting_at
+  - retrieved_at
+  - checksum_sha256
+  - row_count
+  - storage_uri
+  - contract_version

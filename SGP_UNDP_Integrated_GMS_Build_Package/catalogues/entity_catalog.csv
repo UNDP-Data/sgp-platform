@@ -1,0 +1,55 @@
+﻿schema,table,purpose,retention,system_of_record
+reference,region,Canonical SGP reporting and permission regions.,Permanent,SGP administration
+reference,country,Canonical country identity and codes.,Permanent,SGP administration/UN reference
+reference,country_alias,Effective-dated source-specific country aliases.,Permanent,SGP administration
+reference,operational_phase,OP5/OP6/OP7/OP8 phase and year definitions.,Permanent,SGP administration
+reference,funding_source,"Canonical Core, STAR and partnership funding sources.",Permanent,SGP administration
+reference,funding_source_alias,Source label and project-token mappings to canonical funds.,Permanent,SGP administration
+reference,focal_area,Canonical focal areas and project-number tokens.,Permanent,SGP administration
+reference,institution_type,Controlled grantee institutional classifications.,Permanent,SGP administration
+reference,cost_category,Versioned COB/AWP personnel and non-staff categories.,Permanent,Budget policy owner
+reference,account_code,oneUNOPS account-code mappings to budget categories.,Permanent,Finance policy owner
+reference,expenditure_type,"Versioned classification separating grant delivery, fees, other in-scope and excluded expenditure.",Permanent,Finance and reporting policy owners
+security,app_user,Application representation of an Entra identity.,Employment/contract plus policy period,Microsoft Entra ID
+security,role,Application roles.,Permanent,SGP access administration
+security,user_role_scope,Effective-dated role assignments with country/region scope.,Audit policy,SGP access administration
+core,country_programme,SGP programme operating in a country/region and phase context.,Permanent,SGP GMS
+core,grantee,Reusable grantee/legal-entity registry.,Programme plus legal retention,SGP GMS
+core,project,Canonical grant/project record and current approved revision.,Permanent programme history,SGP GMS
+core,project_revision,Immutable project revision payload and approval state.,Permanent programme history,SGP GMS
+core,project_focal_area,Primary/secondary focal areas for a project.,Permanent programme history,SGP GMS
+core,project_cofinancing,Cash and in-kind co-financing by source/currency.,Permanent programme history,SGP GMS
+core,project_status_event,Effective-dated operational status history.,Permanent programme history,SGP GMS
+core,project_document,"Metadata and storage reference for NSC, MOA, reports and other project documents.",Document policy,SGP GMS/document storage
+allocation,funding_envelope,Country/phase/fund allocation container.,Permanent programme history,SGP GMS
+allocation,allocation_event,"Allocation tranche, amendment, reversal or transfer event.",Permanent financial history,SGP GMS
+allocation,adjustment_entry,Balanced debit/credit entries for recoding and transfers.,Permanent financial history,SGP GMS
+finance,commitment,Approved project commitment against an envelope.,Permanent financial history,SGP GMS/approved project
+finance,purchase_order,Versioned oneUNOPS purchase-order header.,Financial retention policy,oneUNOPS
+finance,purchase_order_line,"Versioned PO line, value, balance and schedule.",Financial retention policy,oneUNOPS
+finance,expenditure_transaction,Transaction-level oneUNOPS expenditures and reversals.,Financial retention policy,oneUNOPS
+finance,financial_match,Reviewed link between a financial record and canonical project.,Permanent financial history,SGP GMS reconciliation
+finance,reconciliation_period,Working or published financial control period.,Permanent financial history,SGP GMS reconciliation
+budget,budget_cycle,"Annual COB/AWP deadlines, policy and approval route.",Permanent programme history,SGP GMS
+budget,annual_work_plan,Country annual budget/work-plan header and revision state.,Permanent programme history,SGP GMS
+budget,annual_work_plan_line,Normalized personnel/non-staff activity and cost line.,Permanent programme history,SGP GMS
+budget,annual_work_plan_line_funding,SGP/co-financing split for a budget line.,Permanent programme history,SGP GMS
+budget,budget_actual_mapping,Link actual expenditure to a cycle/cost category.,Financial retention policy,SGP GMS mapping
+qa,qa_rule,Stable QA rule identity.,Permanent,SGP QA administration
+qa,qa_rule_version,Immutable effective-dated rule condition and policy.,Permanent,SGP QA administration
+qa,qa_issue,Current rule failure/exception against an entity.,Programme history,SGP QA engine
+qa,qa_issue_event,"Assignment, comment, resolution, verification and waiver history.",Programme history,SGP GMS
+workflow,workflow_instance,Current state of a controlled business record.,Programme history,SGP workflow engine
+workflow,workflow_event,Immutable transition history and guard results.,Programme history,SGP workflow engine
+transition,rule_set,Versioned transition scoring definition.,Permanent,SGP transition policy
+transition,assessment,Country transition assessment and source snapshot.,Permanent decision history,SGP GMS
+transition,assessment_component,"Metric input, threshold band and component score.",Permanent decision history,SGP GMS
+transition,decision,"Recommendation, final decision, rationale and approval.",Permanent decision history,SGP GMS
+integration,source_system,"Source contract, owner, schedule and freshness SLA.",Permanent,SGP integration administration
+integration,source_snapshot,Immutable file/extract metadata and checksum.,Source retention policy,SGP integration
+integration,import_run,Extract/validate/transform/apply run and control counts.,Operations and audit policy,SGP integration
+integration,raw_record,Immutable raw row/document payload with outcome.,Source retention policy,SGP integration
+integration,import_error,"Schema, mapping, validation or transformation error.",Operations and audit policy,SGP integration
+reporting,reporting_period,Working/published reporting snapshot and approval.,Permanent reporting history,SGP reporting
+reporting,projection_scenario,Versioned projection assumptions and status.,Permanent scenario history,SGP reporting
+audit,audit_event,"Append-only business, access, import and export event.",At least seven years or UNDP policy,SGP platform

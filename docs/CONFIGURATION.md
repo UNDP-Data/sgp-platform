@@ -29,27 +29,33 @@
 | `SGP_BACKEND_URL` | `http://127.0.0.1:8787` | Vite development proxy target |
 | `VITE_SGP_BACKEND_ENABLED` | unset / `false` | Set to `true` for connected adapters; `dev:full` does this automatically |
 | `VITE_SGP_BACKEND_URL` | `/api` | Browser backend base path |
-| `VITE_SGP_AI_API_BASE` | environment-dependent | Assistant adapter base path |
+| `VITE_SGP_AI_API_BASE` | local proxy in connected mode; approved public service in the standalone production build | Optional assistant adapter override |
 | `VITE_SGP_PARTNER_API_BASE` | current origin `/api/v1` | API documentation example base |
 
 The Pages workflow sets `BASE_PATH=/sgp-platform/`. These variables are build
 inputs, not browser secrets. Do not place credentials in a Vite variable,
 committed `.env` file, public JSON, or GitHub Pages build.
 
+Local connected development requires only `VITE_SGP_BACKEND_ENABLED=true`.
+The browser then uses the same-origin `/api`, `/api/sgp-ai` and `/api/v1`
+defaults; the three base-path variables are overrides for externally hosted
+adapters rather than additional feature toggles.
+
 ## External AI service
 
-Development requests use Vite's `/api/sgp-ai` proxy. Production requests go
-directly to the HTTPS service configured in `src/services/ai.ts`. The service
-must allow browser requests from the deployed Pages origin.
+Connected development requests use Vite's `/api/sgp-ai` proxy. The standalone
+production build preserves the existing approved public Library service, while
+`VITE_SGP_AI_API_BASE` can replace it with another approved HTTPS adapter. The
+configured service must allow browser requests from the deployed origin.
 
 `public/api/openapi-indicative.yaml` documents the intended integration
 surface. Some API documentation screens are explicitly indicative and should
 not be interpreted as proof that every partner endpoint is live.
 
-To change the production AI host:
+To configure the production AI host:
 
 1. Confirm the service contract and data-source names.
-2. Update `src/services/ai.ts`.
+2. Set `VITE_SGP_AI_API_BASE` in the controlled build environment.
 3. Verify status, relevance map, streaming answer, citations, abort behavior,
    and localized prompts.
 4. Confirm CORS for local development and the Pages origin.

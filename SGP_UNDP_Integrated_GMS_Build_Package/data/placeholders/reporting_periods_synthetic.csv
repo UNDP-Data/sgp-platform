@@ -1,0 +1,2 @@
+﻿period_code,as_of_at,status,source_snapshot_keys,rule_catalog_version,fund_inclusion_profile,is_synthetic
+DEMO-2026-Q2,2026-06-30T23:59:59Z,WORKING,DEMO-SNAP-EXP-2026-06-30;DEMO-SNAP-PO-2026-06-30,1.0.0,ALL_DEMO_FUNDS,True

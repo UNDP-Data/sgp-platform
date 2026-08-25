@@ -1,0 +1,7 @@
+﻿code,name,contract_version,data_domains,target_frequency,freshness_sla_hours,owner_role,ingestion_mode,publication_critical
+LEGACY_SGP_DB,Legacy SGP operational database export,1.0.0,"Projects, grantees, status, dates, grant/cofinancing",Daily during transition; event/API when available,30,CPMT Data and QA Administrator,Versioned file/API contract,True
+CPMT_ALLOC,CPMT allocation decisions,1.0.0,"Funding envelopes, tranches, amendments",On approval/event,168,Allocation Administrator,Native GMS entry; legacy import for migration,True
+ONEUNOPS_EXP,oneUNOPS trial-balance expenditure extract,1.1.0,"Grant delivery, management fees, other/excluded financial rows, credits and reversals",Daily,30,Finance Administrator,Approved BigQuery/API/SFTP extract with signed query manifest,True
+ONEUNOPS_PO,oneUNOPS purchase-order extract,1.0.0,"PO header/lines, open balances, schedules",Daily,30,Finance Administrator,Approved API/BigQuery export/SFTP,True
+ONEUNOPS_ACTUALS,oneUNOPS COB/AWP actuals,1.0.0,Account-coded non-grant and personnel transactions,Monthly/daily as available,744,Finance Administrator,Shared financial pipeline,False
+ENTRA_ID,Microsoft Entra ID,1.0.0,Users and identity claims,At sign-in/SCIM if available,24,System Administrator,OIDC and directory integration,False

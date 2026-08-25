@@ -1,10 +1,4 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
-import { GLOSSARY_TRANSLATION_ROWS } from "./i18n-glossary";
-import { INTERFACE_COMPLETION_ROWS } from "./i18n-interface-completion";
-import { FUNCTIONAL_WORKFLOW_TRANSLATION_ROWS } from "./i18n-functional-workflows";
-import { OPERATIONAL_WORKSPACE_TRANSLATION_ROWS } from "./i18n-operational-workspaces";
-import { GRANT_WORKBENCH_TRANSLATION_ROWS } from "./i18n-grant-workbench";
-import { LEARNING_TRANSLATION_ROWS } from "./i18n-learning";
 import { readStoredValue, writeStoredValue } from "./lib/browser/storage";
 import {
   navigateToLocale,
@@ -69,8 +63,6 @@ const rows: TranslationRow[] = [
   ["Open account menu","Abrir menu da conta","Ouvrir le menu du compte","Abrir menú de cuenta","Открыть меню аккаунта","打开账户菜单","فتح قائمة الحساب"],
   ["Public visitor","Visitante público","Visiteur public","Visitante público","Публичный посетитель","公众访客","زائر عام"],
   ["Reviewer","Avaliador","Évaluateur","Revisor","Эксперт","审核员","المراجع"],
-  ["Agency administrator","Administrador da agência","Administrateur de l’agence","Administrador de la agencia","Администратор агентства","机构管理员","مسؤول الوكالة"],
-  ["Global KLP administrator","Administrador global da KLP","Administrateur mondial de la KLP","Administrador global de KLP","Глобальный администратор KLP","全球 KLP 管理员","مسؤول منصة KLP العالمي"],
   ["Account","Conta","Compte","Cuenta","Аккаунт","账户","الحساب"],
   ["Sign in","Entrar","Se connecter","Iniciar sesión","Войти","登录","تسجيل الدخول"],
   ["Sign in as test user","Entrar como usuário de teste","Se connecter comme utilisateur de test","Iniciar sesión como usuario de prueba","Войти как тестовый пользователь","以测试用户身份登录","تسجيل الدخول كمستخدم تجريبي"],
@@ -443,19 +435,10 @@ const rows: TranslationRow[] = [
   ,["AI Management","Gestão de IA","Gestion de l’IA","Gestión de IA","Управление ИИ","AI 管理","إدارة الذكاء الاصطناعي"]
   ,["API Access & Integrations","Acesso à API e integrações","Accès API et intégrations","Acceso a API e integraciones","Доступ к API и интеграции","API 访问与集成","الوصول إلى API والتكاملات"]
   ,["User Management","Gestão de usuários","Gestion des utilisateurs","Gestión de usuarios","Управление пользователями","用户管理","إدارة المستخدمين"]
-  ,["UNDP administrator","Administrador do PNUD","Administrateur du PNUD","Administrador del PNUD","Администратор ПРООН","开发署管理员","مسؤول برنامج الأمم المتحدة الإنمائي"]
   ,["Platform administrator","Administrador da plataforma","Administrateur de la plateforme","Administrador de la plataforma","Администратор платформы","平台管理员","مسؤول المنصة"]
-  ,["Agency admin","Administração da agência","Administration de l’agence","Administración de la agencia","Администрирование агентства","机构管理","إدارة الوكالة"]
   ,["Return to events","Voltar aos eventos","Retour aux événements","Volver a eventos","Вернуться к мероприятиям","返回活动","العودة إلى الفعاليات"]
   ,["Return to Innovation Library","Voltar à Biblioteca de Inovação","Retour à la Bibliothèque de l’innovation","Volver a la Biblioteca de Innovación","Вернуться в Библиотеку инноваций","返回创新资料库","العودة إلى مكتبة الابتكار"]
 ];
-rows.push(...GLOSSARY_TRANSLATION_ROWS);
-rows.push(...INTERFACE_COMPLETION_ROWS);
-rows.push(...OPERATIONAL_WORKSPACE_TRANSLATION_ROWS);
-rows.push(...FUNCTIONAL_WORKFLOW_TRANSLATION_ROWS);
-rows.push(...GRANT_WORKBENCH_TRANSLATION_ROWS);
-rows.push(...LEARNING_TRANSLATION_ROWS);
-
 const locales: Locale[] = [...ROUTE_LOCALES];
 const catalog = Object.fromEntries(locales.map((locale, index) => [locale, new Map(rows.map((row) => [row[0], row[index]]))])) as Record<Locale, Map<string, string>>;
 const reverseCatalog = new Map<string, string>();
@@ -495,16 +478,7 @@ const dynamicUiFragments = [
   "in the current filtered view",
   "Lower grant-start-year boundary",
   "Upper grant-start-year boundary",
-  "National programme workspace",
-  "Applicant workspace",
-  "Grantee workspace",
-  "Reviewer workspace",
-  "Agency administration",
-  "UNDP administration",
   "Platform administration",
-  "IT frontend administration",
-  "IT backend administration",
-  "Super administration",
   "Access required for",
   "Sign in to open",
   "Open details for",
@@ -531,20 +505,41 @@ const dynamicUiFragments = [
   "Find",
   "view"
 ].sort((left, right) => right.length - left.length);
-let uiCompletionPromise: Promise<void> | null = null;
+type TranslationProjectionLocale = Exclude<Locale, "en">;
+type TranslationProjection = { schemaVersion: string; locale: string; messages: string[][] };
+const translationProjectionLoaders: Record<TranslationProjectionLocale, () => Promise<TranslationProjection>> = {
+  pt: () => import("./generated/i18n/pt.json").then((module) => module.default),
+  fr: () => import("./generated/i18n/fr.json").then((module) => module.default),
+  es: () => import("./generated/i18n/es.json").then((module) => module.default),
+  ru: () => import("./generated/i18n/ru.json").then((module) => module.default),
+  zh: () => import("./generated/i18n/zh.json").then((module) => module.default),
+  ar: () => import("./generated/i18n/ar.json").then((module) => module.default)
+};
+const translationProjectionPromises: Partial<Record<TranslationProjectionLocale, Promise<void>>> = {};
 const originalText = new WeakMap<Text, string>();
 const originalAttributes = new WeakMap<Element, Record<string, string>>();
 
-function ensureUiCompletionTranslations() {
-  if (!uiCompletionPromise) {
-    uiCompletionPromise = import("./i18n-ui-completion").then(({ UI_COMPLETION_ROWS }) => {
-      for (const row of UI_COMPLETION_ROWS) {
-        for (const [index, locale] of locales.entries()) catalog[locale].set(row[0], row[index]);
-        for (const translation of row.slice(1)) reverseCatalog.set(translation.trim(), row[0]);
+function registerTranslationProjection(locale: TranslationProjectionLocale, messages: string[][]) {
+  for (const [source, translation] of messages) {
+    if (!source || !translation) continue;
+    catalog[locale].set(source, translation);
+    reverseCatalog.set(translation.trim(), source);
+  }
+}
+
+function ensureTranslationProjection(locale: TranslationProjectionLocale) {
+  if (!translationProjectionPromises[locale]) {
+    translationProjectionPromises[locale] = translationProjectionLoaders[locale]().then((projection) => {
+      if (projection.schemaVersion !== "sgp-klp-runtime-i18n-v1" || projection.locale !== locale) {
+        throw new Error(`Invalid ${locale} runtime translation projection.`);
       }
+      registerTranslationProjection(locale, projection.messages);
+    }).catch((error) => {
+      delete translationProjectionPromises[locale];
+      throw error;
     });
   }
-  return uiCompletionPromise;
+  return translationProjectionPromises[locale]!;
 }
 
 function preserveWhitespace(source: string, value: string) {
@@ -672,11 +667,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.title = translate("SGP Knowledge and Learning Platform", locale);
     localizeTree(document.body, locale);
     if (locale !== "en") {
-      void ensureUiCompletionTranslations().then(() => {
+      void ensureTranslationProjection(locale).then(() => {
         if (disposed) return;
         document.title = translate("SGP Knowledge and Learning Platform", locale);
         localizeTree(document.body, locale);
-      });
+      }).catch(() => undefined);
     }
     let scheduled = false;
     const observer = new MutationObserver((mutations) => {

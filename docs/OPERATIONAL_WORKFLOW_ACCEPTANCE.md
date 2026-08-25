@@ -6,8 +6,8 @@ The L1-L5 operational workspaces are a complete connected local reference implem
 They are not static mockups: authorized account types can create records, edit
 owned lifecycle stages, satisfy required-field validation, advance or return
 records, attach and retrieve evidence, add attributable notes, inspect audit
-history, open and resolve support cases, save preferences, and export or restore
-the workspace with its file contents.
+history, open and resolve support cases, save preferences, and export a
+read-only, role-scoped lifecycle evidence package with available file contents.
 
 The implementation uses the temporary backend when it is available and retains
 the browser-local reference as an offline fallback because the deployed GitHub
@@ -20,12 +20,11 @@ applicant data.
 
 | Account | Complete local journey |
 | --- | --- |
-| Programme Assistant | Intake, proposal preparation, grant administration support, monitoring, results evidence, knowledge nomination, support, profile, backup and restore |
-| TAG Reviewer | Assigned application visibility, conflict declaration, evidence review, independent recommendation, monitoring evidence, support, profile, backup and restore |
+| Programme Assistant | Intake, proposal preparation, grant administration support, monitoring, results evidence, knowledge nomination, support, profile and read-only lifecycle evidence export |
+| TAG Reviewer | Assigned application visibility, conflict declaration, evidence review, independent recommendation, monitoring evidence, support, profile and read-only lifecycle evidence export |
 | NSC Member / Chair | Proposal and review visibility, meeting package, conflicts, quorum, decision, attestation, AMR oversight, analytics, support and profile |
 | National Coordinator | Funding windows, complete grant applications and supporting materials, TAG coordination, decision preparation, grant, monitoring, results, AMR, knowledge, analytics, support and profile |
-| CPMT programme user | Assignment-scoped proposal and grant oversight, results, AMR, programme health, corrections, knowledge, analytics, support and profile |
-| Agency Administrator | Programme visibility, agreements, assurance, finance, safeguards, reporting exchange, knowledge, support, profile, and agency administration |
+| CPMT programme user | Assignment-scoped proposal and grant oversight, agreements, assurance, finance, safeguards, imports, data exchange, results, AMR, corrections, QA, knowledge, analytics, support and profile |
 
 Project proponents, CSOs, grantee organizations, community groups and
 beneficiaries remain domain records or external actors. The National
@@ -44,7 +43,8 @@ Every workflow family has:
 - backend-persisted metadata and evidence plus a browser/IndexedDB fallback;
 - queue search, stage filters, live counts and JSON export;
 - durable support cases and account preferences; and
-- a versioned full-workspace JSON backup containing evidence bytes.
+- a versioned, role-scoped, read-only JSON evidence export containing available
+  evidence bytes and no lifecycle-import surface.
 
 Read access does not confer mutation authority. A record in a visible workflow
 renders read-only when another account type owns its current stage. Store
@@ -64,17 +64,18 @@ remain true:
 4. Incomplete records cannot advance. Complete records can advance once, can
    return with a mandatory reason, and preserve both operations in history.
 5. Evidence can be uploaded, downloaded, removed, retained after reload, and
-   reconstructed by workspace export/import.
+   included in a read-only role-scoped lifecycle evidence export.
 6. Notes, support cases and preferences survive reload and remain account scoped
    in both connected and offline-fallback modes.
-7. Malformed imports cannot replace current state.
+7. No lifecycle-import endpoint or Profile control exists, and editing an
+   exported JSON package cannot replace current state.
 8. Public contact requests receive a durable local reference and survive reload.
 9. English and all six translated locales pass the interface catalogue audit;
    Arabic remains RTL.
 10. Unit, route-contract, browser, accessibility, data validation and production
     build checks pass without console errors or horizontal overflow.
 11. Figma operational flows show the same queues, owned/read-only stages,
-    validation, evidence, audit, support and recovery states as the application.
+    validation, evidence, audit, support and evidence-export states as the application.
 12. External dependencies are labelled as integration gates, not represented as
     completed local transactions.
 
@@ -84,13 +85,13 @@ Production completion requires services that cannot be implemented inside a
 GitHub Pages bundle:
 
 - enterprise identity, MFA, account lifecycle and server-side sessions;
-- policy evaluation over agency, assignment, geography, field, record, action,
+- policy evaluation over UNDP appointment, assignment, geography, field, record, action,
   classification and expiry;
 - authoritative transactional storage, optimistic concurrency and immutable
   audit infrastructure;
 - encrypted document storage, malware scanning, retention and legal holds;
 - email and notification delivery, service-desk routing and escalation;
-- UNDP native grant services and governed FAO/CI synchronization;
+- UNDP native grant services and approved external reference-data ingestion;
 - production telemetry, recovery, backup and incident operations; and
 - privacy, security, accessibility and programme-owner acceptance.
 
@@ -106,30 +107,32 @@ npm run test:e2e
 
 The workflow contracts are in `tests/workflow-store.test.ts` and
 `tests/grant-application.test.ts`. The National Coordinator browser transaction
-in `tests/e2e/principal-journeys.spec.ts` opens the complete ten-section grant
-application editor, edits and saves structured application data, records a
+in `tests/e2e/principal-journeys.spec.ts` opens the complete 11-tab grant
+application (ten content sections plus History), edits and saves structured
+application data, records a
 section-scoped note, attaches and downloads section evidence, reloads persisted
 state, validates every section, creates a controlled submission snapshot, opens
-a governed revision, and verifies binary-complete backup and restore. The
+a governed revision, and verifies a binary-complete read-only evidence export
+with no import control. The
 connected-backend transaction in `tests/e2e/backend-connected.spec.ts` repeats
 the save, evidence and reload boundary against the temporary API.
 
 The Figma source is the `Operational Workspaces · Implemented MVP` section on
-the `03 - Operational Workspaces` page. It contains 67 operational screens,
-organized as one horizontal row per account type:
+the `03 - Operational Workspaces` page. It documents the design history; the
+running application and canonical route catalogue define the current scope:
 
 - 12 editable captures of the implemented application: Programme Assistant
   overview and application queue; TAG overview and assigned review; NSC
   overview and decision package; National Coordinator overview, application
-  queue and complete application editor; CPMT overview and country programme
-  queue; and Agency Administrator overview.
+  queue and complete application editor; and CPMT overview and country programme
+  queue.
 - Nine detailed product-definition wireframes derived from the 30 July 2026
   Yasu/Lu meeting findings: National Coordinator AMR preparation and project
   results/evidence; and CPMT proposals/decisions, grants/delivery, results/AMR,
   data quality/corrections, knowledge/publication, analytics/exports, and
   assignments/support.
-- 46 functional placeholder screens covering every remaining listed role tab.
-  Each placeholder retains the account-specific application shell, complete
+- Role-scoped operational workspaces covering every listed role tab.
+  Each workspace retains the account-specific application shell, complete
   left navigation and active-tab treatment, and contains only a concise
   description of the intended function. The application counterpart is a
   functional role workbench and queue even where the Figma frame intentionally
@@ -170,13 +173,11 @@ The shared implementation contract lives in
 `src/workspace/OperationalWorkbench.tsx`. Contract tests enumerate every
 operational rail destination for all six account types and require a valid
 role-aware workbench, workflow permission and page description. Detailed
-coverage is explicit for NC results and AMR; CPMT programmes, proposals,
-grants, results, AMR, corrections, knowledge and analytics; and Agency
-Administrator agreements, finance, safeguards and data exchange.
+coverage is explicit for NC results and AMR; and CPMT programmes, proposals,
+grants, agreements, finance, safeguards, data exchange, results, AMR,
+corrections, knowledge and analytics.
 
-The final Figma audit found all 67 screens inside the operational section: 10
-Programme Assistant, seven TAG Reviewer, seven NSC, 15 National Coordinator,
-12 CPMT, and 16 Agency Administrator screens. Every account type occupies one
-horizontal row. The audit found 46 complete functional placeholders, 766 valid
-prototype destinations, no invalid reactions, no overlapping screens, and no
-out-of-bounds content.
+The current acceptance matrix covers five programme profiles, 29 cumulative
+workspace destinations, the focused Platform Admin portal and every canonical
+detail route. Retired role-specific administration frames are not current
+product routes.

@@ -29,7 +29,9 @@ The operational workspace starts from public-safe records in
 `src/workspace/workflowDefinitions.ts`. In connected development, mutations,
 transitions, notes, audit, support, preferences and evidence persist through the
 temporary backend under `.local/backend`. The browser store and IndexedDB remain
-an offline fallback, and versioned workspace backups include evidence bytes.
+an offline fallback. Profile can download a role-scoped, read-only lifecycle
+evidence package with available evidence bytes; the detached package cannot be
+imported or used to replace governed records.
 These are functional product-validation records, not authoritative programme
 records. Never enter personal, unpublished, restricted or confidential
 material.

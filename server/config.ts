@@ -9,6 +9,8 @@ export type BackendConfig = {
   filesDir: string;
   maxFileBytes: number;
   sessionHours: number;
+  aiBackendBase: string;
+  aiBackendKey: string;
 };
 
 export function backendConfig(overrides: Partial<BackendConfig> = {}): BackendConfig {
@@ -22,6 +24,8 @@ export function backendConfig(overrides: Partial<BackendConfig> = {}): BackendCo
     databasePath: overrides.databasePath || process.env.SGP_BACKEND_DB || path.join(dataDir, "sgp-platform.sqlite3"),
     filesDir: overrides.filesDir || process.env.SGP_BACKEND_FILES || path.join(dataDir, "evidence"),
     maxFileBytes: overrides.maxFileBytes || Number(process.env.SGP_BACKEND_MAX_FILE_BYTES || 8 * 1024 * 1024),
-    sessionHours: overrides.sessionHours || Number(process.env.SGP_BACKEND_SESSION_HOURS || 12)
+    sessionHours: overrides.sessionHours || Number(process.env.SGP_BACKEND_SESSION_HOURS || 12),
+    aiBackendBase: overrides.aiBackendBase ?? String(process.env.SGP_AI_BACKEND_URL || "").replace(/\/$/, ""),
+    aiBackendKey: overrides.aiBackendKey ?? String(process.env.SGP_PROJECT_RAG_API_KEY || "")
   };
 }

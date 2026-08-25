@@ -1,5 +1,6 @@
+import type { Role } from "../auth/roles";
 import type { ProjectRecord } from "../lib/data/schema";
-import { publicBackendRequest } from "./backend";
+import { backendRequest, publicBackendRequest } from "./backend";
 
 export type ArchiveItem = {
   id: string;
@@ -135,8 +136,10 @@ export async function loadProvenance() {
   return fetchJson<{ generatedAt: string; sources: Array<{ artifact: string; records: number; sha256: string }> }>("generated/provenance.json");
 }
 
-export async function loadIndicatorAudit() {
-  return fetchJson<IndicatorAuditPayload>("generated/audits/indicator-completeness.json");
+export async function loadIndicatorAudit(role: Role) {
+  const payload = await backendRequest<{ audit: IndicatorAuditPayload }>(role, "/workspace/indicator-audit");
+  if (!payload) throw new Error("The assignment-scoped indicator audit requires the connected local backend.");
+  return payload.audit;
 }
 
 export function normalizedSearch(value: unknown) {

@@ -1,0 +1,5 @@
+﻿source_system_code,source_record_key,project_number,match_method,confidence,decision,review_comment,is_synthetic
+ONEUNOPS_EXP,DEMO-TXN-001|DEMO-DIST-001,DEMO/SGP/OP8/Y1/CORE/BD/2026/001,EXACT_REFERENCE,1.0,APPROVED,Synthetic exact match,True
+ONEUNOPS_EXP,DEMO-TXN-002|DEMO-DIST-002,DEMO/SGP/OP8/Y1/CORE/LD/2026/003,EXACT_REFERENCE,1.0,APPROVED,Synthetic exact match,True
+ONEUNOPS_EXP,DEMO-TXN-003|DEMO-DIST-003,DEMO/SGP/OP8/Y1/CORE/BD/2026/008,EXACT_REFERENCE,1.0,APPROVED,Synthetic exact match,True
+ONEUNOPS_EXP,DEMO-TXN-004|DEMO-DIST-004,,SUGGESTED,0.2,PROPOSED,Deliberately unmatched fixture,True

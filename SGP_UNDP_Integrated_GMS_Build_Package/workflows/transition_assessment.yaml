@@ -1,0 +1,74 @@
+workflow_code: transition_assessment
+version: 1.1.0
+description: Versioned calculation, regional review and final transition decision.
+initial_state: DRAFT
+terminal_states:
+- PUBLISHED
+- SUPERSEDED
+states:
+- state: DRAFT
+  label: Draft
+  editable: true
+- state: CALCULATED
+  label: Calculated
+  editable: false
+- state: REGIONAL_REVIEW
+  label: Regional review
+  editable: false
+- state: CPMT_REVIEW
+  label: CPMT review
+  editable: false
+- state: FINAL_DECISION
+  label: Final decision
+  editable: false
+- state: PUBLISHED
+  label: Published
+  editable: false
+- state: SUPERSEDED
+  label: Superseded
+  editable: false
+transitions:
+- from: DRAFT
+  to: CALCULATED
+  action: Calculate
+  roles:
+  - portfolio_manager
+  guards:
+  - inputs complete
+  - sources fresh
+  - rule version selected
+- from: CALCULATED
+  to: REGIONAL_REVIEW
+  action: Send to regional review
+  roles:
+  - portfolio_manager
+  guards: []
+- from: REGIONAL_REVIEW
+  to: CPMT_REVIEW
+  action: Complete regional review
+  roles:
+  - regional_reviewer
+  guards:
+  - review note recorded
+- from: CPMT_REVIEW
+  to: FINAL_DECISION
+  action: Record decision
+  roles:
+  - transition_decision_maker
+  guards:
+  - override reason when applicable
+- from: FINAL_DECISION
+  to: PUBLISHED
+  action: Publish
+  roles:
+  - transition_decision_maker
+  guards:
+  - source freshness rechecked
+  - required approvals complete
+- from: PUBLISHED
+  to: SUPERSEDED
+  action: Supersede
+  roles:
+  - transition_decision_maker
+  guards:
+  - replacement assessment published

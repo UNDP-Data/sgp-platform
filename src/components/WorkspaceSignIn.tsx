@@ -5,7 +5,6 @@ import {
   FilePenLine,
   Globe2,
   Landmark,
-  ServerCog,
   Settings2,
   ShieldCheck,
   Sprout,
@@ -25,12 +24,8 @@ const PROGRAMME_ROLES = [
   "national-coordinator",
   "cpmt"
 ] as const satisfies readonly SignedInRole[];
-const AGENCY_ROLES = [
-  "agency-admin"
-] as const satisfies readonly SignedInRole[];
 const ADMINISTRATION_ROLES = [
-  "platform-admin",
-  "it-admin"
+  "platform-admin"
 ] as const satisfies readonly SignedInRole[];
 
 const ROLE_ICONS: Record<SignedInRole, LucideIcon> = {
@@ -39,9 +34,7 @@ const ROLE_ICONS: Record<SignedInRole, LucideIcon> = {
   nsc: Landmark,
   "national-coordinator": Sprout,
   cpmt: Globe2,
-  "agency-admin": Globe2,
-  "platform-admin": Settings2,
-  "it-admin": ServerCog
+  "platform-admin": Settings2
 };
 
 type WorkspaceSignInProps = {
@@ -119,12 +112,12 @@ export function WorkspaceSignIn({ onSignIn }: WorkspaceSignInProps) {
           <div className="workspace-signin__intro">
             <span className="workspace-signin__eyebrow"><ShieldCheck size={16} aria-hidden="true" /> Workspace access</span>
             <h1 id="workspace-signin-title">Sign in to open your workspace</h1>
-            <p>Choose an account type to open its assignment-scoped records and complete operational work. The temporary backend keeps records, files, case history and preferences available across browser sessions on this computer.</p>
+            <p>Choose an account type to open its assignment-scoped records and complete operational work. Records, files, case history and preferences remain available across sessions.</p>
           </div>
           <div className="workspace-signin__assurances" aria-label="Workspace access information">
             <span><BadgeCheck size={18} aria-hidden="true" /><strong>Role-based access</strong></span>
             <span><Sparkles size={18} aria-hidden="true" /><strong>Separate workspaces</strong></span>
-            <span><ShieldCheck size={18} aria-hidden="true" /><strong>Persistent temporary backend</strong></span>
+            <span><ShieldCheck size={18} aria-hidden="true" /><strong>Persistent records</strong></span>
           </div>
         </header>
 
@@ -133,23 +126,15 @@ export function WorkspaceSignIn({ onSignIn }: WorkspaceSignInProps) {
             id="programme"
             eyebrow="Programme access"
             title="Programme workspaces"
-            description="Country grant applications, programme delivery, committee, CPMT and participating-agency operations."
+            description="Country grant applications, programme delivery, committee and CPMT operations."
             roles={PROGRAMME_ROLES}
-            onSignIn={onSignIn}
-          />
-          <RoleGroup
-            id="agency"
-            eyebrow="Agency access"
-            title="Agency workspaces"
-            description="Agency-scoped users, integrations and governed configuration."
-            roles={AGENCY_ROLES}
             onSignIn={onSignIn}
           />
           <RoleGroup
             id="administration"
             eyebrow="Authorized access"
-            title="Administration and operations"
-            description="Platform-wide governance and technical operations workspaces."
+            title="UNDP administration"
+            description="Reporting-cycle control, data stewardship, access, audit and essential system operations."
             roles={ADMINISTRATION_ROLES}
             onSignIn={onSignIn}
           />
@@ -162,6 +147,5 @@ export function WorkspaceSignIn({ onSignIn }: WorkspaceSignInProps) {
 
 export const WORKSPACE_SIGN_IN_ROLES: readonly Exclude<Role, "public">[] = [
   ...PROGRAMME_ROLES,
-  ...AGENCY_ROLES,
   ...ADMINISTRATION_ROLES
 ];

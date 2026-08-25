@@ -1,0 +1,820 @@
+{
+  "package_name": "SGP_UNDP_Integrated_GMS_Build_Package",
+  "specification_version": "1.1.0",
+  "generated_at": "2026-08-22T11:56:36+00:00",
+  "classification": "Internal working specification; placeholder rows are synthetic",
+  "counts": {
+    "files": 132,
+    "requirements": 95,
+    "qa_rules": 85,
+    "qa_test_cases": 170,
+    "data_dictionary_fields": 358,
+    "field_ui_mappings": 358,
+    "database_entities": 54,
+    "workflow_transitions": 41,
+    "role_permission_decisions": 854,
+    "api_paths": 35,
+    "api_operations": 41,
+    "ui_screens": 26,
+    "legacy_sheet_mappings": 41,
+    "source_inputs": 6,
+    "trial_balance_field_mappings": 17,
+    "trial_balance_profile_metrics": 20,
+    "synthetic_fixture_files": 21
+  },
+  "source_data_policy": "Original operational source workbooks and extracts are not redistributed; aggregate evidence profiles, field mappings, checksums and synthetic fixtures are supplied.",
+  "files": [
+    {
+      "path": "IMPLEMENTATION_HANDOFF.md",
+      "size_bytes": 1398,
+      "sha256": "5b30d609b00d71aa5902fa65a136f0bd6f0db5314f1b1e2cbb55753f79c55fa5",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 1799,
+      "sha256": "4c7a7c3c45f1363cd496231444625652afdafa66868182a73ac039a41ea4c645",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "VALIDATION_REPORT.md",
+      "size_bytes": 6083,
+      "sha256": "fee6f2467faff99f28b2fa96b8d6302eb11ad9769c85223ee7c3d62e7bf3b246",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "api/README.md",
+      "size_bytes": 882,
+      "sha256": "a7e936c973541b5ea2a93d2a39ea1bd76a67b169f1f4a64c8bfabfca84e7019a",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "api/examples/annual-work-plan-create.json",
+      "size_bytes": 157,
+      "sha256": "75dc79daf53b8dfd79485ac92400ff5a1030652d51b651cc7342207e7d3bee06",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/examples/expenditure-transaction.json",
+      "size_bytes": 1140,
+      "sha256": "22418e2cd43fa183dcc0e48328e87b52efdcde5032f98d898805d12e7695224e",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/examples/import-record-duplicate.json",
+      "size_bytes": 599,
+      "sha256": "5d6c57d6bd54f8ea08cdd7af32134da5935cc647dce7458008a406cd5c15d7de",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/examples/import-run.json",
+      "size_bytes": 992,
+      "sha256": "47d00621646be7f1e2ad3c006432090a54743ee9196837121350ae31d7331bb0",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/examples/portfolio-summary.json",
+      "size_bytes": 519,
+      "sha256": "ad347c40cfcb42c1c9e76e406b231bdf0595b93f026d96afa2fe3c9d79b5f076",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/examples/project-create.json",
+      "size_bytes": 437,
+      "sha256": "f8596d3030442e5c002a5152f34027b67c877fa7264abe3f110a38727911fc03",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/examples/qa-problem.json",
+      "size_bytes": 426,
+      "sha256": "942b5722afe275fe82df83a5ab937b4a551158e37a5c7c0b9d90303a11c77711",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/examples/transition-assessment.json",
+      "size_bytes": 1315,
+      "sha256": "26824c7566ea3da06aa790668ac5d07bb78431173a8c1cce31739ecf037c1be5",
+      "media_type": "application/json"
+    },
+    {
+      "path": "api/openapi-v1.yaml",
+      "size_bytes": 56623,
+      "sha256": "48af943398882d949e0b97a4a3e71fd48f2e156e3b30db08c5956c21bea8233d",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "catalogues/SGP_UNDP_GMS_Rules_and_Spec_Catalogue.xlsx",
+      "size_bytes": 157876,
+      "sha256": "f6954d7626072858f555dcfbbec6cbb17afcb169e856cd1f8c62fde9c67526c0",
+      "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    },
+    {
+      "path": "catalogues/SGP_UNDP_GMS_Rules_and_Spec_Catalogue.xlsx.inspect.ndjson",
+      "size_bytes": 11003443,
+      "sha256": "2f6a128ae1ddccfe73532b907b9db508c96b6d7114b20f56ff6584919f4c4040",
+      "media_type": "application/octet-stream"
+    },
+    {
+      "path": "catalogues/catalog_data.json",
+      "size_bytes": 787763,
+      "sha256": "52006cb4d81e69d4baaaf048bf26e7cfb3b030f951c13d07c64f74d87b75cd6d",
+      "media_type": "application/json"
+    },
+    {
+      "path": "catalogues/data_dictionary.csv",
+      "size_bytes": 34702,
+      "sha256": "4eece1f1717b5c33dd74e244fd5868243f79ba4e6f5f3dd2b40a99ff72543e32",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/entity_catalog.csv",
+      "size_bytes": 6185,
+      "sha256": "fd11dcc22deb9076c600162ed958c08b53ec112f53dbdd939fdf0cda652deb21",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/field_ui_mapping.csv",
+      "size_bytes": 74637,
+      "sha256": "64d8477fb4cf36edc57489bb34296fbf0852dd24a71d7143ba8651eee91c1ca9",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/kpi_definitions.csv",
+      "size_bytes": 6903,
+      "sha256": "a662e855e6901f5ea32437f58438ed37653d7683974460934c4c6d0f927f515d",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/legacy_coverage_matrix.csv",
+      "size_bytes": 8577,
+      "sha256": "228c768cd1c80a07c51dbeccc117019cd376d9c6313c29b33c0245c6d51c37af",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/oneunops_trial_balance_field_mapping.csv",
+      "size_bytes": 4621,
+      "sha256": "7c00bfe708e29ed19eddd55b942bbad7e6b72da68e31fdc47ae8c350ebd36dc8",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/qa_rules.csv",
+      "size_bytes": 37387,
+      "sha256": "24d57e52a90ec296af81c2b2aedebc69986e589fb0abc132389f4672762024db",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/requirements.csv",
+      "size_bytes": 20569,
+      "sha256": "424a864d9ed0932321424563f9774eeccd885cd920ce58c99ae4ee4e248a57c5",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/role_permissions.csv",
+      "size_bytes": 75653,
+      "sha256": "e5b673abeb3f09b9edaabf0cd8946055bef284d48803e6fed5e30564ba8ebc00",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/source_input_inventory.csv",
+      "size_bytes": 3513,
+      "sha256": "1d3ee05388bf1fc72be4f4a1cf11103db67c4496125b459e796ca814322d8a07",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/source_system_catalog.csv",
+      "size_bytes": 1294,
+      "sha256": "3fda588d8aa6ced8df88932fb7eda3f5300ce2d8562ce5de24c38e2c29781e56",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/source_workbook_inventory.csv",
+      "size_bytes": 2782,
+      "sha256": "e511d677f3b0c9f6eb329244233c06a15b2a3f448d333be207d6fa67c876f7ce",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/trial_balance_extract_profile.csv",
+      "size_bytes": 2881,
+      "sha256": "e1c9419f177b4998c4a5df4d438ee9ca3c8d9c7054195a43ee633c54f4e16ba7",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/ui_screen_catalog.csv",
+      "size_bytes": 8204,
+      "sha256": "d41509846ab8e93600d86d4c76434c6ae8085290ec940acc81f480de501ec5c4",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/workflow_states.csv",
+      "size_bytes": 6052,
+      "sha256": "bb6466e829d59058f3c2d76eb0c7cd8c3302fa96c5f0e725f53f56f7e3dfbe39",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "catalogues/workflow_transitions.csv",
+      "size_bytes": 5717,
+      "sha256": "b64c2090ef8cb5410e704aede2f8f1d1d3c7abc058a901de46d564deeaeb0e82",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "config/environment.example",
+      "size_bytes": 503,
+      "sha256": "f499b537ec3f7997967d2f913098eaa80df52eaeadb0242d6aa17033b98fe9ed",
+      "media_type": "application/octet-stream"
+    },
+    {
+      "path": "config/feature_flags.yaml",
+      "size_bytes": 726,
+      "sha256": "6afaa8b799cc8183d3d2f21ea4d88dee3509de5189d69446300e2f522973c21d",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "config/qa_rule_catalog.json",
+      "size_bytes": 72970,
+      "sha256": "7c4061fbf0c24526cfedca3f631ba8bd3425bd199de9d60a25a5a9ab53951f68",
+      "media_type": "application/json"
+    },
+    {
+      "path": "config/roles_and_permissions.json",
+      "size_bytes": 195184,
+      "sha256": "8ec15a32222831e9531dabdfdbd9bf1c016faeeced85ccf084aa0237eb2d4339",
+      "media_type": "application/json"
+    },
+    {
+      "path": "config/source_contracts.yaml",
+      "size_bytes": 5482,
+      "sha256": "5e7573f1f684b469e00d45e8e54df426fb8fd84bcb0a17b50be9d94155a336cf",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "config/transition_rule_set.json",
+      "size_bytes": 2387,
+      "sha256": "6e2fa6d8a557ce4f4f98226c5d27cda788b5f6507a0d4e5c57d7ec12891f6d96",
+      "media_type": "application/json"
+    },
+    {
+      "path": "data/placeholders/DEMO_MOA_PLACEHOLDER.txt",
+      "size_bytes": 74,
+      "sha256": "36ace7a85ae682f01afe5e3c977f6f5677bf9ac6ae04c7d03b446ed1943b98e8",
+      "media_type": "text/plain"
+    },
+    {
+      "path": "data/placeholders/DEMO_NSC_PLACEHOLDER.txt",
+      "size_bytes": 84,
+      "sha256": "86673f54c26f15be13f527cba6a7bb5eba2e666b0de36d43bb73a5eeb34390b8",
+      "media_type": "text/plain"
+    },
+    {
+      "path": "data/placeholders/README.md",
+      "size_bytes": 1013,
+      "sha256": "41c03e44c0251af819b5fd6e1531e06a78ebf961382daf2554636f4610ee44b5",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "data/placeholders/adjustment_entries_synthetic.csv",
+      "size_bytes": 397,
+      "sha256": "af54e65ae974eceeeebb996dfd1d44e6332deefc242ce6d0450d22e77cea87b9",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/allocations_synthetic.csv",
+      "size_bytes": 694,
+      "sha256": "7d475a7f96ca1f722b20e87284d713814d84efe652ae121d75a0ae905c9615ba",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/annual_work_plan_lines_synthetic.csv",
+      "size_bytes": 631,
+      "sha256": "97b442017027dacb28f96690ff6494572ba01197cf89d2b81ec4080f2b9ba6d1",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/annual_work_plans_synthetic.csv",
+      "size_bytes": 278,
+      "sha256": "5f479cb88a5913351e1471cb9afa7a667b11e0e5a6de576414553a644a38534b",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/budget_cycles_synthetic.csv",
+      "size_bytes": 201,
+      "sha256": "fdf16deeab4222a29694b4af6507b69d2554f81432ed1c810cf32a211c1db5be",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/country_programmes_synthetic.csv",
+      "size_bytes": 610,
+      "sha256": "fb6f46a4cbc4700af6bcbc41c7f73431dcf38954046c2ab4af9692d430ab1e55",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/expenditures_synthetic.csv",
+      "size_bytes": 1965,
+      "sha256": "98f8fbc33c24536772a34ed7c026fdf88cbe56b94666c574cfa2ffd5abbf3acb",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/financial_matches_synthetic.csv",
+      "size_bytes": 608,
+      "sha256": "232d851cdeb26c0c46a2c9017176c1492a8bcacc2dd4a6e8c56362983a6a11be",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/grantees_synthetic.csv",
+      "size_bytes": 545,
+      "sha256": "18de490a2e7ac7ceee9f4b40fdebdaf9dfb59c951794eab7acccd53346f6a319",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/import_runs_synthetic.csv",
+      "size_bytes": 656,
+      "sha256": "af86c65eb4446f4df2b71aeb22a84044dce277bcad89360de57d6c8a99e5ad63",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/oneunops_trial_balance_raw_synthetic.csv",
+      "size_bytes": 2260,
+      "sha256": "fc00bd1429c2a7c4f114744775e7ec601acef49ba673b44680787641c17327c2",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/project_documents_synthetic.csv",
+      "size_bytes": 554,
+      "sha256": "862a02b6b686474a342368be615a5399afa7bf6fea3c14493751093f1f638857",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/project_focal_areas_synthetic.csv",
+      "size_bytes": 435,
+      "sha256": "6f8fa3078442e3db52a78ced615164459dab3955dc5b8d640703c1425068ba6f",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/projects_synthetic.csv",
+      "size_bytes": 2135,
+      "sha256": "d55a80263054b0a84e0d314661eeaa0a42e95b0ba5f4e7ac9aa4691e57a3e16d",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/purchase_orders_synthetic.csv",
+      "size_bytes": 628,
+      "sha256": "f336f4d38820f6b279dfab5675523d12d85e0480fed395a9ede6f2fbb7d4c532",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/qa_issues_synthetic.csv",
+      "size_bytes": 517,
+      "sha256": "871ffce0c006731dc89f03ab8c5a50802051eb1601564e20fdd4eca97dff2797",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/reporting_periods_synthetic.csv",
+      "size_bytes": 228,
+      "sha256": "0d18b0cc34f48967d664191ef58c08c9c5955a84812d073d675419b40ea449e7",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/source_snapshots_synthetic.csv",
+      "size_bytes": 1211,
+      "sha256": "73555b7a6315cc8852d44dce32d122ffb6861460b9b63d629cf5c1d46574e399",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/transition_assessments_synthetic.csv",
+      "size_bytes": 268,
+      "sha256": "aa3504f2f26412695f93ced243f86d4f6381188bf237b5871f490e2a9dae0d8b",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/transition_components_synthetic.csv",
+      "size_bytes": 447,
+      "sha256": "f86ad3514fdca71e727c426dd3fd20850327afe77f1d30a4a34d9a6e4d46ae77",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/placeholders/user_scope_assignments_synthetic.csv",
+      "size_bytes": 380,
+      "sha256": "ac312d52cafbe48d2bbf2203792300f12fcc342125d2ff72536b51a211caf661",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/cost_categories.csv",
+      "size_bytes": 1113,
+      "sha256": "3d0efeadfe5202821964e739bf81ed5849c2494b576a6f6b6376b37d2d238912",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/country_aliases.csv",
+      "size_bytes": 7042,
+      "sha256": "71f312233aa1684d7e6fef37516f2dee25896cbeb29d6ad9467914ba59de9981",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/country_programmes.csv",
+      "size_bytes": 5303,
+      "sha256": "60af3f66d963ce28d1ccaa13d7aa57223f3290e4e6d21760d6af380d1055bdda",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/expenditure_types.csv",
+      "size_bytes": 833,
+      "sha256": "a6aefdcfff755b09eebc087ab5dc97ac11c2017386d303530d5e415e69ceb0cd",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/focal_areas.csv",
+      "size_bytes": 406,
+      "sha256": "f63e7156e381b5cf02d48e4a1ef77499de04c61561abb4df8038b94b69acec49",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/funding_mappings.csv",
+      "size_bytes": 1117,
+      "sha256": "33dd8cc3a5beb61acdfda60f2aa97aed910f2e4b8b5be87d470cb36cb328c660",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/funding_sources.csv",
+      "size_bytes": 1135,
+      "sha256": "2acede326f8beb3b314ffd54174a88712b20e85333f26ca70dc7faaa634cd19b",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/institution_types.csv",
+      "size_bytes": 216,
+      "sha256": "d6bfabb648d94a9c480597f8b0f1abe51df84d6bde3dd960efcb7a51783c8983",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/operational_phases.csv",
+      "size_bytes": 980,
+      "sha256": "2676cd4fa77ef4d225552b41f7d8722ff3ad956dabd72d53e6bad08eb66ef6d8",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/project_categories.csv",
+      "size_bytes": 136,
+      "sha256": "7390cac63ed076a3bdbbdcb64e65ead03d9aae9f86ee4144223fc7523347e272",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/source_fields.csv",
+      "size_bytes": 2271,
+      "sha256": "2a60b1aab25b67a8d0c17aa8fcc7af21f854e426a0007bf4149f332cfa3663cb",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "data/reference/status_mappings.csv",
+      "size_bytes": 604,
+      "sha256": "0402ba281dfed3a012b6c2fc5786da444131a4216e65fce955f0a30654bfe211",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "database/001_schema.sql",
+      "size_bytes": 39266,
+      "sha256": "a8808a7434fbd861fd67970335b05da81cd05878da0301d0f1d22359a785c64e",
+      "media_type": "application/sql"
+    },
+    {
+      "path": "database/002_security_and_rls.sql",
+      "size_bytes": 3694,
+      "sha256": "93d1ba379ddbea4f788e90f2cba0a24e39b6f1b81ce113e037707b4a810ede6a",
+      "media_type": "application/sql"
+    },
+    {
+      "path": "database/003_reporting_views.sql",
+      "size_bytes": 8367,
+      "sha256": "04159e803ca7c950651da097fc9c7626eac171d4cc9af0378f991a80416b4945",
+      "media_type": "application/sql"
+    },
+    {
+      "path": "database/004_seed_reference_data.sql",
+      "size_bytes": 47390,
+      "sha256": "66dcc22cc517b34e02d62d69b17c6bd5de57492b12790f60474d2e63e675e0d8",
+      "media_type": "application/sql"
+    },
+    {
+      "path": "database/005_integrity_functions.sql",
+      "size_bytes": 2232,
+      "sha256": "9ea41d0c78493d1d638205e23f7680f70094d7bbc63f609e1d56185fd55597ff",
+      "media_type": "application/sql"
+    },
+    {
+      "path": "database/README.md",
+      "size_bytes": 1541,
+      "sha256": "5043da2812a5336077d1195494cb7ade45d94b01a814cd38c6cd047616bc9bce",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "deployment/Azure_Reference_Architecture.md",
+      "size_bytes": 2391,
+      "sha256": "47758fdc387e6fb7c208784ad585cc0d4c6235024ed33b0cc2fd9ca2457dc700",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "deployment/Environment_and_Release_Matrix.md",
+      "size_bytes": 1020,
+      "sha256": "de22bb67bf49684f17642c21e21f7ba66d49c952d85645875b1a9095aa189fcb",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "deployment/Operations_Runbook.md",
+      "size_bytes": 1721,
+      "sha256": "7254cf08a324ebd21eec60480d22af2785070fdbc938e6110909de11a78e6a21",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "deployment/docker-compose.local.yml",
+      "size_bytes": 704,
+      "sha256": "d3d00b236f0d1b1b59dd398db7717372c9e5302833f59998ee785d4341e8e16d",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "docs/Build_and_Traceability_Conventions.md",
+      "size_bytes": 670,
+      "sha256": "dab50899acdcca67c07459c125153738c26776fa6ae9200e169d7594d1cfffe2",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/Data_Model_Relationships.md",
+      "size_bytes": 1886,
+      "sha256": "20c6dc76f7104d428952a080a30438d97263228989f05be799f76b0bc5ca3d45",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/Legacy_Workbook_Findings_and_Risks.md",
+      "size_bytes": 3795,
+      "sha256": "e1795ae8c6d708f343e19f407f2621ca90c524d18a8cf5577f4e7168bff4df38",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/Migration_Cutover_and_Reconciliation_Plan.md",
+      "size_bytes": 1830,
+      "sha256": "31a9eb5732e6658a09ed160b64bc979e6597c813d2ccc00f4b437f47ff2473ed",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/OneUNOPS_Trial_Balance_Expenditure_Source_Assessment.md",
+      "size_bytes": 9052,
+      "sha256": "72dbfa8c37ef87fceb45542118233e54a013024575021d12f6d127663465dd6e",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/Owner_Decision_Register.md",
+      "size_bytes": 2305,
+      "sha256": "d4c5c576f3eb6efb0bb8b82c5f73deaf1f36ed9b232ae0b25cb9f0a500042188",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/SGP_UNDP_GMS_Master_Specification.docx",
+      "size_bytes": 286780,
+      "sha256": "5036d4948d6cbf65e76bf8ed485f51dd77f2c0baf0572bf0ed64f8699ad37d51",
+      "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    {
+      "path": "docs/SGP_UNDP_GMS_Master_Specification.md",
+      "size_bytes": 19254,
+      "sha256": "b1ccc711504271f6e38c7c07635cb724b485c242e0d6254658d3e6e901093879",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/SGP_UNDP_GMS_Master_Specification.pdf",
+      "size_bytes": 1734894,
+      "sha256": "74800fab7c484adf82006ecfdfcd0980597bd57c98aa7d400f7d92b26d91533f",
+      "media_type": "application/pdf"
+    },
+    {
+      "path": "docs/UX_and_Accessibility_Specification.md",
+      "size_bytes": 1938,
+      "sha256": "4679c1308aa14b6151372f89c32e3dd11fdb8275b4bffe0833a20f9cdd391a82",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "docs/assets/ingestion_control_flow.png",
+      "size_bytes": 85849,
+      "sha256": "ecd4b737346b786241ee3a3d887a128251e9c422c8df9623e4328d4370f7a61c",
+      "media_type": "image/png"
+    },
+    {
+      "path": "docs/assets/target_architecture.png",
+      "size_bytes": 106746,
+      "sha256": "e078f96f842ae4b75c1b8ae2f79af465129b8e3f20d2776f7322d24c80936c26",
+      "media_type": "image/png"
+    },
+    {
+      "path": "imports/templates/README.md",
+      "size_bytes": 454,
+      "sha256": "c49da772041e580dd20d8c8a1051e861c5014b2ae7b4113b49d60f3af52cfdab",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "imports/templates/adjustment_entries_import_template.csv",
+      "size_bytes": 152,
+      "sha256": "74461c7971aa1fbd4c775fee142ebe37cdef544ce501ee78c2dc957e29dad9fb",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/allocations_import_template.csv",
+      "size_bytes": 174,
+      "sha256": "3b098af171eab98d35a4d5eb72a72fa352d8f66fe14b51bfaf27b76f34e33688",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/annual_work_plan_lines_import_template.csv",
+      "size_bytes": 172,
+      "sha256": "6c7eab296b066bc1d67b39d3123141cde25d6b00e655403009ab2d1c3ec35963",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/annual_work_plans_import_template.csv",
+      "size_bytes": 136,
+      "sha256": "82deeb94961e58704793fd1408d73ea5afcb2303de048317b78ead7f05837cfb",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/budget_cycles_import_template.csv",
+      "size_bytes": 99,
+      "sha256": "5212c468f08a9232d97bbf8a81f2c7707e6d46fdb0ae10f1936d4b12ef2699ba",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/country_programmes_import_template.csv",
+      "size_bytes": 123,
+      "sha256": "01408debf311e5e838f6174216a51388104cd65db701745691826ad01755b2fa",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/expenditures_import_template.csv",
+      "size_bytes": 483,
+      "sha256": "d4b9b3c477da824325d001ff09f629f5c38aed1a63d83f8f38008957cfb9cac0",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/financial_matches_import_template.csv",
+      "size_bytes": 117,
+      "sha256": "190656364813211fba5762eacfdc6c8f3213b17a3ed44403c02a0f1671adb4be",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/grantees_import_template.csv",
+      "size_bytes": 86,
+      "sha256": "ba373aec8c02360a4f670b729d85307a38ee68174d8d269f6b0275c7842c44bb",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/import_runs_import_template.csv",
+      "size_bytes": 290,
+      "sha256": "8fe9424c21a3b208e447d3953f1e268d01289193c5ec17475462c19a0209636a",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/oneunops_trial_balance_raw_import_template.csv",
+      "size_bytes": 393,
+      "sha256": "76d5dca9fd96efbaa26ead69ecea6451fe9cf787269cb70d7ad19d9b187eabc0",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/project_documents_import_template.csv",
+      "size_bytes": 113,
+      "sha256": "d2325e079eff848967e9d280343b737d1b6aac55fe9ba989934355197ffb1023",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/project_focal_areas_import_template.csv",
+      "size_bytes": 59,
+      "sha256": "167b9a27955f79a8f95d52f458eb4bee982de0c209990b317af7fb1505e824c9",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/projects_import_template.csv",
+      "size_bytes": 322,
+      "sha256": "25e27c50283e4bdf69c0d4829ff777b64e340fb51a32256c5ee37be59edfdba5",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/purchase_orders_import_template.csv",
+      "size_bytes": 170,
+      "sha256": "faba142e7c99f56d6d525dca98ca9bfb654f288bc2996fbd8b42ae2cf56c8884",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/qa_issues_import_template.csv",
+      "size_bytes": 106,
+      "sha256": "d9708eb85716d158139b6d04b0fa8b488ede77d1891a24123ee2a204fd0ea5c8",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/reporting_periods_import_template.csv",
+      "size_bytes": 110,
+      "sha256": "609af1e841cd98fcba8de0756f7702758bbe4c619de96fb3afcf8bbe6f57c569",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/source_snapshots_import_template.csv",
+      "size_bytes": 258,
+      "sha256": "4117b44cf0e84d3effd5024ff9310d1c3a06b85e3e088c6619a646012a6869e9",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/transition_assessments_import_template.csv",
+      "size_bytes": 158,
+      "sha256": "bfb3202164e6da4f880480796f9992b93270b1165c74482aa4945ebd6e81921c",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/transition_components_import_template.csv",
+      "size_bytes": 83,
+      "sha256": "a26ca3ba3a504e1fc63bfc4574418f9254d26600e11454196ceaa932b48314ed",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "imports/templates/user_scope_assignments_import_template.csv",
+      "size_bytes": 107,
+      "sha256": "5ccbaac082735f8949fb16ffa2eccf4dbe0133e618351969987206cc9a88d4df",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "tests/README.md",
+      "size_bytes": 432,
+      "sha256": "45a6c142ba633f82962adec4185c904e7c64e93f11cca9ec4041328dc586fa19",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "tests/Release_Gate_Checklist.md",
+      "size_bytes": 1169,
+      "sha256": "55dd81794004d2268e5be104c44273c3fa568f0d01bc617664b425a8b1e44d0e",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "tests/acceptance_traceability_matrix.csv",
+      "size_bytes": 30375,
+      "sha256": "25c4f1b7c0064318566e49c9fd2a6c7ac123929ae18fe9d6f414204ecee26087",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "tests/qa_rule_test_cases.csv",
+      "size_bytes": 77372,
+      "sha256": "df25c1927141760f2f43c2659710e2035bd0e1cec4327708394d6acfe57978b4",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "tests/security_and_authorization_tests.csv",
+      "size_bytes": 1891,
+      "sha256": "d7c099ffd069fc8db9a477e145b2619b5bd2bd6ea39e5d2bfaa3b945bb424f41",
+      "media_type": "text/csv"
+    },
+    {
+      "path": "tools/validate_package.py",
+      "size_bytes": 2261,
+      "sha256": "6532b48487b95353249d758222236bff2847b4cd23128907738de6b1e242e821",
+      "media_type": "text/x-python"
+    },
+    {
+      "path": "workflows/README.md",
+      "size_bytes": 387,
+      "sha256": "ade58f24f39fee7682c32cbde07241304046bff5e540051b657e8800c024bb2a",
+      "media_type": "text/markdown"
+    },
+    {
+      "path": "workflows/allocation.yaml",
+      "size_bytes": 1404,
+      "sha256": "e3af41fb1c5b05e93a17ec50c0ce2f71821818fbb800f844ac0655ea8376c8c0",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "workflows/annual_work_plan.yaml",
+      "size_bytes": 1757,
+      "sha256": "a8615424711cd55a3796461943162cb077f5537165e9e7eab64a4a8358bd78fb",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "workflows/financial_import.yaml",
+      "size_bytes": 2259,
+      "sha256": "97b64608db45fb3465ae37a5f9b7e1b9178a30e426f921fb3005b626cd62036f",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "workflows/index.yaml",
+      "size_bytes": 129,
+      "sha256": "6f399f9c4a2a7da62c2789d4f8da8a48ebbafef81ef79b5a9195b14865882464",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "workflows/project_record.yaml",
+      "size_bytes": 1670,
+      "sha256": "773427f5f111179272f2aaac68f3295d1669b5508f0e3ef921fe19c6a411ac48",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "workflows/qa_issue.yaml",
+      "size_bytes": 1692,
+      "sha256": "1333879567a7963742db56baa1bb55eb395ac92a7f907e06ab5536f18f8c1e3e",
+      "media_type": "application/yaml"
+    },
+    {
+      "path": "workflows/transition_assessment.yaml",
+      "size_bytes": 1512,
+      "sha256": "083433d757e97ca82f180213417518419d057d8d103c0c3fe34d72a5263852c9",
+      "media_type": "application/yaml"
+    }
+  ]
+}

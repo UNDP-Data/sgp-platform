@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { isRole, type Role } from "../src/auth/roles";
 import type { BackendConfig } from "./config";
-import { initialBackendState, migrateBackendState, type BackendState } from "./state";
+import { BACKEND_SCHEMA_VERSION, initialBackendState, migrateBackendState, type BackendState } from "./state";
 
 export type SessionRow = {
   token: string;
@@ -22,6 +22,17 @@ export type FileRow = {
   path: string;
   storedBy: string;
   storedAt: string;
+};
+
+export type ReportOutputRow = {
+  id: string;
+  reportId: string;
+  name: string;
+  type: string;
+  size: number;
+  checksum: string;
+  content: Buffer;
+  generatedAt: string;
 };
 
 export class BackendDatabase {
@@ -68,6 +79,17 @@ export class BackendDatabase {
         stored_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS evidence_record ON evidence_files(record_id);
+      CREATE TABLE IF NOT EXISTS report_output_files (
+        id TEXT PRIMARY KEY,
+        report_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL,
+        size INTEGER NOT NULL,
+        checksum TEXT NOT NULL,
+        content BLOB NOT NULL,
+        generated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS report_output_record ON report_output_files(report_id);
       CREATE TABLE IF NOT EXISTS public_support (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -86,19 +108,19 @@ export class BackendDatabase {
         at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS audit_time ON audit_log(at DESC);
-      CREATE TABLE IF NOT EXISTS content_overrides (
-        id TEXT PRIMARY KEY,
-        kind TEXT NOT NULL,
-        value_json TEXT NOT NULL,
-        updated_by TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      );
-      CREATE TABLE IF NOT EXISTS settings (
-        namespace TEXT PRIMARY KEY,
-        value_json TEXT NOT NULL,
-        updated_by TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      );
+      DROP INDEX IF EXISTS setting_versions_time;
+      DROP TABLE IF EXISTS settings;
+      DROP TABLE IF EXISTS settings_legacy_v9;
+      DROP TABLE IF EXISTS setting_versions;
+      DROP TABLE IF EXISTS content_overrides;
+      DROP TABLE IF EXISTS operational_record_index;
+      DROP TABLE IF EXISTS operational_record_links;
+      DROP TABLE IF EXISTS operational_document_versions;
+      DROP TABLE IF EXISTS operational_idempotency;
+      DROP TABLE IF EXISTS control_plane_item_index;
+      DROP TABLE IF EXISTS learning_progress_index;
+      DROP TABLE IF EXISTS migration_exceptions;
+      DROP TABLE IF EXISTS migration_batches;
     `);
   }
 
@@ -118,20 +140,19 @@ export class BackendDatabase {
     const row = this.db.prepare("SELECT value_json FROM platform_state WHERE id = 1").get() as { value_json: string } | undefined;
     if (!row) return;
     const current = JSON.parse(row.value_json) as { schemaVersion?: number };
-    if (current.schemaVersion !== 5) {
+    if (current.schemaVersion !== BACKEND_SCHEMA_VERSION) {
       const timestamp = new Date().toISOString();
       this.db.prepare("UPDATE platform_state SET value_json = ?, revision = revision + 1, updated_at = ? WHERE id = 1")
         .run(JSON.stringify(migrateBackendState(current)), timestamp);
-      this.audit("platform-admin", "database.migrate", "platform_state", "Agency programme and administration access consolidated to schema version 5");
+      this.audit("platform-admin", "database.migrate", "platform_state", `Temporary backend state migrated to schema version ${BACKEND_SCHEMA_VERSION}`);
     }
-    this.db.prepare("UPDATE sessions SET role = 'agency-admin' WHERE role = 'agency-programme'").run();
-    this.db.prepare("UPDATE sessions SET role = 'it-admin' WHERE role IN ('it-frontend', 'it-backend')").run();
-    this.db.prepare("DELETE FROM sessions WHERE role IN ('fao-admin', 'ci-admin', 'undp-admin', 'super-admin')").run();
+    this.db.prepare("UPDATE sessions SET role = 'cpmt' WHERE role = 'agency-programme'").run();
+    this.db.prepare("UPDATE sessions SET role = 'platform-admin' WHERE role IN ('agency-admin', 'it-admin', 'it-frontend', 'it-backend', 'fao-admin', 'ci-admin', 'undp-admin', 'super-admin', 'klp-admin')").run();
   }
 
   reset() {
     for (const row of this.listFiles()) rmSync(row.path, { force: true });
-    this.db.exec("DELETE FROM evidence_files; DELETE FROM sessions; DELETE FROM public_support; DELETE FROM content_overrides; DELETE FROM settings;");
+    this.db.exec("DELETE FROM evidence_files; DELETE FROM report_output_files; DELETE FROM sessions; DELETE FROM public_support;");
     this.seed(true);
   }
 
@@ -197,6 +218,24 @@ export class BackendDatabase {
     this.db.prepare("DELETE FROM evidence_files WHERE id = ?").run(id);
   }
 
+  putReportOutput(file: ReportOutputRow) {
+    this.db.prepare(`
+      INSERT INTO report_output_files (id, report_id, name, type, size, checksum, content, generated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(file.id, file.reportId, file.name, file.type, file.size, file.checksum, file.content, file.generatedAt);
+  }
+
+  reportOutput(id: string): ReportOutputRow | null {
+    const row = this.db.prepare(`SELECT id, report_id, name, type, size, checksum, content, generated_at
+      FROM report_output_files WHERE id = ?`).get(id) as Record<string, unknown> | undefined;
+    if (!row) return null;
+    const content = Buffer.isBuffer(row.content) ? row.content : Buffer.from(row.content as Uint8Array);
+    return {
+      id: String(row.id), reportId: String(row.report_id), name: String(row.name), type: String(row.type),
+      size: Number(row.size), checksum: String(row.checksum), content, generatedAt: String(row.generated_at)
+    };
+  }
+
   fileStats() {
     const row = this.db.prepare("SELECT COUNT(*) AS count, COALESCE(SUM(size), 0) AS bytes FROM evidence_files").get() as { count: number; bytes: number };
     return { count: Number(row.count), bytes: Number(row.bytes) };
@@ -232,39 +271,6 @@ export class BackendDatabase {
 
   recentAudit(limit = 50) {
     return this.db.prepare("SELECT actor_role AS actorRole, action, target, summary, at FROM audit_log ORDER BY id DESC LIMIT ?").all(limit);
-  }
-
-  upsertOverride(id: string, kind: string, value: unknown, role: string) {
-    const timestamp = new Date().toISOString();
-    this.db.prepare(`INSERT INTO content_overrides (id, kind, value_json, updated_by, updated_at) VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, value_json = excluded.value_json, updated_by = excluded.updated_by, updated_at = excluded.updated_at`)
-      .run(id, kind, JSON.stringify(value), role, timestamp);
-    this.audit(role, "content.override", id, `${kind} override saved`);
-  }
-
-  overrides(kind?: string) {
-    const rows = (kind
-      ? this.db.prepare("SELECT id, kind, value_json, updated_by, updated_at FROM content_overrides WHERE kind = ? ORDER BY updated_at DESC").all(kind)
-      : this.db.prepare("SELECT id, kind, value_json, updated_by, updated_at FROM content_overrides ORDER BY updated_at DESC").all()) as Record<string, unknown>[];
-    return rows.map((row) => ({ id: row.id, kind: row.kind, value: JSON.parse(String(row.value_json)), updatedBy: row.updated_by, updatedAt: row.updated_at }));
-  }
-
-  deleteOverride(id: string, role: string) {
-    this.db.prepare("DELETE FROM content_overrides WHERE id = ?").run(id);
-    this.audit(role, "content.override.delete", id, "Content override removed");
-  }
-
-  setting(namespace: string) {
-    const row = this.db.prepare("SELECT value_json, updated_by, updated_at FROM settings WHERE namespace = ?").get(namespace) as Record<string, unknown> | undefined;
-    return row ? { namespace, value: JSON.parse(String(row.value_json)), updatedBy: row.updated_by, updatedAt: row.updated_at } : null;
-  }
-
-  putSetting(namespace: string, value: unknown, role: string) {
-    const timestamp = new Date().toISOString();
-    this.db.prepare(`INSERT INTO settings (namespace, value_json, updated_by, updated_at) VALUES (?, ?, ?, ?)
-      ON CONFLICT(namespace) DO UPDATE SET value_json = excluded.value_json, updated_by = excluded.updated_by, updated_at = excluded.updated_at`)
-      .run(namespace, JSON.stringify(value), role, timestamp);
-    this.audit(role, "settings.update", namespace, "Temporary backend setting updated");
   }
 
   close() {

@@ -1,0 +1,44 @@
+﻿workflow_code,description,initial_state,terminal_state,state,label,editable
+project_record,Approval state of the database record; separate from the project's operational status.,DRAFT,False,DRAFT,Draft,True
+project_record,Approval state of the database record; separate from the project's operational status.,DRAFT,False,SUBMITTED,Submitted,False
+project_record,Approval state of the database record; separate from the project's operational status.,DRAFT,False,QA_REVIEW,QA review,False
+project_record,Approval state of the database record; separate from the project's operational status.,DRAFT,False,CHANGES_REQUESTED,Changes requested,True
+project_record,Approval state of the database record; separate from the project's operational status.,DRAFT,False,APPROVED,Approved record,False
+project_record,Approval state of the database record; separate from the project's operational status.,DRAFT,False,SUPERSEDED,Superseded,False
+project_record,Approval state of the database record; separate from the project's operational status.,DRAFT,True,ARCHIVED,Archived,False
+allocation,Controlled creation and approval of allocation tranches and adjustments.,DRAFT,False,DRAFT,Draft,True
+allocation,Controlled creation and approval of allocation tranches and adjustments.,DRAFT,False,PENDING_REVIEW,Pending review,False
+allocation,Controlled creation and approval of allocation tranches and adjustments.,DRAFT,False,CHANGES_REQUESTED,Changes requested,True
+allocation,Controlled creation and approval of allocation tranches and adjustments.,DRAFT,False,APPROVED,Approved,False
+allocation,Controlled creation and approval of allocation tranches and adjustments.,DRAFT,True,SUPERSEDED,Superseded,False
+allocation,Controlled creation and approval of allocation tranches and adjustments.,DRAFT,True,CANCELLED,Cancelled,False
+qa_issue,Lifecycle for an automatically or manually raised data-quality issue.,OPEN,False,OPEN,Open,False
+qa_issue,Lifecycle for an automatically or manually raised data-quality issue.,OPEN,False,ASSIGNED,Assigned,False
+qa_issue,Lifecycle for an automatically or manually raised data-quality issue.,OPEN,False,IN_PROGRESS,In progress,False
+qa_issue,Lifecycle for an automatically or manually raised data-quality issue.,OPEN,False,RESOLUTION_PROPOSED,Resolution proposed,False
+qa_issue,Lifecycle for an automatically or manually raised data-quality issue.,OPEN,True,CLOSED,Verified and closed,False
+qa_issue,Lifecycle for an automatically or manually raised data-quality issue.,OPEN,True,WAIVED,Waived,False
+qa_issue,Lifecycle for an automatically or manually raised data-quality issue.,OPEN,True,INVALIDATED,Rule no longer applies,False
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,False,DRAFT,Draft,True
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,False,SUBMITTED,Submitted,False
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,False,ELIGIBILITY_REVIEW,Eligibility review,False
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,False,REVISION_REQUESTED,Revision requested,True
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,False,CPMT_CLEARED,CPMT/UNOPS cleared,False
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,False,GM_APPROVED,GM approved,False
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,True,LOCKED,Final and locked,False
+annual_work_plan,"Annual COB/AWP drafting, eligibility review and management approval.",DRAFT,True,WITHDRAWN,Withdrawn,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,False,RECEIVED,Received,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,False,VALIDATING,Validating,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,False,FAILED,Failed,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,False,QUARANTINED,Quarantined,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,False,READY,Ready to apply,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,False,APPLIED,Applied,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,True,RECONCILED,Reconciled,False
+financial_import,Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.,RECEIVED,True,REJECTED,Rejected,False
+transition_assessment,"Versioned calculation, regional review and final transition decision.",DRAFT,False,DRAFT,Draft,True
+transition_assessment,"Versioned calculation, regional review and final transition decision.",DRAFT,False,CALCULATED,Calculated,False
+transition_assessment,"Versioned calculation, regional review and final transition decision.",DRAFT,False,REGIONAL_REVIEW,Regional review,False
+transition_assessment,"Versioned calculation, regional review and final transition decision.",DRAFT,False,CPMT_REVIEW,CPMT review,False
+transition_assessment,"Versioned calculation, regional review and final transition decision.",DRAFT,False,FINAL_DECISION,Final decision,False
+transition_assessment,"Versioned calculation, regional review and final transition decision.",DRAFT,True,PUBLISHED,Published,False
+transition_assessment,"Versioned calculation, regional review and final transition decision.",DRAFT,True,SUPERSEDED,Superseded,False

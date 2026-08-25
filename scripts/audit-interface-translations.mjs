@@ -13,6 +13,7 @@ const translationFiles = [
   "src/i18n-learning.ts",
   "src/i18n-operational-workspaces.ts",
   "src/i18n-ui-completion.ts"
+  , "src/i18n-gms.ts"
 ];
 async function filesWithExtension(directory, extension) {
   const entries = await readdir(path.join(root, directory), { withFileTypes: true });

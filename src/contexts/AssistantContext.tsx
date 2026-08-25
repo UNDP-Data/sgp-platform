@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import {
   AI_DATA_SOURCE,
   AI_DATA_SOURCE_STORAGE_KEY,
+  AI_PRIVATE_SOURCES_ENABLED,
   AI_RUNTIME_ENABLED,
   extractText,
   getAiStatus,
@@ -38,6 +39,7 @@ type AssistantState = {
   setScope: (scopeId: string, label: string) => void;
   dataSource: AiDataSource;
   setDataSource: (source: AiDataSource) => void;
+  availableDataSources: AiDataSource[];
 };
 
 const AssistantContext = createContext<AssistantState | null>(null);
@@ -46,7 +48,7 @@ const DEFAULT_SCOPE = "general:public";
 const id = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const storageKey = (scopeId: string) => scopeId === DEFAULT_SCOPE ? STORAGE_KEY : `${STORAGE_KEY}:${scopeId}`;
 
-export function AssistantProvider({ children, role }: { children: ReactNode; role: Role }) {
+export function AssistantProvider({ children, role, active = false }: { children: ReactNode; role: Role; active?: boolean }) {
   const { locale } = useI18n();
   const saved = useMemo(
     () => readStoredJson(STORAGE_KEY, parseAssistantSnapshot(null), parseAssistantSnapshot),
@@ -90,6 +92,7 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
   useEffect(() => () => controller.current?.abort(), []);
 
   useEffect(() => {
+    if (!active && !dockOpen) return;
     if (!AI_RUNTIME_ENABLED) {
       setStatus("unavailable");
       setStatusText("Knowledge service unavailable");
@@ -97,7 +100,7 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
     }
     const next = new AbortController();
     setStatus("checking");
-    getAiStatus(dataSource, next.signal).then((payload) => {
+    getAiStatus(dataSource, next.signal, role).then((payload) => {
       setStatus(payload.corpus_ready ? "ready" : "unavailable");
       setStatusText(payload.corpus_ready ? `Ready · ${payload.document_count.toLocaleString()} documents` : "Corpus is not ready");
     }).catch((reason: Error) => {
@@ -106,11 +109,22 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
       setStatusText("Knowledge service unavailable");
     });
     return () => next.abort();
-  }, [dataSource]);
+  }, [active, dataSource, dockOpen, role]);
 
   useEffect(() => {
     try { localStorage.setItem(AI_DATA_SOURCE_STORAGE_KEY, dataSource); } catch { /* Continue without persistence. */ }
   }, [dataSource]);
+
+  const availableDataSources = useMemo<AiDataSource[]>(
+    () => AI_PRIVATE_SOURCES_ENABLED && role !== "public"
+      ? ["innovation_library", "projects", "all"]
+      : ["innovation_library"],
+    [role]
+  );
+
+  useEffect(() => {
+    if (!availableDataSources.includes(dataSource)) setDataSource(AI_DATA_SOURCE);
+  }, [availableDataSources, dataSource]);
 
   const stop = () => controller.current?.abort();
   const clear = () => {
@@ -155,7 +169,7 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
     setSources([]); setIdeas([]); setRelevance([]); setError(""); setRunning(true);
     const next = new AbortController();
     controller.current = next;
-    getRelevanceMap(clean, dataSource, next.signal).then(setRelevance).catch(() => undefined);
+    getRelevanceMap(clean, dataSource, next.signal, role).then(setRelevance).catch(() => undefined);
     try {
       await streamAnswer(clean, locale, (event) => {
         const text = extractText(event.content);
@@ -165,7 +179,7 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
           setIdeas(event.ideas.filter(Boolean));
           setIdeasLocale(locale);
         }
-      }, dataSource, next.signal);
+      }, dataSource, next.signal, role);
     } catch (reason) {
       if ((reason as Error).name !== "AbortError") setError((reason as Error).message || "The knowledge service could not complete this request.");
     } finally {
@@ -176,8 +190,8 @@ export function AssistantProvider({ children, role }: { children: ReactNode; rol
 
   const value = useMemo<AssistantState>(() => ({
     messages, sources, ideas: ideasLocale === locale ? ideas : [], relevance, status, statusText, running, error, draft, setDraft, send, stop, clear, dockOpen, setDockOpen, scopeLabel, setScope,
-    dataSource, setDataSource
-  }), [messages, sources, ideas, ideasLocale, locale, relevance, status, statusText, running, error, draft, dockOpen, scopeLabel, setScope, dataSource]);
+    dataSource, setDataSource, availableDataSources
+  }), [messages, sources, ideas, ideasLocale, locale, relevance, status, statusText, running, error, draft, dockOpen, scopeLabel, setScope, dataSource, availableDataSources]);
   return <AssistantContext.Provider value={value}>{children}</AssistantContext.Provider>;
 }
 

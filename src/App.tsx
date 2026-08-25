@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { isPrivilegedRole, type Role } from "./auth/roles";
 import { AssistantDock } from "./components/Assistant";
-import { Loading } from "./components/PagePrimitives";
 import { AccessRequired, Redirect } from "./components/RouteStates";
 import { Shell } from "./components/Shell";
 import { WorkspaceSignIn } from "./components/WorkspaceSignIn";
@@ -25,10 +24,12 @@ import {
 } from "./routing/demoRoleRouting";
 import { findRoute } from "./routing";
 import { type SignedInRole } from "./workspace/roleAreaPresentation";
-import { BackendWorkspaceBridge } from "./workspace/workflowBackend";
+import { operationalRoleForAccount } from "./workspace/operationalRoles";
 import { workspaceConfigForRole } from "./workspace/workspaceConfig";
 
-const ApiDocumentationPage = lazy(() => import("./ApiDocumentationPage").then((module) => ({ default: module.ApiDocumentationPage })));
+const BackendWorkspaceBridge = lazy(() => import("./workspace/workflowBackend").then((module) => ({ default: module.BackendWorkspaceBridge })));
+const OperationalBackendBridge = lazy(() => import("./operations/operationalBackend").then((module) => ({ default: module.OperationalBackendBridge })));
+const GmsBackendBridge = lazy(() => import("./gms/gmsBackend").then((module) => ({ default: module.GmsBackendBridge })));
 
 function AssistantScopeBridge({ path, role }: { path: string; role: Role }) {
   const assistant = useAssistant();
@@ -72,9 +73,7 @@ function RoutedPage({ path, search, hash, role, saved, toggleSaved, signInToWork
   if (path.startsWith("/community")) return <CommunityPage path={path} />;
   if (path.startsWith("/help")) return <HelpPage path={path} />;
   if (path.startsWith("/workspace")) return <WorkspacePage path={path} role={role} saved={saved} />;
-  if (path.startsWith("/admin") || path.startsWith("/platform-admin") || path.startsWith("/it-admin")) {
-    return <AdminPage path={path} role={role} integrationContent={<Suspense fallback={<Loading label="Loading API documentation" />}><ApiDocumentationPage /></Suspense>} />;
-  }
+  if (path.startsWith("/platform-admin")) return <AdminPage path={path} role={role} />;
   if (path === "/search") return <SearchPage />;
   if (["/prototype-notice", "/privacy", "/accessibility"].includes(path)) return <UtilityPage path={path} />;
   return <NotFoundPage />;
@@ -113,8 +112,10 @@ export function App() {
 
   return (
     <DemoRoleRoutingProvider role={role}>
-      <AssistantProvider role={role}>
-        <BackendWorkspaceBridge role={role} />
+      <AssistantProvider role={role} active={location.path === "/knowledge/studio"}>
+        {operationalRoleForAccount(role) && <Suspense fallback={null}><BackendWorkspaceBridge role={role} /></Suspense>}
+        {role !== "public" && <Suspense fallback={null}><OperationalBackendBridge role={role} /></Suspense>}
+        {role !== "public" && role !== "reviewer" && <Suspense fallback={null}><GmsBackendBridge role={role} /></Suspense>}
         <AssistantScopeBridge path={location.path} role={role} />
         <Shell path={location.path} role={role} onRoleChange={changeRole}>
           <RoutedPage

@@ -24,19 +24,7 @@ const EXACT_REDIRECTS: Readonly<Record<string, string>> = {
   "/workspace/reports": "/workspace/results",
   "/workspace/notifications": "/workspace",
   "/workspace/assistant-history": "/workspace/saved?tab=ai-history",
-  "/workspace/ai-chat-history": "/workspace/saved?tab=ai-history",
-  "/api": "/admin/integrations",
-  "/admin/shared": "/admin",
-  "/admin/undp": "/admin",
-  "/admin/agency-integrations": "/admin/integrations",
-  "/super-admin": "/platform-admin",
-  "/it-admin/health": "/it-admin/frontend",
-  "/it-admin/environments": "/it-admin/frontend/environments",
-  "/it-admin/incidents": "/it-admin/frontend/incidents",
-  "/it-admin/jobs": "/it-admin/frontend/jobs",
-  "/it-admin/integrations": "/it-admin/frontend/integrations",
-  "/it-admin/logs": "/it-admin/frontend/logs",
-  "/it-admin/security": "/it-admin/frontend/security"
+  "/workspace/ai-chat-history": "/workspace/saved?tab=ai-history"
 };
 
 function finalSegment(path: string) {
@@ -52,26 +40,39 @@ function withQuery(destination: string, key: string, sourcePath: string) {
   return `${destination}?${key}=${encodeURIComponent(finalSegment(sourcePath))}`;
 }
 
+type PrefixRedirectRule = {
+  prefixes: readonly string[];
+  destination: string;
+  queryKey?: string;
+  appendFinalSegment?: boolean;
+};
+
+const PREFIX_REDIRECTS: readonly PrefixRedirectRule[] = [
+  { prefixes: ["/funding/opportunities/"], destination: "/funding" },
+  { prefixes: ["/portfolio/projects/"], destination: "/portfolio", queryKey: "q" },
+  { prefixes: ["/portfolio/countries/"], destination: "/portfolio", queryKey: "countries" },
+  { prefixes: ["/portfolio/themes/"], destination: "/portfolio", queryKey: "focalAreas" },
+  { prefixes: ["/stories/themes/"], destination: "/stories", queryKey: "theme" },
+  { prefixes: ["/stories/places/"], destination: "/stories", queryKey: "place" },
+  { prefixes: ["/workspace/applications/"], destination: "/workspace/proposals", appendFinalSegment: true },
+  { prefixes: ["/workspace/visits/"], destination: "/workspace/monitoring", appendFinalSegment: true },
+  { prefixes: ["/workspace/reports/"], destination: "/workspace/results", appendFinalSegment: true }
+];
+
+export const LEGACY_ROUTE_INVENTORY = Object.freeze({
+  exactPaths: Object.keys(EXACT_REDIRECTS).length,
+  prefixFamilies: PREFIX_REDIRECTS.length,
+  prefixPaths: PREFIX_REDIRECTS.reduce((count, rule) => count + rule.prefixes.length, 0)
+});
+
 export function legacyDestination(path: string) {
   if (EXACT_REDIRECTS[path]) return EXACT_REDIRECTS[path];
-  if (path.startsWith("/funding/opportunities/")) return "/funding";
-  if (path.startsWith("/portfolio/projects/")) return withQuery("/portfolio", "q", path);
-  if (path.startsWith("/portfolio/countries/")) return withQuery("/portfolio", "countries", path);
-  if (path.startsWith("/portfolio/themes/")) return withQuery("/portfolio", "focalAreas", path);
-  if (path.startsWith("/stories/themes/")) return withQuery("/stories", "theme", path);
-  if (path.startsWith("/stories/places/")) return withQuery("/stories", "place", path);
-  if (path.startsWith("/workspace/applications/")) return `/workspace/proposals/${encodeURIComponent(finalSegment(path))}`;
-  if (path.startsWith("/workspace/visits/")) return `/workspace/monitoring/${encodeURIComponent(finalSegment(path))}`;
-  if (path.startsWith("/workspace/reports/")) return `/workspace/results/${encodeURIComponent(finalSegment(path))}`;
-  if (path.startsWith("/admin/shared/knowledge") || path.startsWith("/admin/shared/taxonomy") || path.startsWith("/admin/shared/publication")) return "/admin/documents";
-  if (path.startsWith("/admin/shared/portfolio") || path.startsWith("/admin/shared/opportunities")) return "/admin/data";
-  if (path.startsWith("/admin/shared/content")) return "/admin/site-content";
-  if (path.startsWith("/admin/shared/ai")) return "/admin/ai";
-  if (path.startsWith("/admin/shared/integrations") || path.startsWith("/admin/agency-integrations")) return "/admin/integrations";
-  if (path.startsWith("/admin/shared/access-audit")) return "/admin/users";
-  if (path.startsWith("/admin/shared/operations")) return "/admin";
-  if (path.startsWith("/admin/undp/")) return `/admin/${encodeURIComponent(finalSegment(path))}`;
-  if (path.startsWith("/super-admin/")) return `/platform-admin/${encodeURIComponent(finalSegment(path))}`;
+  for (const rule of PREFIX_REDIRECTS) {
+    if (!rule.prefixes.some((prefix) => path.startsWith(prefix))) continue;
+    if (rule.queryKey) return withQuery(rule.destination, rule.queryKey, path);
+    if (rule.appendFinalSegment) return `${rule.destination}/${encodeURIComponent(finalSegment(path))}`;
+    return rule.destination;
+  }
   return null;
 }
 

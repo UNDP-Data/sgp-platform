@@ -1,0 +1,3 @@
+﻿adjustment_batch_key,entry_number,funding_envelope_key,project_number,debit_usd,credit_usd,effective_date,reason,expected_batch_result,is_synthetic
+DEMO-ADJ-001,1,DEMO-AFG|OP8-Y1|GEF_CORE,,10000,0,2026-06-30,Synthetic transfer source entry,Balanced with entry 2,True
+DEMO-ADJ-001,2,DEMO-BEN|OP8-Y1|GEF_CORE,,0,10000,2026-06-30,Synthetic transfer destination entry,Balanced with entry 1,True

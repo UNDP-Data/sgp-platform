@@ -1,0 +1,42 @@
+﻿transition_id,workflow_code,from_state,to_state,action,roles,guards
+PROJECT_RECORD-01,project_record,DRAFT,SUBMITTED,Submit,country_editor,required fields complete; no blocking QA issues
+PROJECT_RECORD-02,project_record,SUBMITTED,QA_REVIEW,Start review,country_approver; regional_reviewer; cpmt_data_admin,
+PROJECT_RECORD-03,project_record,QA_REVIEW,CHANGES_REQUESTED,Request changes,country_approver; regional_reviewer; cpmt_data_admin,comment required
+PROJECT_RECORD-04,project_record,CHANGES_REQUESTED,SUBMITTED,Resubmit,country_editor,blocking issues resolved or formally waived
+PROJECT_RECORD-05,project_record,QA_REVIEW,APPROVED,Approve,country_approver; regional_reviewer; cpmt_data_admin,approval policy satisfied; no blocking QA issues; separation of duties
+PROJECT_RECORD-06,project_record,APPROVED,SUPERSEDED,Create amendment,country_editor; cpmt_data_admin,new revision created
+PROJECT_RECORD-07,project_record,SUPERSEDED,ARCHIVED,Archive,cpmt_data_admin,
+ALLOCATION-01,allocation,DRAFT,PENDING_REVIEW,Submit,allocation_admin,classification complete; decision evidence attached; no blocking QA
+ALLOCATION-02,allocation,PENDING_REVIEW,CHANGES_REQUESTED,Request changes,allocation_admin,comment required; reviewer differs from submitter
+ALLOCATION-03,allocation,CHANGES_REQUESTED,PENDING_REVIEW,Resubmit,allocation_admin,
+ALLOCATION-04,allocation,PENDING_REVIEW,APPROVED,Approve,allocation_admin,reviewer differs from submitter; no blocking QA
+ALLOCATION-05,allocation,APPROVED,SUPERSEDED,Amend,allocation_admin,replacement tranche/adjustment approved
+ALLOCATION-06,allocation,DRAFT,CANCELLED,Cancel,allocation_admin,reason required
+QA_ISSUE-01,qa_issue,OPEN,ASSIGNED,Assign,regional_reviewer; cpmt_data_admin; finance_admin; budget_reviewer,assignee required
+QA_ISSUE-02,qa_issue,ASSIGNED,IN_PROGRESS,Start work,country_editor; finance_admin; allocation_admin; cpmt_data_admin,
+QA_ISSUE-03,qa_issue,IN_PROGRESS,RESOLUTION_PROPOSED,Submit resolution,country_editor; finance_admin; allocation_admin; cpmt_data_admin,resolution note required
+QA_ISSUE-04,qa_issue,RESOLUTION_PROPOSED,CLOSED,Verify,country_approver; regional_reviewer; cpmt_data_admin; finance_admin,rule re-evaluates as passed or accepted correction verified
+QA_ISSUE-05,qa_issue,OPEN,WAIVED,Waive,regional_reviewer; cpmt_data_admin,"reason, approver and expiry/review date required"
+QA_ISSUE-06,qa_issue,ASSIGNED,WAIVED,Waive,regional_reviewer; cpmt_data_admin,"reason, approver and expiry/review date required"
+ANNUAL_WORK_PLAN-01,annual_work_plan,DRAFT,SUBMITTED,Submit,country_editor,all totals reconcile; required lines complete; no blocking QA
+ANNUAL_WORK_PLAN-02,annual_work_plan,SUBMITTED,ELIGIBILITY_REVIEW,Start review,budget_reviewer,
+ANNUAL_WORK_PLAN-03,annual_work_plan,ELIGIBILITY_REVIEW,REVISION_REQUESTED,Request revision,budget_reviewer,comment required
+ANNUAL_WORK_PLAN-04,annual_work_plan,REVISION_REQUESTED,SUBMITTED,Resubmit,country_editor,
+ANNUAL_WORK_PLAN-05,annual_work_plan,ELIGIBILITY_REVIEW,CPMT_CLEARED,Clear,budget_reviewer,eligibility decision recorded; reviewer differs from submitter
+ANNUAL_WORK_PLAN-06,annual_work_plan,CPMT_CLEARED,GM_APPROVED,Approve,budget_approver,cycle policy requires GM approval
+ANNUAL_WORK_PLAN-07,annual_work_plan,CPMT_CLEARED,LOCKED,Lock,budget_approver,GM approval not required; no blocking QA
+ANNUAL_WORK_PLAN-08,annual_work_plan,GM_APPROVED,LOCKED,Lock,budget_approver,no blocking QA
+FINANCIAL_IMPORT-01,financial_import,RECEIVED,VALIDATING,Validate,integration_admin; finance_admin,checksum recorded; source contract version selected; query manifest recorded
+FINANCIAL_IMPORT-02,financial_import,VALIDATING,FAILED,Fail,api_service,schema or processing failure
+FINANCIAL_IMPORT-03,financial_import,VALIDATING,QUARANTINED,Quarantine,api_service,critical record issues found
+FINANCIAL_IMPORT-04,financial_import,QUARANTINED,VALIDATING,Correct and revalidate,integration_admin; finance_admin,correction or source replacement recorded; prior row outcomes retained
+FINANCIAL_IMPORT-05,financial_import,VALIDATING,READY,Mark ready,api_service,schema passed; stable source transaction and distribution keys present; currency and posting date contract passed; delivery/fee/scope classification complete; duplicate groups dispositioned; row and amount completeness identities passed
+FINANCIAL_IMPORT-06,financial_import,READY,APPLIED,Approve and apply,integration_admin; finance_admin,"independent reviewer approval; every source row has ACCEPTED, QUARANTINED, DUPLICATE or IGNORED disposition; row and amount controls reconcile; atomic transaction"
+FINANCIAL_IMPORT-07,financial_import,APPLIED,RECONCILED,Reconcile,finance_admin,control totals accepted; unmatched records within approved tolerance
+FINANCIAL_IMPORT-08,financial_import,RECEIVED,REJECTED,Reject,integration_admin,reason required
+TRANSITION_ASSESSMENT-01,transition_assessment,DRAFT,CALCULATED,Calculate,portfolio_manager,inputs complete; sources fresh; rule version selected
+TRANSITION_ASSESSMENT-02,transition_assessment,CALCULATED,REGIONAL_REVIEW,Send to regional review,portfolio_manager,
+TRANSITION_ASSESSMENT-03,transition_assessment,REGIONAL_REVIEW,CPMT_REVIEW,Complete regional review,regional_reviewer,review note recorded
+TRANSITION_ASSESSMENT-04,transition_assessment,CPMT_REVIEW,FINAL_DECISION,Record decision,transition_decision_maker,override reason when applicable
+TRANSITION_ASSESSMENT-05,transition_assessment,FINAL_DECISION,PUBLISHED,Publish,transition_decision_maker,source freshness rechecked; required approvals complete
+TRANSITION_ASSESSMENT-06,transition_assessment,PUBLISHED,SUPERSEDED,Supersede,transition_decision_maker,replacement assessment published

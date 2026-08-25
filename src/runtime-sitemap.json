@@ -1,4 +1,5 @@
 {
+  "schemaVersion": "sgp-browser-route-tree-v1",
   "primaryNavigation": [
     {
       "label": "Grants",
@@ -224,776 +225,6 @@
       ]
     },
     {
-      "id": "workspace",
-      "path": "/workspace",
-      "title": "Overview",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-intake",
-      "path": "/workspace/intake",
-      "title": "Intake",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-intake-detail",
-      "path": "/workspace/intake/:intakeId",
-      "title": "Intake Record",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-proposals",
-      "path": "/workspace/proposals",
-      "title": "Grant Applications",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-proposal-detail",
-      "path": "/workspace/proposals/:proposalId",
-      "title": "Grant Application",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "reviews",
-      "path": "/workspace/reviews",
-      "title": "Reviews",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "review-detail",
-      "path": "/workspace/reviews/:reviewId",
-      "title": "Review",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-decisions",
-      "path": "/workspace/decisions",
-      "title": "Meetings and Decisions",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-decision-detail",
-      "path": "/workspace/decisions/:decisionId",
-      "title": "Decision Package",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "grants",
-      "path": "/workspace/grants",
-      "title": "Grants",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "grant-detail",
-      "path": "/workspace/grants/:grantId",
-      "title": "Grant",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-monitoring",
-      "path": "/workspace/monitoring",
-      "title": "Monitoring and Field Visits",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-monitoring-detail",
-      "path": "/workspace/monitoring/:monitoringId",
-      "title": "Monitoring Record",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-results",
-      "path": "/workspace/results",
-      "title": "Results",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-results-audit",
-      "path": "/workspace/results/audit",
-      "title": "Indicator Completeness Audit",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-result-detail",
-      "path": "/workspace/results/:resultId",
-      "title": "Result Record",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-amr",
-      "path": "/workspace/amr",
-      "title": "Results and AMR",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-amr-detail",
-      "path": "/workspace/amr/:amrId",
-      "title": "AMR Submission",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-knowledge",
-      "path": "/workspace/knowledge",
-      "title": "Documents and Knowledge",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-knowledge-detail",
-      "path": "/workspace/knowledge/:documentId",
-      "title": "Document and Knowledge Record",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-analytics",
-      "path": "/workspace/analytics",
-      "title": "Analytics and Exports",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-analytics-detail",
-      "path": "/workspace/analytics/:viewId",
-      "title": "Analytics View",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-programmes",
-      "path": "/workspace/programmes",
-      "title": "Country and Agency Programmes",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-programme-detail",
-      "path": "/workspace/programmes/:programmeId",
-      "title": "Programme Record",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-corrections",
-      "path": "/workspace/corrections",
-      "title": "Data Quality and Corrections",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-correction-detail",
-      "path": "/workspace/corrections/:correctionId",
-      "title": "Correction Request",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-agreements",
-      "path": "/workspace/agreements",
-      "title": "Agreements and Assurance",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-agreement-detail",
-      "path": "/workspace/agreements/:agreementId",
-      "title": "Agreement Record",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-finance",
-      "path": "/workspace/finance",
-      "title": "Finance and Reconciliation",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-finance-detail",
-      "path": "/workspace/finance/:financeId",
-      "title": "Finance Exception",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-safeguards",
-      "path": "/workspace/safeguards",
-      "title": "Safeguards and Risk",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-safeguards-detail",
-      "path": "/workspace/safeguards/:caseId",
-      "title": "Safeguards Case",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-data-exchange",
-      "path": "/workspace/data-exchange",
-      "title": "Reporting and Data Exchange",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-data-exchange-detail",
-      "path": "/workspace/data-exchange/:exchangeId",
-      "title": "Data Exchange Record",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-support",
-      "path": "/workspace/support",
-      "title": "Support",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-support-detail",
-      "path": "/workspace/support/:requestId",
-      "title": "Support Request",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "workspace-learning",
-      "path": "/workspace/learning",
-      "title": "Learning",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "saved",
-      "path": "/workspace/saved",
-      "title": "Saved and AI History",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "profile",
-      "path": "/workspace/profile",
-      "title": "Profile",
-      "section": "workspace",
-      "state": "local-functional",
-      "audiences": [
-        "signed-in"
-      ]
-    },
-    {
-      "id": "admin-overview",
-      "path": "/admin",
-      "title": "Overview",
-      "section": "admin",
-      "state": "prototype",
-      "audiences": [
-        "agency-admin"
-      ]
-    },
-    {
-      "id": "admin-documents",
-      "path": "/admin/documents",
-      "title": "Document Management",
-      "section": "admin",
-      "state": "prototype",
-      "audiences": [
-        "agency-admin"
-      ]
-    },
-    {
-      "id": "admin-data",
-      "path": "/admin/data",
-      "title": "Data Management",
-      "section": "admin",
-      "state": "prototype",
-      "audiences": [
-        "agency-admin"
-      ]
-    },
-    {
-      "id": "admin-content",
-      "path": "/admin/site-content",
-      "title": "Site Content",
-      "section": "admin",
-      "state": "prototype",
-      "audiences": [
-        "agency-admin"
-      ]
-    },
-    {
-      "id": "admin-ai",
-      "path": "/admin/ai",
-      "title": "AI Management",
-      "section": "admin",
-      "state": "prototype",
-      "audiences": [
-        "agency-admin"
-      ]
-    },
-    {
-      "id": "admin-integrations",
-      "path": "/admin/integrations",
-      "title": "API Access and Integrations",
-      "section": "admin",
-      "state": "prototype",
-      "audiences": [
-        "agency-admin"
-      ]
-    },
-    {
-      "id": "admin-users",
-      "path": "/admin/users",
-      "title": "User Management",
-      "section": "admin",
-      "state": "prototype",
-      "audiences": [
-        "agency-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-overview",
-      "path": "/platform-admin",
-      "title": "Platform Admin Overview",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-agencies",
-      "path": "/platform-admin/agencies",
-      "title": "Agency Oversight",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-portfolio",
-      "path": "/platform-admin/portfolio",
-      "title": "Programme and Portfolio",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-knowledge",
-      "path": "/platform-admin/knowledge",
-      "title": "Knowledge and Content",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-ai",
-      "path": "/platform-admin/ai",
-      "title": "AI Oversight",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-integrations",
-      "path": "/platform-admin/integrations",
-      "title": "API and Integrations",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-users",
-      "path": "/platform-admin/users",
-      "title": "Users and Access",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-identity",
-      "path": "/platform-admin/identity",
-      "title": "Identity and Roles",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-governance",
-      "path": "/platform-admin/governance",
-      "title": "Governance",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-policies",
-      "path": "/platform-admin/policies",
-      "title": "Access Policies",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-configuration",
-      "path": "/platform-admin/configuration",
-      "title": "Global Configuration",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-features",
-      "path": "/platform-admin/features",
-      "title": "Environments and Features",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-audit",
-      "path": "/platform-admin/audit",
-      "title": "Audit and Emergency Access",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "platform-admin-reports",
-      "path": "/platform-admin/reports",
-      "title": "Performance and Reports",
-      "section": "platform-admin",
-      "state": "prototype",
-      "audiences": [
-        "platform-admin"
-      ]
-    },
-    {
-      "id": "it-admin-overview",
-      "path": "/it-admin",
-      "title": "IT Operations Overview",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-overview",
-      "path": "/it-admin/frontend",
-      "title": "IT Frontend Overview",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-health",
-      "path": "/it-admin/frontend/health",
-      "title": "Service Health",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-environments",
-      "path": "/it-admin/frontend/environments",
-      "title": "Environments and Releases",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-incidents",
-      "path": "/it-admin/frontend/incidents",
-      "title": "Incidents",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-jobs",
-      "path": "/it-admin/frontend/jobs",
-      "title": "Jobs and Pipelines",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-integrations",
-      "path": "/it-admin/frontend/integrations",
-      "title": "Integrations and APIs",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-logs",
-      "path": "/it-admin/frontend/logs",
-      "title": "Logs and Diagnostics",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-frontend-security",
-      "path": "/it-admin/frontend/security",
-      "title": "Security and Resilience",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-overview",
-      "path": "/it-admin/backend",
-      "title": "IT Backend Overview",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-health",
-      "path": "/it-admin/backend/health",
-      "title": "Service and Data Health",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-documents",
-      "path": "/it-admin/backend/documents",
-      "title": "Data Stores and Documents",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-users",
-      "path": "/it-admin/backend/users",
-      "title": "Identity and User Data",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-ai-audit",
-      "path": "/it-admin/backend/ai-audit",
-      "title": "AI Queries and Audit",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-pipelines",
-      "path": "/it-admin/backend/pipelines",
-      "title": "Pipelines and Integrations",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-security",
-      "path": "/it-admin/backend/security",
-      "title": "Security and Secrets",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
-      "id": "it-backend-access",
-      "path": "/it-admin/backend/access",
-      "title": "Access Review and Diagnostics",
-      "section": "it-admin",
-      "state": "prototype",
-      "audiences": [
-        "it-admin"
-      ]
-    },
-    {
       "id": "search",
       "path": "/search",
       "title": "Search",
@@ -1036,6 +267,536 @@
         "public",
         "signed-in"
       ]
+    },
+    {
+      "id": "workspace-route-tree",
+      "path": "/workspace",
+      "title": "Overview",
+      "section": "workspace",
+      "state": "local-functional",
+      "audiences": [
+        "signed-in"
+      ],
+      "tree": {
+        "route": {
+          "id": "workspace",
+          "title": "Overview"
+        },
+        "children": {
+          "intake": {
+            "route": {
+              "id": "workspace-intake",
+              "title": "Intake"
+            },
+            "parameter": {
+              "name": "intakeId",
+              "node": {
+                "route": {
+                  "id": "workspace-intake-detail",
+                  "title": "Intake Record"
+                }
+              }
+            }
+          },
+          "proposals": {
+            "route": {
+              "id": "workspace-proposals",
+              "title": "Grant Applications"
+            },
+            "parameter": {
+              "name": "proposalId",
+              "node": {
+                "route": {
+                  "id": "workspace-proposal-detail",
+                  "title": "Grant Application"
+                }
+              }
+            }
+          },
+          "reviews": {
+            "route": {
+              "id": "reviews",
+              "title": "Reviews"
+            },
+            "parameter": {
+              "name": "reviewId",
+              "node": {
+                "route": {
+                  "id": "review-detail",
+                  "title": "Review"
+                }
+              }
+            }
+          },
+          "decisions": {
+            "route": {
+              "id": "workspace-decisions",
+              "title": "Meetings and Decisions"
+            },
+            "parameter": {
+              "name": "decisionId",
+              "node": {
+                "route": {
+                  "id": "workspace-decision-detail",
+                  "title": "Decision Package"
+                }
+              }
+            }
+          },
+          "grants": {
+            "route": {
+              "id": "grants",
+              "title": "Grants"
+            },
+            "parameter": {
+              "name": "grantId",
+              "node": {
+                "route": {
+                  "id": "grant-detail",
+                  "title": "Grant"
+                }
+              }
+            }
+          },
+          "monitoring": {
+            "route": {
+              "id": "workspace-monitoring",
+              "title": "Monitoring and Field Visits"
+            },
+            "parameter": {
+              "name": "monitoringId",
+              "node": {
+                "route": {
+                  "id": "workspace-monitoring-detail",
+                  "title": "Monitoring Record"
+                }
+              }
+            }
+          },
+          "results": {
+            "route": {
+              "id": "workspace-results",
+              "title": "Results"
+            },
+            "children": {
+              "audit": {
+                "route": {
+                  "id": "workspace-results-audit",
+                  "title": "Indicator Completeness Audit"
+                }
+              }
+            },
+            "parameter": {
+              "name": "resultId",
+              "node": {
+                "route": {
+                  "id": "workspace-result-detail",
+                  "title": "Result Record"
+                }
+              }
+            }
+          },
+          "amr": {
+            "route": {
+              "id": "workspace-amr",
+              "title": "Results and AMR"
+            },
+            "parameter": {
+              "name": "amrId",
+              "node": {
+                "route": {
+                  "id": "workspace-amr-detail",
+                  "title": "AMR Submission"
+                }
+              }
+            }
+          },
+          "knowledge": {
+            "route": {
+              "id": "workspace-knowledge",
+              "title": "Documents and Knowledge"
+            },
+            "parameter": {
+              "name": "documentId",
+              "node": {
+                "route": {
+                  "id": "workspace-knowledge-detail",
+                  "title": "Document and Knowledge Record"
+                }
+              }
+            }
+          },
+          "analytics": {
+            "route": {
+              "id": "workspace-analytics",
+              "title": "Analytics and Exports"
+            },
+            "parameter": {
+              "name": "viewId",
+              "node": {
+                "route": {
+                  "id": "workspace-analytics-detail",
+                  "title": "Analytics View"
+                }
+              }
+            }
+          },
+          "programmes": {
+            "route": {
+              "id": "workspace-programmes",
+              "title": "Country Programmes"
+            },
+            "parameter": {
+              "name": "programmeId",
+              "node": {
+                "route": {
+                  "id": "workspace-programme-detail",
+                  "title": "Programme Record"
+                }
+              }
+            }
+          },
+          "organizations": {
+            "route": {
+              "id": "workspace-organizations",
+              "title": "Organization and Grantee Directory"
+            },
+            "parameter": {
+              "name": "organizationId",
+              "node": {
+                "route": {
+                  "id": "workspace-organization-detail",
+                  "title": "Organization Record"
+                }
+              }
+            }
+          },
+          "people": {
+            "route": {
+              "id": "workspace-people",
+              "title": "People and Appointments"
+            },
+            "parameter": {
+              "name": "personId",
+              "node": {
+                "route": {
+                  "id": "workspace-person-detail",
+                  "title": "Person Record"
+                }
+              }
+            }
+          },
+          "committees": {
+            "route": {
+              "id": "workspace-committees",
+              "title": "Committees"
+            },
+            "parameter": {
+              "name": "committeeId",
+              "node": {
+                "route": {
+                  "id": "workspace-committee-detail",
+                  "title": "Committee Record"
+                }
+              }
+            }
+          },
+          "corrections": {
+            "route": {
+              "id": "workspace-corrections",
+              "title": "Data Quality and Corrections"
+            },
+            "parameter": {
+              "name": "correctionId",
+              "node": {
+                "route": {
+                  "id": "workspace-correction-detail",
+                  "title": "Correction Request"
+                }
+              }
+            }
+          },
+          "allocations": {
+            "route": {
+              "id": "workspace-allocations",
+              "title": "Allocations and Recodings"
+            },
+            "parameter": {
+              "name": "allocationId",
+              "node": {
+                "route": {
+                  "id": "workspace-allocation-detail",
+                  "title": "Allocation Event"
+                }
+              }
+            }
+          },
+          "imports": {
+            "route": {
+              "id": "workspace-imports",
+              "title": "Import Center and Source Health"
+            },
+            "parameter": {
+              "name": "importId",
+              "node": {
+                "route": {
+                  "id": "workspace-import-detail",
+                  "title": "Import Run"
+                }
+              }
+            }
+          },
+          "budgets": {
+            "route": {
+              "id": "workspace-budgets",
+              "title": "COB and Annual Work Plans"
+            },
+            "parameter": {
+              "name": "planId",
+              "node": {
+                "route": {
+                  "id": "workspace-budget-detail",
+                  "title": "Annual Work Plan"
+                }
+              }
+            }
+          },
+          "qa": {
+            "route": {
+              "id": "workspace-qa",
+              "title": "QA Inbox"
+            },
+            "parameter": {
+              "name": "issueId",
+              "node": {
+                "route": {
+                  "id": "workspace-qa-detail",
+                  "title": "QA Issue"
+                }
+              }
+            }
+          },
+          "transitions": {
+            "route": {
+              "id": "workspace-transitions",
+              "title": "Transition Assessments"
+            },
+            "parameter": {
+              "name": "assessmentId",
+              "node": {
+                "route": {
+                  "id": "workspace-transition-detail",
+                  "title": "Transition Assessment"
+                }
+              }
+            }
+          },
+          "reporting": {
+            "route": {
+              "id": "workspace-reporting",
+              "title": "Official Reporting and Projections"
+            },
+            "parameter": {
+              "name": "periodId",
+              "node": {
+                "route": {
+                  "id": "workspace-reporting-detail",
+                  "title": "Reporting Period"
+                }
+              }
+            }
+          },
+          "agreements": {
+            "route": {
+              "id": "workspace-agreements",
+              "title": "Agreements and Assurance"
+            },
+            "parameter": {
+              "name": "agreementId",
+              "node": {
+                "route": {
+                  "id": "workspace-agreement-detail",
+                  "title": "Agreement Record"
+                }
+              }
+            }
+          },
+          "finance": {
+            "route": {
+              "id": "workspace-finance",
+              "title": "Finance and Reconciliation"
+            },
+            "parameter": {
+              "name": "financeId",
+              "node": {
+                "route": {
+                  "id": "workspace-finance-detail",
+                  "title": "Finance Exception"
+                }
+              }
+            }
+          },
+          "safeguards": {
+            "route": {
+              "id": "workspace-safeguards",
+              "title": "Safeguards and Risk"
+            },
+            "parameter": {
+              "name": "caseId",
+              "node": {
+                "route": {
+                  "id": "workspace-safeguards-detail",
+                  "title": "Safeguards Case"
+                }
+              }
+            }
+          },
+          "data-exchange": {
+            "route": {
+              "id": "workspace-data-exchange",
+              "title": "Reporting and Data Exchange"
+            },
+            "parameter": {
+              "name": "exchangeId",
+              "node": {
+                "route": {
+                  "id": "workspace-data-exchange-detail",
+                  "title": "Data Exchange Record"
+                }
+              }
+            }
+          },
+          "support": {
+            "route": {
+              "id": "workspace-support",
+              "title": "Support"
+            },
+            "parameter": {
+              "name": "requestId",
+              "node": {
+                "route": {
+                  "id": "workspace-support-detail",
+                  "title": "Support Request"
+                }
+              }
+            }
+          },
+          "learning": {
+            "route": {
+              "id": "workspace-learning",
+              "title": "Learning"
+            }
+          },
+          "saved": {
+            "route": {
+              "id": "saved",
+              "title": "Saved and AI History"
+            }
+          },
+          "profile": {
+            "route": {
+              "id": "profile",
+              "title": "Profile"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "platform-admin-route-tree",
+      "path": "/platform-admin",
+      "title": "Platform Admin Overview",
+      "section": "platform-admin",
+      "state": "local-functional",
+      "audiences": [
+        "platform-admin"
+      ],
+      "tree": {
+        "route": {
+          "id": "platform-admin-overview",
+          "title": "Platform Admin Overview"
+        },
+        "children": {
+          "reporting-cycles": {
+            "route": {
+              "id": "platform-admin-reporting-cycles",
+              "title": "Reporting Cycles"
+            },
+            "parameter": {
+              "name": "cycleId",
+              "node": {
+                "route": {
+                  "id": "platform-admin-reporting-cycle-detail",
+                  "title": "Reporting Cycle"
+                },
+                "children": {
+                  "reports": {
+                    "parameter": {
+                      "name": "reportId",
+                      "node": {
+                        "route": {
+                          "id": "platform-admin-reporting-cycle-report",
+                          "title": "Country Report Governance"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "data": {
+            "route": {
+              "id": "platform-admin-data",
+              "title": "Data and Documents"
+            },
+            "children": {
+              "organizations": {
+                "route": {
+                  "id": "platform-admin-organizations",
+                  "title": "Organization Quality"
+                },
+                "parameter": {
+                  "name": "organizationId",
+                  "node": {
+                    "route": {
+                      "id": "platform-admin-organization-detail",
+                      "title": "Organization Quality Record"
+                    }
+                  }
+                }
+              },
+              "corrections": {
+                "route": {
+                  "id": "platform-admin-corrections",
+                  "title": "Protected Corrections"
+                },
+                "parameter": {
+                  "name": "correctionId",
+                  "node": {
+                    "route": {
+                      "id": "platform-admin-correction-detail",
+                      "title": "Protected Correction"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "access": {
+            "route": {
+              "id": "platform-admin-access",
+              "title": "Access and Audit"
+            }
+          },
+          "operations": {
+            "route": {
+              "id": "platform-admin-operations",
+              "title": "System Operations"
+            }
+          }
+        }
+      }
     },
     {
       "id": "not-found",

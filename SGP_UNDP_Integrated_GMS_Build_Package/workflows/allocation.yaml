@@ -1,0 +1,72 @@
+workflow_code: allocation
+version: 1.1.0
+description: Controlled creation and approval of allocation tranches and adjustments.
+initial_state: DRAFT
+terminal_states:
+- CANCELLED
+- SUPERSEDED
+states:
+- state: DRAFT
+  label: Draft
+  editable: true
+- state: PENDING_REVIEW
+  label: Pending review
+  editable: false
+- state: CHANGES_REQUESTED
+  label: Changes requested
+  editable: true
+- state: APPROVED
+  label: Approved
+  editable: false
+- state: SUPERSEDED
+  label: Superseded
+  editable: false
+- state: CANCELLED
+  label: Cancelled
+  editable: false
+transitions:
+- from: DRAFT
+  to: PENDING_REVIEW
+  action: Submit
+  roles:
+  - allocation_admin
+  guards:
+  - classification complete
+  - decision evidence attached
+  - no blocking QA
+- from: PENDING_REVIEW
+  to: CHANGES_REQUESTED
+  action: Request changes
+  roles:
+  - allocation_admin
+  guards:
+  - comment required
+  - reviewer differs from submitter
+- from: CHANGES_REQUESTED
+  to: PENDING_REVIEW
+  action: Resubmit
+  roles:
+  - allocation_admin
+  guards: []
+- from: PENDING_REVIEW
+  to: APPROVED
+  action: Approve
+  roles:
+  - allocation_admin
+  guards:
+  - reviewer differs from submitter
+  - no blocking QA
+- from: APPROVED
+  to: SUPERSEDED
+  action: Amend
+  roles:
+  - allocation_admin
+  guards:
+  - replacement tranche/adjustment approved
+- from: DRAFT
+  to: CANCELLED
+  action: Cancel
+  roles:
+  - allocation_admin
+  guards:
+  - reason required

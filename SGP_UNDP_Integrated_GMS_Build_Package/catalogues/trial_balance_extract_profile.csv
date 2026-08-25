@@ -1,0 +1,21 @@
+﻿metric_id,metric,observed_value,unit,review_signal,implementation_implication
+TBP-001,Source rows,500,rows,Control,Require query-manifest row total; the standalone file alone cannot prove full-query completeness.
+TBP-002,Source columns,10,columns,Control,Apply the versioned 10-column observed contract plus mandatory production additions.
+TBP-003,Raw amount total,4960818.19,source amount,Critical,"Never publish this total until duplicate disposition, scope, currency and query controls pass."
+TBP-004,Exact unique rows,470,rows,Critical,The raw feed contains repeated byte-equivalent facts.
+TBP-005,Excess exact-duplicate rows,30,rows,Critical,Quarantine duplicate groups; do not silently deduplicate without a source-native line key or signed source correction.
+TBP-006,Exact-duplicate signatures,6,groups,Critical,Each group needs source-query investigation and explicit disposition.
+TBP-007,Potential duplicate inflation,72355.00,source amount,Critical,The supplied extract would be overstated by this amount if every row were summed.
+TBP-008,Blank external PO project reference,22,rows,High,Use invoice-derived candidates only for review; preserve unresolved/global rows in reconciliation.
+TBP-009,Blank PO reference with SGP token in invoice text,9,rows,Review,Offer a candidate project reference with evidence; never auto-approve from free text.
+TBP-010,Negative amounts,3,rows,High,Treat as credit/reversal candidates and require explicit classification/linkage.
+TBP-011,Rows with no SGP token in either reference field,38,rows,Critical,Classify as fee/global/other/excluded through approved rules; token absence is not automatic exclusion.
+TBP-012,Amount with no SGP token in either reference field,444224.55,source amount,Critical,Keep outside grant KPIs until scope classification is approved.
+TBP-013,Distinct purchase orders,465,values,Control,"Use for run diagnostics, not row identity."
+TBP-014,Distinct vouchers,465,values,Control,Voucher is a header key and can contain several financial components.
+TBP-015,All PO line numbers equal 1,Yes,boolean,Critical,The supplied line number cannot identify ledger distributions.
+TBP-016,Transaction date supplied,No,boolean,Critical,Production extract must include posting/accounting date for as-of reporting.
+TBP-017,Currency code supplied,No,boolean,Critical,Production extract must state currency or carry a signed all-USD contract assertion.
+TBP-018,Source distribution line ID supplied,No,boolean,Critical,Production extract must expose a stable distribution/ledger line key.
+TBP-019,Explicit delivery-versus-fee field supplied,No,boolean,Critical,An approved classification mapping is mandatory because delivery and fees cannot share one KPI.
+TBP-020,File SHA-256,ba2bf46e3afbf726fa97de9c2a2697937f91e8de55dee19669adaa39a6edb219,hash,Evidence,Bind this assessment to the exact supplied CSV.

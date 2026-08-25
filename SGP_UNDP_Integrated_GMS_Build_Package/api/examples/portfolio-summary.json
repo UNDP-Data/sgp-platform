@@ -1,0 +1,24 @@
+{
+  "scope": {
+    "country_programme_code": "DEMO-AFG",
+    "operational_phase_code": "OP8-Y1"
+  },
+  "as_of_at": "2026-06-30T23:59:59Z",
+  "allocation_usd": "550000.00",
+  "commitment_usd": "48000.00",
+  "expenditure_usd": "25000.00",
+  "open_po_usd": "23000.00",
+  "active_project_count": 1,
+  "qa": {
+    "blocker": 0,
+    "error": 0,
+    "warning": 0
+  },
+  "source_freshness": [
+    {
+      "source_system_code": "ONEUNOPS_EXP",
+      "reporting_at": "2026-06-30T23:59:59Z",
+      "status": "CURRENT"
+    }
+  ]
+}

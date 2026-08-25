@@ -4,8 +4,11 @@
 
 The repository includes a temporary local backend so the complete MVP can be
 tested as a connected system instead of a collection of browser-only screens.
-It persists operational workflows, evidence files, support, preferences, saved
+It persists operational workflows, canonical country/master-data/reporting
+records, evidence files, support, preferences, saved
 knowledge, assistant history, administration actions and configuration. It
+also persists the integrated allocation, finance-import, budget, QA,
+transition and official-reporting domain. It
 also serves prepared content, local grounded retrieval and the indicative
 partner API.
 
@@ -49,8 +52,10 @@ The default runtime directory is excluded from Git:
 SQLite runs in WAL mode. The database contains structured state and audit
 records; evidence bytes are stored as separate files and referenced from the
 database. Stop the backend before copying `.local/backend/` as a filesystem
-backup. The workspace Profile page also exports and restores a portable JSON
-snapshot containing record state and evidence bytes.
+backup. The workspace Profile page separately downloads a read-only,
+role-scoped lifecycle evidence package containing visible record state and
+available evidence bytes. That detached JSON file cannot be imported or used
+to replace governed records.
 
 Useful commands:
 
@@ -70,12 +75,18 @@ It is destructive and should be used only for test data.
 
 | Domain | Storage | Enforcement |
 | --- | --- | --- |
-| 16 operational workflow families | SQLite state document | Assignment visibility, creation roles and lifecycle-stage ownership |
+| 16 grant-lifecycle workflow families | SQLite state document | Assignment visibility, creation roles and lifecycle-stage ownership |
+| 6 integrated GMS workflow families | Schema-v11 state document | Source contracts, stable ledger keys, row/amount controls, separation of duties, blocking QA and publication gates |
+| Country programmes, organizations, people, appointments and committees | Schema-v11 state document | Assignment/purpose scope, stable identity, optimistic versions and governed actions |
+| Reporting cycles, country reports and corrections | Schema-v11 state document | State-owner separation, evidence gates, idempotent snapshots and audit |
+| Documents, immutable versions, templates and record links | Schema-v11 state document | Classification, precise version links, explicit checksum uniqueness and append-only version metadata |
 | Evidence | Files plus SQLite metadata | Record read/write policy and file identifier isolation |
 | Support cases and public requests | SQLite | Account scope or request email |
 | Saved items and assistant history | SQLite state document | Account-role scope |
-| Preferences and workspace snapshots | SQLite state document | Account-role scope and import validation |
-| Admin actions, settings and overrides | SQLite tables | Minimum role access levels and audit events |
+| Preferences and workspace reads | Canonical role preference and assignment-scoped snapshot in the SQLite state document | One validated preference write path and read-only role-scoped workspace snapshot |
+| Role-aware learning progress | SQLite state document | Account-role catalogue, optimistic version and lesson validation |
+| Admin and IT work items | Derived catalogue plus sparse SQLite overrides | Exact privileged role, section scope, allowed action and optimistic version |
+| Admin settings and overrides | Append-only setting versions and content overrides | Minimum role access levels, retained history and audit events |
 | Portfolio, archive, editorial and grants content | Validated `public/generated` files | Read-only prepared content |
 
 All workflow mutation rules are shared with the frontend definitions, but the
@@ -89,6 +100,11 @@ rendered controls.
 | `/api/health`, `/api/openapi.json` | Runtime health and contract discovery |
 | `/api/auth` | Temporary role sessions |
 | `/api/workspace`, `/api/workflows` | Snapshot, create, edit, transition, note and evidence operations |
+| `/api/operations` | Assignment-scoped canonical operational snapshot and generic record contracts |
+| `/api/gms` | Integrated GMS snapshot, governed transitions and scope-filtered lineage exports |
+| `/api/master-data`, `/api/programmes` | Organizations, people, appointments, committees, memberships and programme strategy versions |
+| `/api/reporting-cycles`, `/api/country-reports` | Versioned cycle configuration, deterministic AMR snapshots, endorsement, validation and lock |
+| `/api/corrections`, `/api/documents`, `/api/templates`, `/api/record-links` | Protected corrections and governed document/template/version relationships |
 | `/api/support`, `/api/public/support` | Signed-in and public support requests |
 | `/api/preferences`, `/api/saved`, `/api/assistant/history` | Account state |
 | `/api/content` | Prepared public runtime data |
@@ -106,17 +122,24 @@ server then enforces that role and its access level. This makes permission and
 lifecycle testing meaningful, but it is not identity proof: anyone with local
 access can select any role.
 
-The active administration model uses one assignment-scoped `agency-admin`, one
-L9 `it-admin`, and one L10 `platform-admin`. The Agency Administrator combines
-agency programme workflows and administration in one account. Legacy Agency
-Programme, FAO, CI, UNDP, Super Admin, IT Frontend, and IT Backend preview
-values are normalized to the current roles; the SQLite schema-v5 migration
-preserves saved items, operational records, evidence ownership, assistant
-history, and active sessions. The unified IT workspace
-keeps frontend and backend operations in separately colored navigation groups
-and retains both route families. TAG Reviewer remains a separate L2 operational
-role, while the National Coordinator owns the complete grant-application record
-and coordinates its review and decision handoffs.
+The active administration model uses one `platform-admin`. CPMT owns the
+operational agreements, finance, safeguards, imports and data-exchange work;
+Platform Admin owns reporting-cycle administration, governed data, access,
+audit and essential site-health operations. The active frontend accepts only
+the six canonical signed-in role identifiers. The SQLite schema-v11 migration
+still rewrites obsolete stored session values to the nearest canonical role so
+that local test records survive the model change; those historical strings are
+not accepted by role parsing or preview links. Compatible account/workspace
+preference copies are folded into one canonical role value; an explicit
+subsequent save resolves any historical conflict without guessing which value
+the user intended. Retired administration URLs are not redirected.
+TAG Reviewer remains a separate L2 operational role, while the National
+Coordinator owns the complete grant-application record and coordinates its
+review and decision handoffs.
+
+The internal domain is UNDP-only. `agencyId` remains in record envelopes as a
+source-lineage field fixed to UNDP in current seed and workflow data; it does
+not create a tenant, account type or second administration path.
 
 The partner routes accept `X-API-Key`. Defaults are:
 
@@ -142,7 +165,7 @@ would expose development authentication and is unsupported.
 | Temporary implementation | Production service requirement |
 | --- | --- |
 | Role selector and opaque local tokens | Enterprise identity, MFA, directory lifecycle and federated claims |
-| Role and stage checks | Central policy service covering agency, assignment, geography, classification, action and expiry |
+| Role and stage checks | Central policy service covering UNDP appointment, assignment, geography, classification, action and expiry |
 | SQLite state document | Transactional relational domain model with migrations and optimistic concurrency |
 | Local evidence directory | Encrypted object storage, malware scanning, retention, legal hold and signed access |
 | SQLite audit table | Immutable centralized audit and security monitoring |
@@ -151,6 +174,18 @@ would expose development authentication and is unsupported.
 | Lexical local assistant | Approved production retrieval, model gateway, evaluations, citations, telemetry and safety controls |
 | Development API keys | Managed gateway credentials, scopes, rotation, revocation, rate limits and usage audit |
 | Local process | Managed runtime, secrets, observability, backups, disaster recovery and deployment environments |
+
+The committed [internal system workflow map](INTERNAL_SYSTEM_WORKFLOW_MAP.md)
+links every signed-in route to these contracts. `npm run map:internal` refreshes
+the map and `npm run validate:internal` rejects missing, stale or unowned routes.
+The [complete end-to-end workflow catalogue](END_TO_END_WORKFLOWS.md) links the
+same routes to 31 user journeys and their terminal-state, rejection, persistence
+and export tests. `npm run map:e2e` refreshes that evidence and `npm run
+validate:e2e` makes the workflow-to-test chain a required verification gate.
+The [integrated GMS build-package crosswalk](GMS_BUILD_PACKAGE_INTEGRATION.md)
+accounts for all 95 package requirements and preserves 17 policy decisions as
+explicit owner-controlled configuration or production gates. `npm run
+validate:gms-package` prevents a requirement from disappearing from that chain.
 
 The temporary API intentionally keeps these boundaries visible. A production
 implementation should replace adapters behind the existing frontend and API

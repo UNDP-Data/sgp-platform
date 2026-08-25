@@ -107,7 +107,7 @@ function DatasetSelector({ compact = false }: { compact?: boolean }) {
       : "Searches both approved knowledge and prepared project records.";
   return <fieldset className={`dataset-selector${compact ? " dataset-selector--compact" : ""}`}>
     <legend>Knowledge source</legend>
-    <div className="segmented-control">{DATA_SOURCES.map((source) => <label className={assistant.dataSource === source.id ? "selected" : ""} key={source.id}>
+    <div className="segmented-control">{DATA_SOURCES.filter((source) => assistant.availableDataSources.includes(source.id)).map((source) => <label className={assistant.dataSource === source.id ? "selected" : ""} key={source.id}>
       <input type="radio" name={compact ? "compact-data-source" : "studio-data-source"} value={source.id} checked={assistant.dataSource === source.id} onChange={() => assistant.setDataSource(source.id)} />
       <span>{source.label}</span>
     </label>)}</div>

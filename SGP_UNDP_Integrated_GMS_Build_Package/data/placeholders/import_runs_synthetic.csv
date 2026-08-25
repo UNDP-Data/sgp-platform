@@ -1,0 +1,4 @@
+﻿import_run_key,snapshot_key,contract_version,status,source_row_count,accepted_row_count,quarantined_row_count,duplicate_row_count,ignored_row_count,source_amount_usd,accepted_amount_usd,quarantined_amount_usd,duplicate_amount_usd,ignored_amount_usd,expected_control_result,is_synthetic
+DEMO-RUN-EXP-001,DEMO-SNAP-EXP-2026-06-30,1.1.0,APPLIED,4,3,1,0,0,70000,65000,5000,0,0,Reconciles,True
+DEMO-RUN-PO-001,DEMO-SNAP-PO-2026-06-30,1.0.0,APPLIED,4,3,1,0,0,153000,138000,15000,0,0,Reconciles,True
+DEMO-RUN-TB-EDGE-001,DEMO-SNAP-TB-EDGE-001,1.1.0,QUARANTINED,6,4,1,1,0,34000,27500,1500,5000,0,Reconciles; apply blocked by quarantined classification,True

@@ -1,0 +1,91 @@
+workflow_code: annual_work_plan
+version: 1.1.0
+description: Annual COB/AWP drafting, eligibility review and management approval.
+initial_state: DRAFT
+terminal_states:
+- LOCKED
+- WITHDRAWN
+states:
+- state: DRAFT
+  label: Draft
+  editable: true
+- state: SUBMITTED
+  label: Submitted
+  editable: false
+- state: ELIGIBILITY_REVIEW
+  label: Eligibility review
+  editable: false
+- state: REVISION_REQUESTED
+  label: Revision requested
+  editable: true
+- state: CPMT_CLEARED
+  label: CPMT/UNOPS cleared
+  editable: false
+- state: GM_APPROVED
+  label: GM approved
+  editable: false
+- state: LOCKED
+  label: Final and locked
+  editable: false
+- state: WITHDRAWN
+  label: Withdrawn
+  editable: false
+transitions:
+- from: DRAFT
+  to: SUBMITTED
+  action: Submit
+  roles:
+  - country_editor
+  guards:
+  - all totals reconcile
+  - required lines complete
+  - no blocking QA
+- from: SUBMITTED
+  to: ELIGIBILITY_REVIEW
+  action: Start review
+  roles:
+  - budget_reviewer
+  guards: []
+- from: ELIGIBILITY_REVIEW
+  to: REVISION_REQUESTED
+  action: Request revision
+  roles:
+  - budget_reviewer
+  guards:
+  - comment required
+- from: REVISION_REQUESTED
+  to: SUBMITTED
+  action: Resubmit
+  roles:
+  - country_editor
+  guards: []
+- from: ELIGIBILITY_REVIEW
+  to: CPMT_CLEARED
+  action: Clear
+  roles:
+  - budget_reviewer
+  guards:
+  - eligibility decision recorded
+  - reviewer differs from submitter
+- from: CPMT_CLEARED
+  to: GM_APPROVED
+  action: Approve
+  roles:
+  - budget_approver
+  guards:
+  - cycle policy requires GM approval
+- from: CPMT_CLEARED
+  to: LOCKED
+  action: Lock
+  roles:
+  - budget_approver
+  guards:
+  - GM approval not required
+  - no blocking QA
+- from: GM_APPROVED
+  to: LOCKED
+  action: Lock
+  roles:
+  - budget_approver
+  guards:
+  - no blocking QA

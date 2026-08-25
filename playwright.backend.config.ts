@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const backendPort = Number(process.env.SGP_E2E_BACKEND_PORT || 18790);
+const frontendPort = Number(process.env.SGP_E2E_FRONTEND_PORT || 14176);
+const backendUrl = `http://127.0.0.1:${backendPort}`;
+const frontendUrl = `http://127.0.0.1:${frontendPort}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   testMatch: "backend-connected.spec.ts",
@@ -7,7 +12,7 @@ export default defineConfig({
   timeout: 60_000,
   workers: 1,
   use: {
-    baseURL: "http://127.0.0.1:4176",
+    baseURL: frontendUrl,
     trace: "retain-on-failure",
     screenshot: "only-on-failure"
   },
@@ -15,22 +20,20 @@ export default defineConfig({
   webServer: [
     {
       command: "node --import tsx server/e2e-index.ts",
-      url: "http://127.0.0.1:8790/api/health",
+      url: `${backendUrl}/api/health`,
       reuseExistingServer: false,
-      timeout: 120_000
+      timeout: 120_000,
+      env: { ...process.env, SGP_E2E_BACKEND_PORT: String(backendPort) }
     },
     {
-      command: "npm run dev -- --port 4176",
-      url: "http://127.0.0.1:4176",
+      command: `npm run dev -- --port ${frontendPort}`,
+      url: frontendUrl,
       reuseExistingServer: false,
       timeout: 120_000,
       env: {
         ...process.env,
-        SGP_BACKEND_URL: "http://127.0.0.1:8790",
-        VITE_SGP_BACKEND_ENABLED: "true",
-        VITE_SGP_BACKEND_URL: "/api",
-        VITE_SGP_AI_API_BASE: "/api/sgp-ai",
-        VITE_SGP_PARTNER_API_BASE: "/api/v1"
+        SGP_BACKEND_URL: backendUrl,
+        VITE_SGP_BACKEND_ENABLED: "true"
       }
     }
   ]

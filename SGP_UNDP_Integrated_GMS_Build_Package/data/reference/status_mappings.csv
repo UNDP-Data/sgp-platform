@@ -1,0 +1,8 @@
+﻿source_project_status,legacy_derived_status,observed_row_count,canonical_operational_status,migration_status
+Currently under execution,b.Ongoing Normal,649,,TO_BE_CONFIRMED
+Currently under execution,c.Ongoing - Expiring Soon,115,,TO_BE_CONFIRMED
+Currently under execution,f.Expired,66,,TO_BE_CONFIRMED
+Not active yet,a.Not Active Yet,207,,TO_BE_CONFIRMED
+"Project Activities Completed, Final Report Pending",d.Activities Completed Only,242,,TO_BE_CONFIRMED
+Project Terminated Before Completion,g.Terminated,567,,TO_BE_CONFIRMED
+Satisfactorily Completed,e.Fully Completed,8150,,TO_BE_CONFIRMED

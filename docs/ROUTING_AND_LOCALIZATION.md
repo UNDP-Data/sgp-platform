@@ -2,11 +2,22 @@
 
 ## Route contract
 
-`src/sitemap.json` is the canonical 100-pattern route catalogue.
+`src/sitemap.json` is the canonical 91-pattern route catalogue.
 `scripts/generate-runtime-sitemap.mjs` creates
-`src/runtime-sitemap.json` during build. Unknown paths resolve to the
-application not-found screen, while documented legacy paths redirect to their
-canonical destination.
+`src/runtime-sitemap.json` during build. It compiles all 68 signed-in paths
+into two protected nested trees—Workspace and Platform Admin—reducing the
+browser catalogue from 91 to 25 objects while retaining
+the original route ID, title, pattern and access behavior for every concrete URL. The full
+91-pattern source remains the documentation and integration contract. Unknown paths resolve to the
+application not-found screen. Retired role-specific administration URLs do not
+redirect; only public and workspace aliases remain.
+
+`src/routing/destinationRegistry.ts` exposes the one cumulative signed-in
+destination catalogue: 27 operational, five administration/access and three
+account destinations. Six role portal profiles hold only ordered references
+to those destinations. The same destination may therefore appear in several
+role portals without duplicating its page or URL. Navigation remains separate
+from authorization.
 
 Use `AppLink` for internal links and the helpers in
 `src/lib/browser/navigation.ts` for imperative navigation. Direct calls to
@@ -28,7 +39,7 @@ handoff, and application actions remain consistent.
 
 ## Operational workspace routes
 
-Country programme, review, committee, CPMT and participating-agency accounts
+Country programme, review, committee and CPMT accounts
 share one assignment-scoped Workspace shell. Record detail routes remain under
 their parent operational area:
 
@@ -57,8 +68,26 @@ their parent operational area:
 /workspace/analytics/:viewId
 /workspace/programmes
 /workspace/programmes/:programmeId
+/workspace/organizations
+/workspace/organizations/:organizationId
+/workspace/people
+/workspace/people/:personId
+/workspace/committees
+/workspace/committees/:committeeId
 /workspace/corrections
 /workspace/corrections/:correctionId
+/workspace/allocations
+/workspace/allocations/:allocationId
+/workspace/imports
+/workspace/imports/:importId
+/workspace/budgets
+/workspace/budgets/:planId
+/workspace/qa
+/workspace/qa/:issueId
+/workspace/transitions
+/workspace/transitions/:assessmentId
+/workspace/reporting
+/workspace/reporting/:periodId
 /workspace/agreements
 /workspace/agreements/:agreementId
 /workspace/finance
@@ -72,15 +101,32 @@ their parent operational area:
 /workspace/learning
 /workspace/saved
 /workspace/profile
+/platform-admin
+/platform-admin/reporting-cycles
+/platform-admin/reporting-cycles/:cycleId
+/platform-admin/reporting-cycles/:cycleId/reports/:reportId
+/platform-admin/data
+/platform-admin/data/organizations
+/platform-admin/data/organizations/:organizationId
+/platform-admin/data/corrections
+/platform-admin/data/corrections/:correctionId
+/platform-admin/access
+/platform-admin/operations
 ```
 
 Editing states, evidence, comments, decisions, corrections, external handoffs,
 and AI context remain within their parent record. The selected preview role and
-active assignment determine visible navigation. Production services must
-enforce the same agency, geography, programme, record, field, lifecycle,
+active assignment determine visible navigation. These routes form a cumulative
+catalogue, not a universal menu: the six signed-in account types receive
+different ordered destinations and actions. Production services must
+enforce the same UNDP assignment, geography, programme, record, field, lifecycle,
 classification, purpose and expiry scope; route visibility alone is not an
 authorization boundary. Retired application, visit, report, notification and
 standalone AI-history URLs redirect to their consolidated destinations.
+The compatibility layer retains 26 exact paths and nine prefix paths, expressed
+through one exact map and data-driven prefix families instead of separate
+imperative branches. They can be retired only after production usage evidence
+shows that the corresponding historic links are no longer active.
 
 ## Project-site base
 

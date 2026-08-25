@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { OPEN_GRANTS } from "../src/data/open-grants";
+import type { IndicatorAuditPayload } from "../src/services/content";
 import type { BackendConfig } from "./config";
 
 type ArchiveItem = {
@@ -63,6 +64,10 @@ export class ContentRepository {
 
   provenancePayload() {
     return this.json<Record<string, unknown>>("provenance.json");
+  }
+
+  indicatorAuditPayload() {
+    return this.json<IndicatorAuditPayload>("audits/indicator-completeness.json");
   }
 
   grantsPayload() {

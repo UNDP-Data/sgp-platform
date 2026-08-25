@@ -48,13 +48,17 @@ async function copyIndicatorAudit() {
   if (value?.schemaVersion !== "sgp-indicator-completeness-audit-v1") throw new Error("Indicator audit has an unsupported schema");
   if (!value.summary?.population || !value.summary?.completeness || !value.breakdowns?.country) throw new Error("Indicator audit is incomplete");
   await mkdir(auditsOutput, { recursive: true });
-  await copyFile(indicatorAuditSource, path.join(auditsOutput, "indicator-completeness.json"));
+  // Project-level issue rows are purpose-bound operational evidence. The
+  // public generated package retains only aggregate audit inputs; signed-in
+  // workspaces receive an assignment-scoped projection from the backend.
+  const publicBuffer = Buffer.from(JSON.stringify({ ...value, topIssues: [] }));
+  await writeFile(path.join(auditsOutput, "indicator-completeness.json"), publicBuffer);
   manifest.sources.push({
     artifact: "audits/indicator-completeness.json",
     source: path.relative(root, indicatorAuditSource),
-    sha256: sha256(buffer),
+    sha256: sha256(publicBuffer),
     sourceSha256: sha256(buffer),
-    bytes: buffer.length,
+    bytes: publicBuffer.length,
     records: Number(value.summary.source?.indicator_rows_matched || 0),
     validation: "passed"
   });

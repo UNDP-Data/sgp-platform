@@ -1,52 +1,51 @@
 import {
-  emptyWorkflowValues, WORKFLOW_DEFINITIONS, WORKFLOW_SEEDS, type OperationalRole
+  emptyWorkflowValues, isGenericWorkflowSection, WORKFLOW_DEFINITIONS, WORKFLOW_SEEDS, type OperationalRole
 } from "../src/workspace/workflowDefinitions";
-import type {
-  SupportCase, WorkflowRecord, WorkspacePreferences
-} from "../src/workspace/workflowStore";
+import { operationalRoleForAccount, parseOperationalRole } from "../src/workspace/operationalRoles";
+import {
+  workflowRecordLinks, workflowRecordScope, type SupportCase, type WorkflowRecord, type WorkspacePreferences
+} from "../src/workspace/workflowModel";
+import { seededWorkflowRecords } from "../src/workspace/workflowFixtures";
 import type { AssistantSnapshot } from "../src/lib/ai/assistantPersistence";
 import { parseRole, type Role } from "../src/auth/roles";
+import { initialOperationalState, migrateOperationalState, type OperationalState } from "../src/operations/operationalData";
+import { initialGmsState, migrateGmsState, type GmsState } from "../src/gms/gmsData";
+import { migrateLearningProgress, type LearningProgressRecord } from "./internalInfrastructure";
+
+export const BACKEND_SCHEMA_VERSION = 13 as const;
+export const CANONICAL_GENERIC_WORKFLOW_SEEDS = WORKFLOW_SEEDS.filter((seed) => isGenericWorkflowSection(seed.section));
 
 export type BackendState = {
-  schemaVersion: 5;
+  schemaVersion: typeof BACKEND_SCHEMA_VERSION;
   records: WorkflowRecord[];
   supportCases: SupportCase[];
   preferences: Partial<Record<OperationalRole, WorkspacePreferences>>;
+  accountPreferences: Partial<Record<Exclude<Role, "public">, WorkspacePreferences>>;
   savedItems: Partial<Record<Exclude<Role, "public">, string[]>>;
   assistantSnapshots: Record<string, AssistantSnapshot>;
+  learningProgress: Partial<Record<Exclude<Role, "public">, LearningProgressRecord>>;
+  operations: OperationalState;
+  gms: GmsState;
 };
 
 const FIXTURE_TIME = "2026-08-03T09:00:00.000Z";
-
-function migrateOperationalRole(value: unknown): OperationalRole | null {
-  return ["programme-assistant", "reviewer", "nsc", "national-coordinator", "cpmt", "agency-programme"].includes(String(value))
-    ? value as OperationalRole
-    : null;
-}
 
 function migrateSignedInRole(value: string) {
   const role = parseRole(value);
   return role === "public" ? null : role;
 }
 
+function samePreferences(left: WorkspacePreferences, right: WorkspacePreferences) {
+  return left.language === right.language
+    && left.deadlineEmails === right.deadlineEmails
+    && left.serviceUpdates === right.serviceUpdates;
+}
+
 export function initialBackendState(): BackendState {
+  const operations = initialOperationalState();
   return {
-    schemaVersion: 5,
-    records: WORKFLOW_SEEDS.map((seed) => ({
-      ...seed,
-      assignedRoles: [...WORKFLOW_DEFINITIONS[seed.section].roles],
-      notes: [],
-      attachments: [],
-      history: [{
-        id: `EVT-${seed.id}`,
-        actor: WORKFLOW_DEFINITIONS[seed.section].roles[0],
-        action: "created",
-        summary: "Operational record created",
-        at: FIXTURE_TIME
-      }],
-      createdAt: FIXTURE_TIME,
-      updatedAt: FIXTURE_TIME
-    })),
+    schemaVersion: BACKEND_SCHEMA_VERSION,
+    records: seededWorkflowRecords(operations),
     supportCases: [{
       id: "SUP-KEN-001",
       requesterRole: "national-coordinator",
@@ -59,51 +58,99 @@ export function initialBackendState(): BackendState {
       history: [{ id: "EVT-SUP-KEN-001", actor: "national-coordinator", summary: "Support case opened", at: FIXTURE_TIME }]
     }],
     preferences: {},
+    accountPreferences: {},
     savedItems: {},
-    assistantSnapshots: {}
+    assistantSnapshots: {},
+    learningProgress: {},
+    operations,
+    gms: initialGmsState()
   };
+}
+
+/**
+ * Checks the canonical demo workflow fixtures without treating the database as
+ * immutable. Additional governed generic records are valid, but every seed
+ * must remain present exactly once in its declared family and specialized
+ * operational families must stay in their canonical stores.
+ */
+export function workflowSeedIntegrityIssues(records: WorkflowRecord[]) {
+  const issues: string[] = [];
+  const recordsById = new Map<string, WorkflowRecord[]>();
+  for (const record of records) {
+    const matches = recordsById.get(record.id) || [];
+    matches.push(record);
+    recordsById.set(record.id, matches);
+    if (!WORKFLOW_DEFINITIONS[record.section]) issues.push(`Workflow ${record.id} uses unknown family ${record.section}.`);
+    else if (!isGenericWorkflowSection(record.section)) issues.push(`Workflow ${record.id} duplicates specialized ${record.section} runtime state.`);
+  }
+  for (const [id, matches] of recordsById) {
+    if (matches.length > 1) issues.push(`Workflow ID ${id} occurs ${matches.length} times.`);
+  }
+  for (const seed of CANONICAL_GENERIC_WORKFLOW_SEEDS) {
+    const matches = recordsById.get(seed.id) || [];
+    if (!matches.length) issues.push(`Canonical workflow seed ${seed.id} is missing.`);
+    else if (matches[0].section !== seed.section) issues.push(`Canonical workflow seed ${seed.id} must use ${seed.section}, found ${matches[0].section}.`);
+  }
+  return issues;
 }
 
 export function migrateBackendState(value: unknown): BackendState {
   if (!value || typeof value !== "object") return initialBackendState();
-  const candidate = value as Partial<BackendState>;
+  // Obsolete controlPlaneItems/controlPlaneOverrides fields are intentionally
+  // ignored. Loading an older database remains safe while synthetic queues are
+  // retired from the active schema.
+  const candidate = value as Partial<Omit<BackendState, "schemaVersion">> & { schemaVersion?: number };
+  const legacyKnowledgeStages = Number(candidate.schemaVersion || 0) < 13;
   const records = Array.isArray(candidate.records) ? candidate.records.flatMap((record) => {
     const definition = record && WORKFLOW_DEFINITIONS[record.section];
-    if (!record || !definition) return [];
+    if (!record || !definition || !isGenericWorkflowSection(record.section)) return [];
     const seedValues = WORKFLOW_SEEDS.find((seed) => seed.id === record.id)?.values || {};
     return [{
       ...record,
+      stageIndex: legacyKnowledgeStages && record.section === "knowledge"
+        ? ([0, 2, 3, 4][record.stageIndex] ?? record.stageIndex)
+        : record.stageIndex,
       assignedRoles: [...definition.roles],
+      version: Number.isInteger(record.version) && record.version > 0 ? record.version : 1,
+      scope: record.scope || workflowRecordScope(record.id),
+      links: Array.isArray(record.links) ? record.links : workflowRecordLinks(record.id, record.section),
+      frozenVersions: Array.isArray(record.frozenVersions) ? record.frozenVersions.map((version) => ({
+        ...version,
+        links: Array.isArray(version.links) ? version.links : (Array.isArray(record.links) ? record.links : workflowRecordLinks(record.id, record.section)),
+        documentVersionIds: Array.isArray(version.documentVersionIds) ? version.documentVersionIds : [],
+        documentLinkIds: Array.isArray(version.documentLinkIds) ? version.documentLinkIds : [],
+        authority: version.authority || { userId: "unknown", appointmentIds: [], delegationIds: [] }
+      })) : [],
       values: { ...emptyWorkflowValues(definition), ...seedValues, ...record.values },
       notes: (record.notes || []).flatMap((note) => {
-        const createdBy = migrateOperationalRole(note.createdBy);
+        const createdBy = parseOperationalRole(note.createdBy);
         return createdBy ? [{ ...note, createdBy }] : [];
       }),
       attachments: (record.attachments || []).flatMap((attachment) => {
-        const storedBy = migrateOperationalRole(attachment.storedBy);
+        const storedBy = parseOperationalRole(attachment.storedBy);
         return storedBy ? [{ ...attachment, storedBy }] : [];
       }),
       history: (record.history || []).flatMap((history) => {
-        const actor = migrateOperationalRole(history.actor);
+        const actor = parseOperationalRole(history.actor);
         return actor ? [{ ...history, actor }] : [];
       })
     } satisfies WorkflowRecord];
   }) : initialBackendState().records;
   const supportCases = Array.isArray(candidate.supportCases) ? candidate.supportCases.flatMap((item) => {
-    const requesterRole = migrateOperationalRole(item.requesterRole);
+    const requesterRole = parseOperationalRole(item.requesterRole);
     if (!requesterRole) return [];
     return [{
       ...item,
       requesterRole,
       history: (item.history || []).flatMap((history) => {
-        const actor = migrateOperationalRole(history.actor);
+        const actor = parseOperationalRole(history.actor);
         return actor ? [{ ...history, actor }] : [];
       })
     } satisfies SupportCase];
   }) : [];
   const preferences: BackendState["preferences"] = {};
   for (const [role, preference] of Object.entries(candidate.preferences || {})) {
-    const nextRole = migrateOperationalRole(role);
+    const nextRole = parseOperationalRole(role);
     if (nextRole && preference) preferences[nextRole] = preference;
   }
   const savedItems: BackendState["savedItems"] = {};
@@ -119,7 +166,28 @@ export function migrateBackendState(value: unknown): BackendState {
     const role = migrateSignedInRole(key.slice(0, separator));
     if (role) assistantSnapshots[`${role}${key.slice(separator)}`] = snapshot;
   }
-  return { schemaVersion: 5, records, supportCases, preferences, savedItems, assistantSnapshots };
+  const accountPreferences = Object.fromEntries(Object.entries(candidate.accountPreferences || {}).flatMap(([role, preference]) => {
+    const nextRole = migrateSignedInRole(role);
+    return nextRole && preference ? [[nextRole, preference]] : [];
+  })) as BackendState["accountPreferences"];
+  for (const accountRole of Object.keys(accountPreferences) as Array<Exclude<Role, "public">>) {
+    const accountPreference = accountPreferences[accountRole];
+    const workspaceRole = operationalRoleForAccount(accountRole);
+    if (!accountPreference || !workspaceRole) continue;
+    const workspacePreference = preferences[workspaceRole];
+    if (!workspacePreference || samePreferences(workspacePreference, accountPreference)) {
+      preferences[workspaceRole] = accountPreference;
+      delete accountPreferences[accountRole];
+    }
+  }
+  return {
+    schemaVersion: BACKEND_SCHEMA_VERSION, records, supportCases, preferences,
+    accountPreferences,
+    savedItems, assistantSnapshots,
+    learningProgress: migrateLearningProgress(candidate.learningProgress),
+    operations: migrateOperationalState(candidate.operations),
+    gms: migrateGmsState(candidate.gms)
+  };
 }
 
 export function emptyAssistantSnapshot(): AssistantSnapshot {

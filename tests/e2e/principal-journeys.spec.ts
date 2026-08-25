@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
+import { expect, test } from "./static-test";
 
 const sitemap = JSON.parse(readFileSync(new URL("../../src/sitemap.json", import.meta.url), "utf8")) as {
   routes: Array<{ path: string }>;
@@ -8,11 +8,9 @@ const sitemap = JSON.parse(readFileSync(new URL("../../src/sitemap.json", import
 
 function roleForPath(path: string) {
   if (path.startsWith("/platform-admin")) return "platform-admin";
-  if (path.startsWith("/it-admin")) return "it-admin";
-  if (path.startsWith("/admin")) return "agency-admin";
   if (path.startsWith("/workspace/reviews")) return "reviewer";
   if (path.startsWith("/workspace/decisions")) return "nsc";
-  if (path.startsWith("/workspace/agreements") || path.startsWith("/workspace/finance") || path.startsWith("/workspace/safeguards") || path.startsWith("/workspace/data-exchange")) return "agency-admin";
+  if (path.startsWith("/workspace/agreements") || path.startsWith("/workspace/finance") || path.startsWith("/workspace/safeguards") || path.startsWith("/workspace/data-exchange")) return "cpmt";
   if (path.startsWith("/workspace/programmes") || path.startsWith("/workspace/corrections")) return "cpmt";
   return "national-coordinator";
 }
@@ -27,10 +25,18 @@ test("public journey reaches funding, knowledge and the shared assistant", async
   await expect(page.getByText(/migrated records/)).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: /Open SGP assistant/i }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".assistant-dock")).toHaveCSS("overflow", "hidden");
   await expect(page.getByRole("heading", { name: "Ask SGP", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ask SGP knowledge" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("public section tabs use the shared compact hero bar", async ({ page }) => {
+  for (const path of ["/funding", "/knowledge", "/stories", "/community", "/help"]) {
+    await page.goto(path);
+    await expect(page.locator(".page-hero.page-hero--compact")).toBeVisible();
+  }
 });
 
 test("Knowledge Studio and Ask SGP expose the shared assistant at different depths", async ({ page }) => {
@@ -53,6 +59,8 @@ test("portfolio dashboard is integrated as a native route", async ({ page }, tes
   await expect(page.locator(".impact-atlas-stage")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("dialog", { name: "How would you like to begin?" })).toHaveCount(0);
   await expect(page.locator("iframe")).toHaveCount(0);
+  const headerTabs = page.locator(".primary-nav a");
+  await expect(page.locator('.primary-nav a[aria-current="page"]')).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   const map = page.locator(".map-svg");
   const transform = page.locator(".map-transform-group");
   if (testInfo.project.name === "mobile") {
@@ -60,12 +68,42 @@ test("portfolio dashboard is integrated as a native route", async ({ page }, tes
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
     return;
   }
+  await headerTabs.first().hover();
+  await expect(headerTabs.first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await map.hover();
   const beforeTransform = await transform.getAttribute("transform");
   const beforeScroll = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, -280);
   await expect.poll(() => transform.getAttribute("transform")).not.toBe(beforeTransform);
   expect(await page.evaluate(() => window.scrollY)).toBe(beforeScroll);
+
+  const jordan = page.locator('.country[data-iso3="JOR"]').first();
+  await jordan.hover();
+  const countryTooltip = page.locator(".floating-tooltip");
+  await expect(countryTooltip).toContainText("JORDAN:");
+  await expect(page.locator(".global-tooltip")).toHaveCount(0);
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+
+  const stage = page.locator(".sgp-atlas-stage");
+  const stageBeforeHover = await stage.boundingBox();
+  const widthBeforeHover = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth
+  }));
+  await page.locator(".sgp-context-head").hover();
+  const globalTooltip = page.locator(".global-tooltip");
+  await expect(globalTooltip).toBeVisible();
+  const globalTooltipBox = await globalTooltip.boundingBox();
+  const stageAfterHover = await stage.boundingBox();
+  expect(globalTooltipBox).not.toBeNull();
+  expect(globalTooltipBox!.x).toBeGreaterThanOrEqual(8);
+  expect(globalTooltipBox!.x + globalTooltipBox!.width).toBeLessThanOrEqual(viewport!.width - 8);
+  expect(stageAfterHover).toEqual(stageBeforeHover);
+  expect(await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth
+  }))).toEqual(widthBeforeHover);
 });
 
 test("account menu exposes workspace tools and signed-in work dashboard", async ({ page }) => {
@@ -84,7 +122,7 @@ test("account menu exposes workspace tools and signed-in work dashboard", async 
   expect(await page.evaluate(() => localStorage.getItem("sgp-klp-preview-role"))).toBe("reviewer");
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
   await expect(page.getByText("Priority queue", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /items to review/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /current action/ })).toBeVisible();
 
   await account.getByRole("button", { name: /Log out/ }).click();
   await expect(page.locator(".account-trigger")).toContainText("Sign in");
@@ -96,39 +134,34 @@ test("account menu exposes workspace tools and signed-in work dashboard", async 
   expect(await page.evaluate(() => localStorage.getItem("sgp-klp-preview-role"))).toBe("national-coordinator");
 });
 
-test("signed-out workspace offers every user type and opens its configured workspace", async ({ page }) => {
+test("SYS-008 signed-out workspace offers every user type without environment disclaimers", async ({ page }) => {
   const roles = [
     ["programme-assistant", "Programme Assistant", "/workspace", "L1"],
     ["reviewer", "TAG Reviewer", "/workspace", "L2"],
     ["nsc", "NSC Member / Chair", "/workspace", "L3"],
     ["national-coordinator", "National Coordinator", "/workspace", "L4"],
     ["cpmt", "CPMT programme user", "/workspace", "L5"],
-    ["agency-admin", "Agency administrator", "/admin", "L6"],
-    ["platform-admin", "Platform administrator", "/platform-admin", "L10"],
-    ["it-admin", "IT administrator", "/it-admin", "L9"]
+    ["platform-admin", "Platform administrator", "/platform-admin", "L10"]
   ] as const;
 
   await page.goto("/workspace");
   await expect(page.getByRole("heading", { name: "Sign in to open your workspace" })).toBeVisible();
-  await expect(page.getByText("Persistent temporary backend", { exact: true })).toBeVisible();
+  await expect(page.getByText("Persistent records", { exact: true })).toBeVisible();
   await expect(page.getByText("No credentials required", { exact: true })).toHaveCount(0);
   await expect(page.locator(".workspace-signin__notice")).toHaveCount(0);
   const cards = page.locator(".workspace-signin-card");
   await expect(cards).toHaveCount(roles.length);
   await expect(cards.locator(".workspace-signin-card__icon svg")).toHaveCount(roles.length);
-  const agencyGroup = page.locator('.workspace-signin-group[aria-labelledby="workspace-signin-agency"]');
-  await expect(agencyGroup.getByRole("heading", { name: "Agency workspaces" })).toBeVisible();
-  await expect(agencyGroup.locator(".workspace-signin-card")).toHaveCount(1);
-  expect(await agencyGroup.locator(".workspace-signin-card").evaluateAll((items) =>
-    items.map((item) => item.getAttribute("data-role"))
-  )).toEqual(["agency-admin"]);
+  const programmeGroup = page.locator('.workspace-signin-group[aria-labelledby="workspace-signin-programme"]');
+  await expect(programmeGroup.getByRole("heading", { name: "Programme workspaces" })).toBeVisible();
+  await expect(programmeGroup.locator(".workspace-signin-card")).toHaveCount(5);
   const administrationGroup = page.locator('.workspace-signin-group[aria-labelledby="workspace-signin-administration"]');
-  await expect(administrationGroup.locator(".workspace-signin-card")).toHaveCount(2);
-  await expect(administrationGroup.locator('[data-role="agency-admin"]')).toHaveCount(0);
+  await expect(administrationGroup.locator(".workspace-signin-card")).toHaveCount(1);
+  await expect(administrationGroup.locator('[data-role="platform-admin"]')).toHaveCount(1);
   const accents = await cards.evaluateAll((items) => items.map((item) =>
     getComputedStyle(item).getPropertyValue("--signin-accent").trim()
   ));
-  expect(new Set(accents).size).toBe(8);
+  expect(new Set(accents).size).toBe(6);
 
   for (const [role, label, homeHref, accessLevel] of roles) {
     await page.evaluate(() => localStorage.removeItem("sgp-klp-preview-role"));
@@ -140,6 +173,7 @@ test("signed-out workspace offers every user type and opens its configured works
     await expect.poll(() => page.evaluate(() => window.location.pathname)).toBe(homeHref);
     await expect.poll(() => page.evaluate(() => new URLSearchParams(window.location.search).get("role"))).toBe(role);
     await expect(page.locator(".account-trigger")).toContainText(label);
+    await expect(page.locator(".persistence-mode")).toHaveCount(0);
   }
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -177,7 +211,7 @@ test("navigation state, legacy redirects and dismissible menus remain resilient"
   test.skip(testInfo.project.name !== "desktop", "one browser covers the navigation foundation");
   await page.addInitScript(() => {
     localStorage.setItem("sgp-klp-preview-role", "corrupted-role");
-    localStorage.setItem("sgp-klp-saved-items", "{broken");
+    localStorage.setItem("sgp-klp-saved-items:public", "{broken");
   });
   await page.goto("/workspace");
   await expect(page.getByRole("heading", { name: "Sign in to open your workspace" })).toBeVisible();
@@ -234,19 +268,25 @@ test("shared permissioned links activate and retain their technical-demo user ty
 
 test("every workspace route keeps its navigation and fixed-height context header", async ({ page }, testInfo) => {
   const routes: Array<[string, string, string, string, string, number]> = [
-    ["/workspace", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 10],
-    ["/workspace/proposals", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 10],
-    ["/workspace/reviews/KEN-REV-014", "reviewer", "L2", "rgb(26, 112, 109)", "TAG Reviewer workspace", 7],
-    ["/workspace/decisions", "nsc", "L3", "rgb(52, 116, 102)", "NSC workspace", 7],
-    ["/workspace/grants/KEN-GRT-014", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 14],
-    ["/workspace/amr", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 14],
-    ["/workspace/programmes", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 12],
-    ["/workspace/corrections", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 12],
-    ["/workspace/agreements", "agency-admin", "L6", "rgb(108, 101, 56)", "Agency workspace", 16],
-    ["/workspace/data-exchange/UNDP-EXC-001", "agency-admin", "L6", "rgb(108, 101, 56)", "Agency workspace", 16],
-    ["/workspace/support", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 10],
-    ["/workspace/saved", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 10],
-    ["/workspace/profile", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 10]
+    ["/workspace", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 18],
+    ["/workspace/proposals", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 18],
+    ["/workspace/reviews/KEN-REV-014", "reviewer", "L2", "rgb(26, 112, 109)", "TAG Reviewer workspace", 10],
+    ["/workspace/decisions", "nsc", "L3", "rgb(52, 116, 102)", "NSC workspace", 10],
+    ["/workspace/grants/KEN-GRT-014", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 22],
+    ["/workspace/amr", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 22],
+    ["/workspace/amr/AMR-KEN-2026", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 22],
+    ["/workspace/organizations/ORG-KEN-001", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 22],
+    ["/workspace/people/PER-KEN-001", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 22],
+    ["/workspace/committees/COM-KEN-NSC", "national-coordinator", "L4", "rgb(78, 118, 93)", "National Coordinator workspace", 22],
+    ["/workspace/programmes", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 26],
+    ["/workspace/programmes/PRG-KEN-OP8", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 26],
+    ["/workspace/corrections", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 26],
+    ["/workspace/corrections/COR-KEN-014", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 26],
+    ["/workspace/agreements", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 26],
+    ["/workspace/data-exchange/UNDP-EXC-001", "cpmt", "L5", "rgb(89, 105, 71)", "CPMT workspace", 26],
+    ["/workspace/support", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 18],
+    ["/workspace/saved", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 18],
+    ["/workspace/profile", "programme-assistant", "L1", "rgb(0, 107, 115)", "Programme Assistant workspace", 18]
   ];
   const headerHeights: number[] = [];
 
@@ -262,6 +302,17 @@ test("every workspace route keeps its navigation and fixed-height context header
     await expect(page.locator(".role-area")).toHaveAttribute("data-role", role);
     await expect(page.locator(".workspace-page-hero")).toBeVisible();
     await expect(page.locator(".workspace-page-hero")).toHaveCSS("background-color", accent);
+    const heroCopy = await page.locator(".workspace-page-hero").evaluate((hero) => {
+      const paragraph = hero.querySelector("p:not(.eyebrow)");
+      const heroBounds = hero.getBoundingClientRect();
+      const paragraphBounds = paragraph?.getBoundingClientRect();
+      return {
+        words: (paragraph?.textContent || "").trim().split(/\s+/u).filter(Boolean).length,
+        contained: Boolean(paragraphBounds && paragraphBounds.bottom <= heroBounds.bottom + 1)
+      };
+    });
+    expect(heroCopy.words).toBeLessThanOrEqual(24);
+    expect(heroCopy.contained).toBe(true);
     headerHeights.push(await page.locator(".workspace-page-hero").evaluate((element) => element.getBoundingClientRect().height));
   }
 
@@ -271,11 +322,11 @@ test("every workspace route keeps its navigation and fixed-height context header
 
 test("every standard role lands on its complete Overview experience", async ({ page }) => {
   const roles = [
-    ["programme-assistant", 10],
-    ["reviewer", 7],
-    ["nsc", 7],
-    ["national-coordinator", 14],
-    ["cpmt", 12]
+    ["programme-assistant", 18],
+    ["reviewer", 10],
+    ["nsc", 10],
+    ["national-coordinator", 22],
+    ["cpmt", 26]
   ] as const;
 
   await page.goto("/");
@@ -303,17 +354,8 @@ test("operational roles expose their full journey without widening assignment sc
   await expect(page.locator(".workspace-scope-grid")).toContainText(/other regions/i);
   const cpmtNav = page.getByRole("navigation", { name: "CPMT workspace sections" });
   await expect(cpmtNav.getByRole("link", { name: "Data Quality and Corrections" })).toBeVisible();
-  await expect(cpmtNav.getByRole("link", { name: "Finance and Reconciliation" })).toHaveCount(0);
-
-  await page.goto("/workspace/profile?role=agency-admin");
-  await expect(page.locator(".workspace-scope-grid")).toContainText("Native KLP grant management");
-  const agencyNav = page.getByRole("navigation", { name: "Agency workspace sections" });
-  await expect(agencyNav.getByRole("link", { name: "Agreements and Assurance" })).toBeVisible();
-  await expect(agencyNav.getByRole("link", { name: "Document Management" })).toBeVisible();
-  await expect(agencyNav.getByRole("link", { name: "Data Quality and Corrections" })).toHaveCount(0);
-  await page.goto("/workspace/saved?role=agency-admin");
-  await expect(page.getByRole("tab", { name: "Saved items" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "AI Chat History" })).toBeVisible();
+  await expect(cpmtNav.getByRole("link", { name: "Finance and Reconciliation" })).toBeVisible();
+  await expect(cpmtNav.getByRole("link", { name: "Agreements and Assurance" })).toBeVisible();
 
   await page.goto("/workspace/proposals?role=reviewer");
   await expect(page.getByRole("button", { name: "New grant application" })).toHaveCount(0);
@@ -324,7 +366,27 @@ test("operational roles expose their full journey without widening assignment sc
   await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
 });
 
-test("a National Coordinator can edit, evidence, submit and resume a complete grant application", async ({ page }, testInfo) => {
+test("WF-022 restores saved items and scoped assistant history after reload", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "one desktop browser covers account-scoped restoration");
+  await page.addInitScript(() => {
+    localStorage.setItem("sgp-klp-preview-role", "national-coordinator");
+    localStorage.setItem("sgp-klp-saved-items:national-coordinator", JSON.stringify(["node-test"]));
+    localStorage.setItem("sgp-klp-assistant-v1:workspace:national-coordinator", JSON.stringify({
+      messages: [{ id: "saved-question", role: "user", content: "How do grant results enter the annual report?", createdAt: "2026-08-22T10:00:00.000Z" }],
+      sources: [], ideas: []
+    }));
+  });
+
+  await page.goto("/workspace/saved?role=national-coordinator");
+  await expect(page.locator(".workspace-summary > div").filter({ hasText: "Knowledge resources" }).locator("strong")).toHaveText("1");
+  await page.getByRole("tab", { name: "AI Chat History" }).click();
+  await expect(page.getByText("How do grant results enter the annual report?", { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole("tab", { name: "AI Chat History" }).click();
+  await expect(page.getByText("How do grant results enter the annual report?", { exact: true })).toBeVisible();
+});
+
+test("WF-002 WF-020 WF-023 a National Coordinator can submit an application, resolve support and export read-only evidence", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one desktop browser covers the persisted workflow transaction");
 
   await page.goto("/");
@@ -334,7 +396,7 @@ test("a National Coordinator can edit, evidence, submit and resume a complete gr
   });
   await page.goto("/workspace/proposals/KEN-PRP-014?role=national-coordinator");
   await expect(page.getByRole("heading", { name: "Community biodiversity corridors" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Grant application sections" }).getByRole("button")).toHaveCount(10);
+  await expect(page.getByRole("tablist", { name: "Grant application sections" }).getByRole("tab")).toHaveCount(11);
   await page.getByLabel(/Overall project objective/).fill("Restore priority coastal habitat and strengthen locally governed, climate-resilient livelihoods through an evidence-led community programme.");
   await page.getByRole("button", { name: "Save section" }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
@@ -360,7 +422,26 @@ test("a National Coordinator can edit, evidence, submit and resume a complete gr
   await page.getByTitle("Download proposal-evidence.txt").click();
   expect((await download).suggestedFilename()).toBe("proposal-evidence.txt");
 
-  await page.getByRole("button", { name: /Review and submit/ }).click();
+  const applicationExportEvent = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const applicationExport = await applicationExportEvent;
+  const applicationExportPath = await applicationExport.path();
+  expect(applicationExportPath).toBeTruthy();
+  const applicationPayload = JSON.parse(readFileSync(applicationExportPath!, "utf8")) as {
+    schemaVersion: string;
+    recordCount: number;
+    record: { id: string; values: { projectObjective: string }; attachments: Array<{ name: string }> };
+    validation: unknown[];
+  };
+  expect(applicationPayload).toMatchObject({
+    schemaVersion: "sgp-klp-grant-application-v2",
+    recordCount: 1,
+    record: { id: "KEN-PRP-014", attachments: [{ name: "proposal-evidence.txt" }] },
+    validation: []
+  });
+  expect(applicationPayload.record.values.projectObjective).toContain("evidence-led community programme");
+
+  await page.getByRole("tab", { name: /Reviews and decisions/ }).click();
   await page.getByRole("button", { name: "Submit application for review" }).click();
   await page.getByRole("button", { name: "Confirm submission" }).click();
   await expect(page.getByText("Submitted for review", { exact: true })).toBeVisible();
@@ -390,45 +471,39 @@ test("a National Coordinator can edit, evidence, submit and resume a complete gr
   await expect(page.getByLabel("Interface language")).toHaveValue("Francais");
   await expect(page.getByRole("checkbox", { name: "Show platform service updates" })).not.toBeChecked();
 
-  const backupEvent = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export workspace" }).click();
-  const backup = await backupEvent;
-  const backupPath = await backup.path();
-  expect(backupPath).toBeTruthy();
-  const backupPayload = JSON.parse(readFileSync(backupPath!, "utf8")) as {
+  await expect(page.getByRole("button", { name: /Import lifecycle forms/i })).toHaveCount(0);
+  await expect(page.locator('.workflow-data-tools input[type="file"]')).toHaveCount(0);
+  const evidenceExportEvent = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export lifecycle evidence" }).click();
+  const evidenceExport = await evidenceExportEvent;
+  const evidenceExportPath = await evidenceExport.path();
+  expect(evidenceExportPath).toBeTruthy();
+  const evidencePayload = JSON.parse(readFileSync(evidenceExportPath!, "utf8")) as {
+    schemaVersion: string;
+    role: string;
     records: Array<{ title: string }>;
     storedFiles: Array<{ id: string; data: string }>;
   };
-  expect(backupPayload.records.some((record) => record.title === "Community biodiversity corridors")).toBe(true);
-  expect(backupPayload.storedFiles).toHaveLength(1);
-  expect(backupPayload.storedFiles[0].data).toMatch(/^data:text\/plain;base64,/);
+  expect(evidencePayload.schemaVersion).toBe("sgp-klp-lifecycle-evidence-export-v1");
+  expect(evidencePayload.role).toBe("national-coordinator");
+  expect(evidencePayload.records.some((record) => record.title === "Community biodiversity corridors")).toBe(true);
+  expect(evidencePayload.storedFiles).toHaveLength(1);
+  expect(evidencePayload.storedFiles[0].data).toMatch(/^data:text\/plain;base64,/);
 
-  await page.evaluate(async () => {
-    localStorage.removeItem("sgp-klp-operational-workflows-v1");
-    await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.deleteDatabase("sgp-klp-operational-files");
-      request.onsuccess = () => resolve();
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error("IndexedDB deletion was blocked"));
-    });
-  });
-  await page.reload();
-  await page.locator('.profile-settings + .workflow-panel input[type="file"]').setInputFiles(backupPath!);
-  await expect(page.locator('.workflow-result[role="status"]')).toContainText("1 evidence files imported");
+  // Exporting a detached JSON file is evidence-only and cannot replace governed browser state.
+  evidencePayload.records[0].title = "Forged exported title";
   await page.goto(recordUrl);
   await expect(page.getByRole("heading", { name: "Community biodiversity corridors" })).toBeVisible();
   await expect(page.getByText("proposal-evidence.txt", { exact: true })).toBeVisible();
-  const restoredDownloadEvent = page.waitForEvent("download");
+  const retainedDownloadEvent = page.waitForEvent("download");
   await page.getByTitle("Download proposal-evidence.txt").click();
-  expect((await restoredDownloadEvent).suggestedFilename()).toBe("proposal-evidence.txt");
+  expect((await retainedDownloadEvent).suggestedFilename()).toBe("proposal-evidence.txt");
 });
 
-test("one account session unlocks only the selected administration scope", async ({ page }, testInfo) => {
+test("one Platform Admin account unlocks the focused UNDP administration scope", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one desktop browser covers the role boundary matrix");
   const roles: Array<[string, string, string, string, string, number]> = [
-    ["agency-admin", "/admin", "L6", "rgb(108, 101, 56)", "Agency workspace", 16],
-    ["platform-admin", "/platform-admin", "L10", "rgb(176, 71, 21)", "Platform administration", 16],
-    ["it-admin", "/it-admin", "L9", "rgb(162, 78, 25)", "IT administration", 19]
+    ["platform-admin", "/platform-admin", "L10", "rgb(176, 71, 21)", "Platform administration", 6]
   ];
 
   await page.goto("/");
@@ -445,23 +520,12 @@ test("one account session unlocks only the selected administration scope", async
     await expect(navigation.getByRole("link").first()).toHaveText("Overview");
     await expect(page.locator(".admin-main")).toBeVisible();
     await expect(page.locator(".workspace-directory-grid > a")).toHaveCount(Number(navigationCount) - 1);
-    if (role === "it-admin") {
-      await expect(navigation.locator(".admin-nav-group--frontend")).toHaveCSS("border-left-color", "rgb(25, 116, 124)");
-      await expect(navigation.locator(".admin-nav-group--backend")).toHaveCSS("border-left-color", "rgb(155, 72, 24)");
-      await expect(navigation.locator(".admin-nav-group--frontend a")).toHaveCount(8);
-      await expect(navigation.locator(".admin-nav-group--backend a")).toHaveCount(8);
-    }
   }
 
   await page.getByRole("button", { name: "Open account menu" }).click();
   const account = page.locator("#account-menu-panel");
-  await expect(account.getByRole("link", { name: /IT administration/ })).toHaveCount(1);
+  await expect(account.getByRole("link", { name: /Platform administration/ })).toHaveCount(1);
   await expect(account.getByRole("link", { name: /^Workspace/ })).toHaveCount(0);
-
-  await page.evaluate(() => localStorage.setItem("sgp-klp-preview-role", "it-frontend"));
-  await page.goto("/platform-admin");
-  await expect(page).toHaveURL((url) => url.pathname === "/it-admin");
-  await expect(page.locator(".workspace-page-hero")).toContainText("IT administration");
 });
 
 test("language menu persists translations and supports Arabic RTL", async ({ page }) => {
@@ -487,7 +551,7 @@ test("language menu persists translations and supports Arabic RTL", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
-test("all supported locales translate primary navigation", async ({ page }, testInfo) => {
+test("SYS-007 QA-009 all supported locales translate primary navigation and retain locale direction", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "the mobile test covers locale switching and RTL responsiveness");
   const locales = [
     ["en", "Grants"], ["pt", "Subsídios"], ["fr", "Subventions"],
@@ -540,41 +604,6 @@ test("mobile navigation exposes all six public primary sections", async ({ page 
   }
 });
 
-test("agency API documentation distinguishes temporary and production interfaces", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("sgp-klp-preview-role", "agency-admin"));
-  await page.goto("/admin/integrations");
-  await expect(page.getByRole("heading", { level: 1, name: "API & integration" })).toBeVisible();
-  await expect(page.getByText("Current service", { exact: true })).toBeVisible();
-  await expect(page.getByText("Temporary prepared index", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Production integration", { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Download OpenAPI" })).toHaveAttribute("href", "/api/v1/openapi.json");
-  await expect(page.getByText("/documents/search", { exact: true })).toBeVisible();
-  await expect(page.getByText("/embed/sessions", { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-});
-
-test("API documentation renders complete locale-owned UI copy", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop", "one browser covers reactive API locale rendering");
-  const locales = [
-    ["pt", "API e integração", "Adote apenas os serviços compartilhados de que sua agência precisa", "ltr"],
-    ["fr", "API et intégration", "Adoptez uniquement les services partagés dont votre agence a besoin", "ltr"],
-    ["es", "API e integración", "Adopte solo los servicios compartidos que necesita su agencia", "ltr"],
-    ["ru", "API и интеграция", "Подключайте только те общие сервисы, которые нужны вашему агентству", "ltr"],
-    ["zh", "API 与集成", "仅采用贵机构所需的共享服务", "ltr"],
-    ["ar", "واجهة API والتكامل", "اعتمد فقط الخدمات المشتركة التي تحتاجها وكالتك", "rtl"]
-  ];
-  for (const [locale, title, overview, direction] of locales) {
-    await page.addInitScript(() => localStorage.setItem("sgp-klp-preview-role", "agency-admin"));
-    await page.goto(`/${locale}/admin/integrations`);
-    await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.locator("html")).toHaveAttribute("dir", direction);
-    await expect(page.getByRole("heading", { level: 1, name: title, exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: overview })).toBeVisible();
-    await expect(page.getByText("The KLP is designed as a federated shared layer.", { exact: false })).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-  }
-});
-
 test("public support requests receive a durable reference and survive reload", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one browser covers local public support persistence");
   await page.goto("/help/contact");
@@ -594,13 +623,21 @@ test("public support requests receive a durable reference and survive reload", a
   await expect(savedRequest).toContainText("Please provide a keyboard-navigation review for the grant map.");
 });
 
-test("shared public and permissioned pages have no serious or critical accessibility violations", async ({ page }, testInfo) => {
+test("SYS-007 QA-008 shared public and permissioned pages have no serious or critical accessibility violations", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one browser is sufficient for the automated Axe pass");
-  test.setTimeout(150_000);
+  test.setTimeout(210_000);
   const paths = [
     "/", "/funding", "/portfolio", "/knowledge/library", "/stories", "/community",
-    "/community/events/learning-session", "/help", "/workspace", "/admin/documents",
-    "/admin/data", "/platform-admin/governance", "/platform-admin/audit", "/it-admin/frontend", "/it-admin/backend/access"
+    "/community/events/learning-session", "/help", "/workspace",
+    "/platform-admin", "/platform-admin/data?role=platform-admin", "/platform-admin/data/organizations?role=platform-admin", "/platform-admin/data/corrections?role=platform-admin",
+    "/platform-admin/reporting-cycles/CYC-AMR-2026/reports/AMR-KEN-2026?role=platform-admin",
+    "/platform-admin/access", "/platform-admin/operations",
+    "/workspace/organizations?role=national-coordinator", "/workspace/organizations/ORG-KEN-001?role=national-coordinator",
+    "/workspace/people?role=national-coordinator", "/workspace/people/PER-KEN-001?role=national-coordinator",
+    "/workspace/committees?role=national-coordinator", "/workspace/committees/COM-KEN-NSC?role=national-coordinator",
+    "/workspace/programmes/PRG-KEN-OP8?role=national-coordinator", "/workspace/grants/KEN-GRT-014?role=national-coordinator",
+    "/workspace/amr/AMR-KEN-2026?role=national-coordinator", "/workspace/corrections/COR-KEN-014?role=cpmt",
+    "/platform-admin/reporting-cycles/CYC-AMR-2026?role=platform-admin"
   ];
   await page.goto("/");
   for (const path of paths) {
@@ -612,9 +649,9 @@ test("shared public and permissioned pages have no serious or critical accessibi
   }
 });
 
-test("new consolidated controls are localized without layout overflow", async ({ page }, testInfo) => {
+test("SYS-007 QA-009 new consolidated controls are localized without long-label or RTL layout overflow", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one browser covers the expanded locale matrix");
-  await page.addInitScript(() => localStorage.setItem("sgp-klp-preview-role", "agency-admin"));
+  await page.addInitScript(() => localStorage.setItem("sgp-klp-preview-role", "platform-admin"));
   const locales = [
     ["pt", "Filtros do portfólio", "Fila", "Todas as regiões"],
     ["fr", "Filtres du portefeuille", "File", "Toutes les régions"],
@@ -623,19 +660,40 @@ test("new consolidated controls are localized without layout overflow", async ({
     ["zh", "项目组合筛选", "队列", "所有区域"],
     ["ar", "مرشحات المحفظة", "القائمة", "كل المناطق"]
   ];
-  for (const [locale, portfolioFiltersLabel, queueLabel, regionsLabel] of locales) {
+  for (const [locale, portfolioFiltersLabel, _queueLabel, regionsLabel] of locales) {
     await page.goto(`/${locale}/portfolio`);
     await expect(page.getByRole("region", { name: portfolioFiltersLabel })).toBeVisible({ timeout: 30_000 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-
-    await page.goto(`/${locale}/admin/documents`);
-    await expect(page.getByRole("tab", { name: queueLabel, exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 
     await page.goto(`/${locale}/community`);
     await expect(page.getByRole("option", { name: regionsLabel, exact: true })).toBeAttached();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   }
+});
+
+test("QA-008 verifies skip navigation, arrow-key tabs, labelled data tables and dialog focus restoration", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "one desktop browser covers the keyboard contract");
+  await page.addInitScript(() => localStorage.setItem("sgp-klp-preview-role", "national-coordinator"));
+  await page.goto("/workspace/programmes/PRG-KEN-OP8?role=national-coordinator");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+
+  const overview = page.getByRole("tab", { name: "Overview" });
+  await overview.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Strategy & alignment" })).toBeFocused();
+  await expect(page.getByRole("tab", { name: "Strategy & alignment" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", /-tab-strategy$/);
+
+  await page.goto("/workspace/grants/KEN-GRT-014?role=national-coordinator&tab=tranches");
+  await expect(page.getByRole("region", { name: "Tranche" })).toHaveAttribute("tabindex", "0");
+  const trigger = page.getByRole("button", { name: "Open SGP assistant" });
+  await trigger.click();
+  await expect(page.getByRole("dialog", { name: "SGP knowledge assistant" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });
 
 test("every canonical route renders without console errors or horizontal overflow", async ({ page }, testInfo) => {
@@ -649,7 +707,14 @@ test("every canonical route renders without console errors or horizontal overflo
     grantId: "demo-grant",
     reviewId: "demo-review",
     visitId: "demo-visit",
-    reportId: "demo-report"
+    reportId: "demo-report",
+    amrId: "AMR-KEN-2026",
+    programmeId: "PRG-KEN-OP8",
+    organizationId: "ORG-KEN-001",
+    personId: "PER-KEN-001",
+    committeeId: "COM-KEN-NSC",
+    correctionId: "COR-KEN-014",
+    cycleId: "CYC-AMR-2026"
   };
 
   await page.goto("/");
@@ -664,6 +729,9 @@ test("every canonical route renders without console errors or horizontal overflo
     page.on("console", onConsole);
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1").first(), path).toBeVisible();
+    if (/^\/(?:funding|portfolio|knowledge|stories|search)(?:\/|$)/u.test(path)) {
+      await page.waitForLoadState("networkidle");
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), path).toBe(true);
     expect(errors, path).toEqual([]);
     page.off("console", onConsole);

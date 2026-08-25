@@ -1,0 +1,42 @@
+﻿workbook,legacy_sheet,legacy_function,replacement_module,replacement_artifact,disposition,notes
+Main Dashboard,SOURCE DATA URLs,Source locations and update references,Integration / Source Health,"source_system, source_snapshot and import_run",Replace,Connections become configured integrations with credentials in Key Vault and visible freshness.
+Main Dashboard,DB Clean Data,"Imported project data, normalized fields, helper classifications and QA outputs",Projects + Integration + QA,"Raw snapshots, canonical project tables, mappings and QA engine",Replace,Every raw row must reach standardized or quarantined state; no fixed ranges.
+Main Dashboard,Remaining Grant Funds and Projections,"Allocation, commitment, expenditure, PO balance, active projects and transition score by country",Portfolio + Transition,Governed financial views and transition assessments,Replace,Funds and exclusions are explicit report parameters.
+Main Dashboard,#1 Action Required by Project,Pivoted list of projects requiring action,QA Inbox,qa_issue and workflow tasks,Replace,"Adds ownership, state, aging, verification and waiver history."
+Main Dashboard,#2 Progress by Country/Region,Country and regional portfolio monitoring,Portfolio Overview,Reporting views and saved filters,Replace,Drill-down to country and project.
+Main Dashboard,Overall QA Progress,Hidden QA progress calculations,QA Dashboard,"QA metrics by severity, rule, owner and age",Replace,Official metrics use issue lifecycle rather than blank/nonblank formula counts.
+Main Dashboard,TOTAL OP7,Hidden aggregate calculations,Reporting,Version-controlled SQL views,Replace,Definitions documented in KPI catalogue.
+Main Dashboard,CORE & STAR OP7,Hidden Core/STAR calculations,Reporting,Funding-source reporting views,Replace,Uses canonical funding IDs.
+Main Dashboard,#3 Grant Commitments (DB),"Commitment report by programme, region and country",Reporting,Commitment and Disbursement Report,Replace,Validation-failed amounts excluded from official totals and visible as exceptions.
+Main Dashboard,Breakdown for the SGP Board,"Board allocation, commitment, disbursement, project count, completion and latest-date indicators",Reporting,Board portfolio report,Replace,Publishable reporting period with sign-off and lineage.
+Main Dashboard,Projections,Projected commitments/expenditure by year and country,Projection Scenarios,"scenario, assumption and scenario_result",Replace,Bad source records cannot enter projections; assumptions are versioned.
+Main Dashboard,Recoded Amounts,Manual reversals/recodings among OP5/OP6 Core/STAR,Manual Adjustment Register,Balanced adjustment entries with approval,Migrate,Historical rows imported with evidence status; future changes use double entry.
+Main Dashboard,#4 Project List in the DB,Project search and list,Project Register,Search API and saved views,Replace,Configurable columns and filters replace Ctrl-F.
+Main Dashboard,#5 Grant Expenditure Detail,OP7/OP6 expenditure transactions and DB match,Expenditure Explorer,"expenditure_transaction, expenditure_type and financial_match",Replace,"One normalized transaction table with grant-delivery versus fee classification, stable source line key and phase/fund filters."
+oneUNOPS Trial-Balance Expenditure CSV,Connected Sheet 1,Raw upstream PO/voucher/supplier/engagement/invoice/amount feed for all GMS delivery and fees,Integration + Financial Reconciliation,"ONEUNOPS_EXP v1.1 source contract, raw_record outcomes and expenditure_transaction",Replace source contract,"Require distribution key, posting date, currency, scope/account/classification and query manifest; retain exact duplicate groups with DUPLICATE disposition."
+Main Dashboard,#6 Grant PO Balance Details,OP7/OP6 PO balances and DB status check,PO Explorer + Reconciliation,"purchase_order, purchase_order_line and financial_match",Replace,Repairs the legacy #REF-based DB lookup.
+Main Dashboard,Useful Instructions,Spreadsheet operation guidance,Contextual Help,"Inline field help, guided tours and knowledge articles",Rewrite,Focus on business process rather than spreadsheet mechanics.
+Allocation Source,CPMT Allocations Master Table 2,"Imported historical OP5-OP7 budgets, allocations and commitments",Allocation Import,source snapshot and historical allocation events,Migrate,Preserve source values; resolve text/#VALUE and mapping errors before official publication.
+Allocation Source,CPMT Grant Allocations,Hidden pivot/transformation,Reporting,SQL aggregation view,Replace,No hidden pivot dependency.
+Allocation Source,SGP-UCP-Partnership Allocations,Current dashboard-facing allocation capture by country and fund,Allocation Register,allocation tranches and adjustments,Migrate,Split arithmetic totals into dated allocation events.
+Allocation Source,OP7 Regional Project Breakdown,Regional project/focal-area allocation breakdown,Reporting,Allocation by region/focal area report,Replace,Built from canonical allocation and focal-area dimensions.
+Allocation Source,Sheet5,Country focal-area allocation matrix and country matching helpers,Allocation Planning + Reference Data,allocation earmarks and country alias mappings,Migrate/Replace,Remove #N/A helper logic.
+Allocation Source,Useful Instructions,Spreadsheet guidance,Contextual Help,Help content,Rewrite,See UI help strategy.
+COB/AWP,Tab #1 - COB Status,"Submission receipt, eligibility, approval and regional status",Budget Cycle Dashboard,annual_work_plan workflow and approval events,Replace,"Deadline, owner and aging included."
+COB/AWP,Tab #2 - COB Worksheet,"Historical/current budgets, actuals, personnel/non-staff totals, variances and decisions",AWP Editor + Budget Review,annual_work_plan and budget lines,Migrate/Replace,"Historical comparison remains available without a 2,400-row cross-year sheet."
+COB/AWP,2023 COBs for Close Down,Close-down budget view,COB/AWP,Close-down plan type and report,Replace,Cycle policy controls eligible categories and dates.
+COB/AWP,Copy of 2023 COBs for Close Down,Country close-down budget totals,COB/AWP,Close-down report,Replace,Duplicate sheet eliminated.
+COB/AWP,Pivot Table 13,Intermediate budget aggregation,Reporting,Budget SQL view,Replace,No user-facing migration required.
+COB/AWP,Sheet23,Country/value/COB normalized helper table,COB/AWP data model,annual_work_plan_line,Replace,Normalized table becomes native database structure.
+COB/AWP,Pivot Table 12,Intermediate variance/summary output,Reporting,Budget variance view,Replace,No user-facing migration required.
+COB/AWP,Tab #3 - Proposals,Wide country proposal forms with SGP and co-financing columns,Annual Work Plan Editor,Budget lines and funding allocations,Migrate/Replace,One reusable form per country/cycle replaces thousands of country-specific columns.
+COB/AWP,Tab #4 - 2022 Actuals,oneUNOPS actual transaction import,Financial Integration + Budget Actuals,expenditure_transaction with account/category mapping,Migrate/Replace,Shared financial source with portfolio finance.
+COB/AWP,Useful Instructions,Spreadsheet operation guidance,Contextual Help,Budget help content,Rewrite,Remove restrictions caused by spreadsheet comments/filters.
+COB/AWP,2023 COB Breakdown per country,Country budget breakdown,Reporting,Country budget report,Replace,"Drillable by line, fund and category."
+COB/AWP,OP7 CORE Regional Project Breakdown,Regional grants/non-grants/fee breakdown,Reporting,Regional resource breakdown,Replace,Fee definition is configurable.
+COB/AWP,COB Breakdown by OP,Operational-phase summary,Reporting,Budget by operational phase report,Replace,Phase is a canonical dimension.
+COB/AWP,2022 OP7 Approved COB,Historical approved budget reference,Historical AWP,Approved plan revision,Migrate,Read-only historical cycle.
+COB/AWP,2020 COB Actuals,Historical actual transactions,Historical Financials,Historical expenditure snapshot,Migrate selectively,Scope determined by retention and reporting requirements.
+COB/AWP,Data from Excel for pasting,Reshaped import/paste helper,Import Templates,Validated CSV/XLSX import contract,Replace,No manual copy/paste transformation.
+2022 Allocation Master,Grant allocation table,Historical OP5-OP7 allocation master,Migration Archive + Allocation Register,Historical allocation events,Migrate/Archive,Used to reconcile opening balances and then retained read-only.
+2022 Allocation Master,Template for countries,Agency/focal-area resource and fee template,Allocation Planning,Allocation earmarks and fee policy,Recreate if still operational,Four-percent fee assumption becomes versioned configuration.

@@ -1,0 +1,855 @@
+﻿role_id,role_name,module,action,allowed,scope_enforced
+country_editor,Country Programme Editor,Projects,view,True,Assigned country programmes
+country_editor,Country Programme Editor,Projects,create,True,Assigned country programmes
+country_editor,Country Programme Editor,Projects,edit_draft,True,Assigned country programmes
+country_editor,Country Programme Editor,Projects,submit,True,Assigned country programmes
+country_editor,Country Programme Editor,Projects,approve,False,Assigned country programmes
+country_editor,Country Programme Editor,Projects,change_operational_status,True,Assigned country programmes
+country_editor,Country Programme Editor,Projects,close,False,Assigned country programmes
+country_editor,Country Programme Editor,Projects,terminate,False,Assigned country programmes
+country_editor,Country Programme Editor,Projects,export,False,Assigned country programmes
+country_editor,Country Programme Editor,Grantees,view,True,Assigned country programmes
+country_editor,Country Programme Editor,Grantees,create,True,Assigned country programmes
+country_editor,Country Programme Editor,Grantees,edit,True,Assigned country programmes
+country_editor,Country Programme Editor,Grantees,merge_duplicate,False,Assigned country programmes
+country_editor,Country Programme Editor,Allocations,view,False,Assigned country programmes
+country_editor,Country Programme Editor,Allocations,create,False,Assigned country programmes
+country_editor,Country Programme Editor,Allocations,edit_draft,False,Assigned country programmes
+country_editor,Country Programme Editor,Allocations,submit,False,Assigned country programmes
+country_editor,Country Programme Editor,Allocations,approve,False,Assigned country programmes
+country_editor,Country Programme Editor,Allocations,reverse,False,Assigned country programmes
+country_editor,Country Programme Editor,Allocations,export,False,Assigned country programmes
+country_editor,Country Programme Editor,Financials,view,False,Assigned country programmes
+country_editor,Country Programme Editor,Financials,import,False,Assigned country programmes
+country_editor,Country Programme Editor,Financials,match,False,Assigned country programmes
+country_editor,Country Programme Editor,Financials,approve_match,False,Assigned country programmes
+country_editor,Country Programme Editor,Financials,reconcile,False,Assigned country programmes
+country_editor,Country Programme Editor,Financials,publish_period,False,Assigned country programmes
+country_editor,Country Programme Editor,Financials,export,False,Assigned country programmes
+country_editor,Country Programme Editor,QA,view,True,Assigned country programmes
+country_editor,Country Programme Editor,QA,assign,False,Assigned country programmes
+country_editor,Country Programme Editor,QA,resolve,True,Assigned country programmes
+country_editor,Country Programme Editor,QA,verify,False,Assigned country programmes
+country_editor,Country Programme Editor,QA,waive,False,Assigned country programmes
+country_editor,Country Programme Editor,QA,configure_rules,False,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,view,True,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,create,True,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,edit_draft,True,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,submit,True,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,review,False,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,approve,False,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,lock,False,Assigned country programmes
+country_editor,Country Programme Editor,COB/AWP,export,False,Assigned country programmes
+country_editor,Country Programme Editor,Transition,view,False,Assigned country programmes
+country_editor,Country Programme Editor,Transition,calculate,False,Assigned country programmes
+country_editor,Country Programme Editor,Transition,review,False,Assigned country programmes
+country_editor,Country Programme Editor,Transition,decide,False,Assigned country programmes
+country_editor,Country Programme Editor,Transition,publish,False,Assigned country programmes
+country_editor,Country Programme Editor,Reporting,view,True,Assigned country programmes
+country_editor,Country Programme Editor,Reporting,save_view,False,Assigned country programmes
+country_editor,Country Programme Editor,Reporting,export,True,Assigned country programmes
+country_editor,Country Programme Editor,Reporting,publish_official,False,Assigned country programmes
+country_editor,Country Programme Editor,Integration,view,False,Assigned country programmes
+country_editor,Country Programme Editor,Integration,upload,False,Assigned country programmes
+country_editor,Country Programme Editor,Integration,validate,False,Assigned country programmes
+country_editor,Country Programme Editor,Integration,approve_apply,False,Assigned country programmes
+country_editor,Country Programme Editor,Integration,rerun,False,Assigned country programmes
+country_editor,Country Programme Editor,Integration,configure,False,Assigned country programmes
+country_editor,Country Programme Editor,Administration,manage_reference,False,Assigned country programmes
+country_editor,Country Programme Editor,Administration,manage_users,False,Assigned country programmes
+country_editor,Country Programme Editor,Administration,manage_roles,False,Assigned country programmes
+country_editor,Country Programme Editor,Administration,view_audit,False,Assigned country programmes
+country_editor,Country Programme Editor,Administration,manage_config,False,Assigned country programmes
+country_approver,Country Programme Approver,Projects,view,True,Assigned country programmes
+country_approver,Country Programme Approver,Projects,create,False,Assigned country programmes
+country_approver,Country Programme Approver,Projects,edit_draft,False,Assigned country programmes
+country_approver,Country Programme Approver,Projects,submit,False,Assigned country programmes
+country_approver,Country Programme Approver,Projects,approve,True,Assigned country programmes
+country_approver,Country Programme Approver,Projects,change_operational_status,True,Assigned country programmes
+country_approver,Country Programme Approver,Projects,close,True,Assigned country programmes
+country_approver,Country Programme Approver,Projects,terminate,True,Assigned country programmes
+country_approver,Country Programme Approver,Projects,export,False,Assigned country programmes
+country_approver,Country Programme Approver,Grantees,view,True,Assigned country programmes
+country_approver,Country Programme Approver,Grantees,create,False,Assigned country programmes
+country_approver,Country Programme Approver,Grantees,edit,False,Assigned country programmes
+country_approver,Country Programme Approver,Grantees,merge_duplicate,False,Assigned country programmes
+country_approver,Country Programme Approver,Allocations,view,False,Assigned country programmes
+country_approver,Country Programme Approver,Allocations,create,False,Assigned country programmes
+country_approver,Country Programme Approver,Allocations,edit_draft,False,Assigned country programmes
+country_approver,Country Programme Approver,Allocations,submit,False,Assigned country programmes
+country_approver,Country Programme Approver,Allocations,approve,False,Assigned country programmes
+country_approver,Country Programme Approver,Allocations,reverse,False,Assigned country programmes
+country_approver,Country Programme Approver,Allocations,export,False,Assigned country programmes
+country_approver,Country Programme Approver,Financials,view,False,Assigned country programmes
+country_approver,Country Programme Approver,Financials,import,False,Assigned country programmes
+country_approver,Country Programme Approver,Financials,match,False,Assigned country programmes
+country_approver,Country Programme Approver,Financials,approve_match,False,Assigned country programmes
+country_approver,Country Programme Approver,Financials,reconcile,False,Assigned country programmes
+country_approver,Country Programme Approver,Financials,publish_period,False,Assigned country programmes
+country_approver,Country Programme Approver,Financials,export,False,Assigned country programmes
+country_approver,Country Programme Approver,QA,view,True,Assigned country programmes
+country_approver,Country Programme Approver,QA,assign,False,Assigned country programmes
+country_approver,Country Programme Approver,QA,resolve,False,Assigned country programmes
+country_approver,Country Programme Approver,QA,verify,True,Assigned country programmes
+country_approver,Country Programme Approver,QA,waive,False,Assigned country programmes
+country_approver,Country Programme Approver,QA,configure_rules,False,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,view,True,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,create,False,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,edit_draft,False,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,submit,False,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,review,True,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,approve,False,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,lock,False,Assigned country programmes
+country_approver,Country Programme Approver,COB/AWP,export,False,Assigned country programmes
+country_approver,Country Programme Approver,Transition,view,False,Assigned country programmes
+country_approver,Country Programme Approver,Transition,calculate,False,Assigned country programmes
+country_approver,Country Programme Approver,Transition,review,False,Assigned country programmes
+country_approver,Country Programme Approver,Transition,decide,False,Assigned country programmes
+country_approver,Country Programme Approver,Transition,publish,False,Assigned country programmes
+country_approver,Country Programme Approver,Reporting,view,True,Assigned country programmes
+country_approver,Country Programme Approver,Reporting,save_view,False,Assigned country programmes
+country_approver,Country Programme Approver,Reporting,export,True,Assigned country programmes
+country_approver,Country Programme Approver,Reporting,publish_official,False,Assigned country programmes
+country_approver,Country Programme Approver,Integration,view,False,Assigned country programmes
+country_approver,Country Programme Approver,Integration,upload,False,Assigned country programmes
+country_approver,Country Programme Approver,Integration,validate,False,Assigned country programmes
+country_approver,Country Programme Approver,Integration,approve_apply,False,Assigned country programmes
+country_approver,Country Programme Approver,Integration,rerun,False,Assigned country programmes
+country_approver,Country Programme Approver,Integration,configure,False,Assigned country programmes
+country_approver,Country Programme Approver,Administration,manage_reference,False,Assigned country programmes
+country_approver,Country Programme Approver,Administration,manage_users,False,Assigned country programmes
+country_approver,Country Programme Approver,Administration,manage_roles,False,Assigned country programmes
+country_approver,Country Programme Approver,Administration,view_audit,False,Assigned country programmes
+country_approver,Country Programme Approver,Administration,manage_config,False,Assigned country programmes
+regional_reviewer,Regional Reviewer,Projects,view,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,create,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,edit_draft,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,submit,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,approve,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,change_operational_status,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,close,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,terminate,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Projects,export,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Grantees,view,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Grantees,create,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Grantees,edit,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Grantees,merge_duplicate,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Allocations,view,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Allocations,create,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Allocations,edit_draft,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Allocations,submit,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Allocations,approve,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Allocations,reverse,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Allocations,export,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Financials,view,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Financials,import,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Financials,match,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Financials,approve_match,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Financials,reconcile,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Financials,publish_period,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Financials,export,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,QA,view,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,QA,assign,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,QA,resolve,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,QA,verify,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,QA,waive,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,QA,configure_rules,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,view,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,create,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,edit_draft,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,submit,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,review,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,approve,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,lock,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,COB/AWP,export,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Transition,view,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Transition,calculate,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Transition,review,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Transition,decide,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Transition,publish,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Reporting,view,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Reporting,save_view,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Reporting,export,True,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Reporting,publish_official,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Integration,view,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Integration,upload,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Integration,validate,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Integration,approve_apply,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Integration,rerun,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Integration,configure,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Administration,manage_reference,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Administration,manage_users,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Administration,manage_roles,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Administration,view_audit,False,Assigned regions and country programmes
+regional_reviewer,Regional Reviewer,Administration,manage_config,False,Assigned regions and country programmes
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,view,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,create,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,edit_draft,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,submit,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,approve,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,change_operational_status,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,close,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,terminate,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Projects,export,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Grantees,view,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Grantees,create,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Grantees,edit,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Grantees,merge_duplicate,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Allocations,view,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Allocations,create,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Allocations,edit_draft,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Allocations,submit,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Allocations,approve,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Allocations,reverse,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Allocations,export,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Financials,view,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Financials,import,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Financials,match,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Financials,approve_match,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Financials,reconcile,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Financials,publish_period,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Financials,export,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,QA,view,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,QA,assign,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,QA,resolve,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,QA,verify,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,QA,waive,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,QA,configure_rules,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,view,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,create,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,edit_draft,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,submit,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,review,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,approve,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,lock,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,COB/AWP,export,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Transition,view,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Transition,calculate,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Transition,review,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Transition,decide,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Transition,publish,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Reporting,view,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Reporting,save_view,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Reporting,export,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Reporting,publish_official,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Integration,view,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Integration,upload,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Integration,validate,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Integration,approve_apply,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Integration,rerun,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Integration,configure,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Administration,manage_reference,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Administration,manage_users,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Administration,manage_roles,False,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Administration,view_audit,True,Global
+cpmt_data_admin,CPMT Data and QA Administrator,Administration,manage_config,False,Global
+allocation_admin,Allocation Administrator,Projects,view,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,create,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,edit_draft,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,submit,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,approve,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,change_operational_status,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,close,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,terminate,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Projects,export,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Grantees,view,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Grantees,create,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Grantees,edit,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Grantees,merge_duplicate,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Allocations,view,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Allocations,create,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Allocations,edit_draft,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Allocations,submit,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Allocations,approve,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Allocations,reverse,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Allocations,export,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Financials,view,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Financials,import,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Financials,match,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Financials,approve_match,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Financials,reconcile,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Financials,publish_period,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Financials,export,False,Global or assigned funds
+allocation_admin,Allocation Administrator,QA,view,True,Global or assigned funds
+allocation_admin,Allocation Administrator,QA,assign,False,Global or assigned funds
+allocation_admin,Allocation Administrator,QA,resolve,True,Global or assigned funds
+allocation_admin,Allocation Administrator,QA,verify,False,Global or assigned funds
+allocation_admin,Allocation Administrator,QA,waive,False,Global or assigned funds
+allocation_admin,Allocation Administrator,QA,configure_rules,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,view,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,create,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,edit_draft,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,submit,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,review,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,approve,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,lock,False,Global or assigned funds
+allocation_admin,Allocation Administrator,COB/AWP,export,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Transition,view,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Transition,calculate,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Transition,review,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Transition,decide,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Transition,publish,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Reporting,view,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Reporting,save_view,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Reporting,export,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Reporting,publish_official,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Integration,view,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Integration,upload,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Integration,validate,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Integration,approve_apply,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Integration,rerun,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Integration,configure,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Administration,manage_reference,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Administration,manage_users,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Administration,manage_roles,False,Global or assigned funds
+allocation_admin,Allocation Administrator,Administration,view_audit,True,Global or assigned funds
+allocation_admin,Allocation Administrator,Administration,manage_config,False,Global or assigned funds
+finance_admin,Finance Administrator,Projects,view,True,Global or assigned regions
+finance_admin,Finance Administrator,Projects,create,False,Global or assigned regions
+finance_admin,Finance Administrator,Projects,edit_draft,False,Global or assigned regions
+finance_admin,Finance Administrator,Projects,submit,False,Global or assigned regions
+finance_admin,Finance Administrator,Projects,approve,False,Global or assigned regions
+finance_admin,Finance Administrator,Projects,change_operational_status,False,Global or assigned regions
+finance_admin,Finance Administrator,Projects,close,False,Global or assigned regions
+finance_admin,Finance Administrator,Projects,terminate,False,Global or assigned regions
+finance_admin,Finance Administrator,Projects,export,False,Global or assigned regions
+finance_admin,Finance Administrator,Grantees,view,False,Global or assigned regions
+finance_admin,Finance Administrator,Grantees,create,False,Global or assigned regions
+finance_admin,Finance Administrator,Grantees,edit,False,Global or assigned regions
+finance_admin,Finance Administrator,Grantees,merge_duplicate,False,Global or assigned regions
+finance_admin,Finance Administrator,Allocations,view,True,Global or assigned regions
+finance_admin,Finance Administrator,Allocations,create,False,Global or assigned regions
+finance_admin,Finance Administrator,Allocations,edit_draft,False,Global or assigned regions
+finance_admin,Finance Administrator,Allocations,submit,False,Global or assigned regions
+finance_admin,Finance Administrator,Allocations,approve,False,Global or assigned regions
+finance_admin,Finance Administrator,Allocations,reverse,False,Global or assigned regions
+finance_admin,Finance Administrator,Allocations,export,False,Global or assigned regions
+finance_admin,Finance Administrator,Financials,view,True,Global or assigned regions
+finance_admin,Finance Administrator,Financials,import,True,Global or assigned regions
+finance_admin,Finance Administrator,Financials,match,True,Global or assigned regions
+finance_admin,Finance Administrator,Financials,approve_match,True,Global or assigned regions
+finance_admin,Finance Administrator,Financials,reconcile,True,Global or assigned regions
+finance_admin,Finance Administrator,Financials,publish_period,True,Global or assigned regions
+finance_admin,Finance Administrator,Financials,export,True,Global or assigned regions
+finance_admin,Finance Administrator,QA,view,True,Global or assigned regions
+finance_admin,Finance Administrator,QA,assign,True,Global or assigned regions
+finance_admin,Finance Administrator,QA,resolve,True,Global or assigned regions
+finance_admin,Finance Administrator,QA,verify,True,Global or assigned regions
+finance_admin,Finance Administrator,QA,waive,False,Global or assigned regions
+finance_admin,Finance Administrator,QA,configure_rules,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,view,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,create,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,edit_draft,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,submit,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,review,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,approve,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,lock,False,Global or assigned regions
+finance_admin,Finance Administrator,COB/AWP,export,False,Global or assigned regions
+finance_admin,Finance Administrator,Transition,view,False,Global or assigned regions
+finance_admin,Finance Administrator,Transition,calculate,False,Global or assigned regions
+finance_admin,Finance Administrator,Transition,review,False,Global or assigned regions
+finance_admin,Finance Administrator,Transition,decide,False,Global or assigned regions
+finance_admin,Finance Administrator,Transition,publish,False,Global or assigned regions
+finance_admin,Finance Administrator,Reporting,view,True,Global or assigned regions
+finance_admin,Finance Administrator,Reporting,save_view,False,Global or assigned regions
+finance_admin,Finance Administrator,Reporting,export,True,Global or assigned regions
+finance_admin,Finance Administrator,Reporting,publish_official,False,Global or assigned regions
+finance_admin,Finance Administrator,Integration,view,True,Global or assigned regions
+finance_admin,Finance Administrator,Integration,upload,True,Global or assigned regions
+finance_admin,Finance Administrator,Integration,validate,True,Global or assigned regions
+finance_admin,Finance Administrator,Integration,approve_apply,True,Global or assigned regions
+finance_admin,Finance Administrator,Integration,rerun,False,Global or assigned regions
+finance_admin,Finance Administrator,Integration,configure,False,Global or assigned regions
+finance_admin,Finance Administrator,Administration,manage_reference,False,Global or assigned regions
+finance_admin,Finance Administrator,Administration,manage_users,False,Global or assigned regions
+finance_admin,Finance Administrator,Administration,manage_roles,False,Global or assigned regions
+finance_admin,Finance Administrator,Administration,view_audit,False,Global or assigned regions
+finance_admin,Finance Administrator,Administration,manage_config,False,Global or assigned regions
+budget_reviewer,Budget Reviewer,Projects,view,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,create,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,edit_draft,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,submit,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,approve,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,change_operational_status,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,close,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,terminate,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Projects,export,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Grantees,view,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Grantees,create,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Grantees,edit,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Grantees,merge_duplicate,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Allocations,view,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Allocations,create,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Allocations,edit_draft,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Allocations,submit,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Allocations,approve,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Allocations,reverse,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Allocations,export,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Financials,view,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Financials,import,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Financials,match,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Financials,approve_match,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Financials,reconcile,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Financials,publish_period,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Financials,export,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,QA,view,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,QA,assign,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,QA,resolve,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,QA,verify,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,QA,waive,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,QA,configure_rules,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,view,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,create,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,edit_draft,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,submit,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,review,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,approve,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,lock,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,COB/AWP,export,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Transition,view,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Transition,calculate,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Transition,review,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Transition,decide,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Transition,publish,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Reporting,view,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Reporting,save_view,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Reporting,export,True,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Reporting,publish_official,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Integration,view,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Integration,upload,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Integration,validate,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Integration,approve_apply,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Integration,rerun,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Integration,configure,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Administration,manage_reference,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Administration,manage_users,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Administration,manage_roles,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Administration,view_audit,False,Assigned regions/cycles
+budget_reviewer,Budget Reviewer,Administration,manage_config,False,Assigned regions/cycles
+budget_approver,Budget Approver,Projects,view,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,create,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,edit_draft,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,submit,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,approve,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,change_operational_status,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,close,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,terminate,False,Global or assigned cycle
+budget_approver,Budget Approver,Projects,export,False,Global or assigned cycle
+budget_approver,Budget Approver,Grantees,view,False,Global or assigned cycle
+budget_approver,Budget Approver,Grantees,create,False,Global or assigned cycle
+budget_approver,Budget Approver,Grantees,edit,False,Global or assigned cycle
+budget_approver,Budget Approver,Grantees,merge_duplicate,False,Global or assigned cycle
+budget_approver,Budget Approver,Allocations,view,False,Global or assigned cycle
+budget_approver,Budget Approver,Allocations,create,False,Global or assigned cycle
+budget_approver,Budget Approver,Allocations,edit_draft,False,Global or assigned cycle
+budget_approver,Budget Approver,Allocations,submit,False,Global or assigned cycle
+budget_approver,Budget Approver,Allocations,approve,False,Global or assigned cycle
+budget_approver,Budget Approver,Allocations,reverse,False,Global or assigned cycle
+budget_approver,Budget Approver,Allocations,export,False,Global or assigned cycle
+budget_approver,Budget Approver,Financials,view,False,Global or assigned cycle
+budget_approver,Budget Approver,Financials,import,False,Global or assigned cycle
+budget_approver,Budget Approver,Financials,match,False,Global or assigned cycle
+budget_approver,Budget Approver,Financials,approve_match,False,Global or assigned cycle
+budget_approver,Budget Approver,Financials,reconcile,False,Global or assigned cycle
+budget_approver,Budget Approver,Financials,publish_period,False,Global or assigned cycle
+budget_approver,Budget Approver,Financials,export,False,Global or assigned cycle
+budget_approver,Budget Approver,QA,view,False,Global or assigned cycle
+budget_approver,Budget Approver,QA,assign,False,Global or assigned cycle
+budget_approver,Budget Approver,QA,resolve,False,Global or assigned cycle
+budget_approver,Budget Approver,QA,verify,False,Global or assigned cycle
+budget_approver,Budget Approver,QA,waive,False,Global or assigned cycle
+budget_approver,Budget Approver,QA,configure_rules,False,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,view,True,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,create,False,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,edit_draft,False,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,submit,False,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,review,False,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,approve,True,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,lock,True,Global or assigned cycle
+budget_approver,Budget Approver,COB/AWP,export,False,Global or assigned cycle
+budget_approver,Budget Approver,Transition,view,False,Global or assigned cycle
+budget_approver,Budget Approver,Transition,calculate,False,Global or assigned cycle
+budget_approver,Budget Approver,Transition,review,False,Global or assigned cycle
+budget_approver,Budget Approver,Transition,decide,False,Global or assigned cycle
+budget_approver,Budget Approver,Transition,publish,False,Global or assigned cycle
+budget_approver,Budget Approver,Reporting,view,True,Global or assigned cycle
+budget_approver,Budget Approver,Reporting,save_view,False,Global or assigned cycle
+budget_approver,Budget Approver,Reporting,export,False,Global or assigned cycle
+budget_approver,Budget Approver,Reporting,publish_official,False,Global or assigned cycle
+budget_approver,Budget Approver,Integration,view,False,Global or assigned cycle
+budget_approver,Budget Approver,Integration,upload,False,Global or assigned cycle
+budget_approver,Budget Approver,Integration,validate,False,Global or assigned cycle
+budget_approver,Budget Approver,Integration,approve_apply,False,Global or assigned cycle
+budget_approver,Budget Approver,Integration,rerun,False,Global or assigned cycle
+budget_approver,Budget Approver,Integration,configure,False,Global or assigned cycle
+budget_approver,Budget Approver,Administration,manage_reference,False,Global or assigned cycle
+budget_approver,Budget Approver,Administration,manage_users,False,Global or assigned cycle
+budget_approver,Budget Approver,Administration,manage_roles,False,Global or assigned cycle
+budget_approver,Budget Approver,Administration,view_audit,True,Global or assigned cycle
+budget_approver,Budget Approver,Administration,manage_config,False,Global or assigned cycle
+portfolio_manager,Portfolio Manager,Projects,view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,create,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,edit_draft,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,submit,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,approve,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,change_operational_status,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,close,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,terminate,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Projects,export,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Grantees,view,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Grantees,create,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Grantees,edit,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Grantees,merge_duplicate,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Allocations,view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Allocations,create,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Allocations,edit_draft,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Allocations,submit,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Allocations,approve,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Allocations,reverse,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Allocations,export,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Financials,view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Financials,import,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Financials,match,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Financials,approve_match,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Financials,reconcile,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Financials,publish_period,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Financials,export,False,Global or assigned region
+portfolio_manager,Portfolio Manager,QA,view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,QA,assign,False,Global or assigned region
+portfolio_manager,Portfolio Manager,QA,resolve,False,Global or assigned region
+portfolio_manager,Portfolio Manager,QA,verify,False,Global or assigned region
+portfolio_manager,Portfolio Manager,QA,waive,False,Global or assigned region
+portfolio_manager,Portfolio Manager,QA,configure_rules,False,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,create,False,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,edit_draft,False,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,submit,False,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,review,False,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,approve,False,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,lock,False,Global or assigned region
+portfolio_manager,Portfolio Manager,COB/AWP,export,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Transition,view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Transition,calculate,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Transition,review,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Transition,decide,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Transition,publish,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Reporting,view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Reporting,save_view,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Reporting,export,True,Global or assigned region
+portfolio_manager,Portfolio Manager,Reporting,publish_official,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Integration,view,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Integration,upload,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Integration,validate,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Integration,approve_apply,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Integration,rerun,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Integration,configure,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Administration,manage_reference,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Administration,manage_users,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Administration,manage_roles,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Administration,view_audit,False,Global or assigned region
+portfolio_manager,Portfolio Manager,Administration,manage_config,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,create,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,edit_draft,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,submit,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,approve,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,change_operational_status,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,close,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,terminate,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Projects,export,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Grantees,view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Grantees,create,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Grantees,edit,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Grantees,merge_duplicate,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Allocations,view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Allocations,create,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Allocations,edit_draft,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Allocations,submit,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Allocations,approve,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Allocations,reverse,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Allocations,export,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Financials,view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Financials,import,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Financials,match,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Financials,approve_match,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Financials,reconcile,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Financials,publish_period,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Financials,export,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,QA,view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,QA,assign,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,QA,resolve,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,QA,verify,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,QA,waive,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,QA,configure_rules,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,create,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,edit_draft,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,submit,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,review,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,approve,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,lock,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,COB/AWP,export,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Transition,view,True,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Transition,calculate,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Transition,review,True,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Transition,decide,True,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Transition,publish,True,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Reporting,view,True,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Reporting,save_view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Reporting,export,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Reporting,publish_official,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Integration,view,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Integration,upload,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Integration,validate,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Integration,approve_apply,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Integration,rerun,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Integration,configure,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Administration,manage_reference,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Administration,manage_users,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Administration,manage_roles,False,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Administration,view_audit,True,Global or assigned region
+transition_decision_maker,Transition Decision Maker,Administration,manage_config,False,Global or assigned region
+report_viewer,Reporting Viewer,Projects,view,True,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,create,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,edit_draft,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,submit,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,approve,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,change_operational_status,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,close,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,terminate,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Projects,export,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Grantees,view,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Grantees,create,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Grantees,edit,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Grantees,merge_duplicate,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Allocations,view,True,Authorized countries/regions
+report_viewer,Reporting Viewer,Allocations,create,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Allocations,edit_draft,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Allocations,submit,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Allocations,approve,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Allocations,reverse,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Allocations,export,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Financials,view,True,Authorized countries/regions
+report_viewer,Reporting Viewer,Financials,import,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Financials,match,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Financials,approve_match,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Financials,reconcile,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Financials,publish_period,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Financials,export,False,Authorized countries/regions
+report_viewer,Reporting Viewer,QA,view,False,Authorized countries/regions
+report_viewer,Reporting Viewer,QA,assign,False,Authorized countries/regions
+report_viewer,Reporting Viewer,QA,resolve,False,Authorized countries/regions
+report_viewer,Reporting Viewer,QA,verify,False,Authorized countries/regions
+report_viewer,Reporting Viewer,QA,waive,False,Authorized countries/regions
+report_viewer,Reporting Viewer,QA,configure_rules,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,view,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,create,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,edit_draft,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,submit,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,review,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,approve,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,lock,False,Authorized countries/regions
+report_viewer,Reporting Viewer,COB/AWP,export,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Transition,view,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Transition,calculate,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Transition,review,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Transition,decide,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Transition,publish,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Reporting,view,True,Authorized countries/regions
+report_viewer,Reporting Viewer,Reporting,save_view,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Reporting,export,True,Authorized countries/regions
+report_viewer,Reporting Viewer,Reporting,publish_official,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Integration,view,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Integration,upload,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Integration,validate,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Integration,approve_apply,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Integration,rerun,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Integration,configure,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Administration,manage_reference,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Administration,manage_users,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Administration,manage_roles,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Administration,view_audit,False,Authorized countries/regions
+report_viewer,Reporting Viewer,Administration,manage_config,False,Authorized countries/regions
+integration_admin,Integration Administrator,Projects,view,False,Global
+integration_admin,Integration Administrator,Projects,create,False,Global
+integration_admin,Integration Administrator,Projects,edit_draft,False,Global
+integration_admin,Integration Administrator,Projects,submit,False,Global
+integration_admin,Integration Administrator,Projects,approve,False,Global
+integration_admin,Integration Administrator,Projects,change_operational_status,False,Global
+integration_admin,Integration Administrator,Projects,close,False,Global
+integration_admin,Integration Administrator,Projects,terminate,False,Global
+integration_admin,Integration Administrator,Projects,export,False,Global
+integration_admin,Integration Administrator,Grantees,view,False,Global
+integration_admin,Integration Administrator,Grantees,create,False,Global
+integration_admin,Integration Administrator,Grantees,edit,False,Global
+integration_admin,Integration Administrator,Grantees,merge_duplicate,False,Global
+integration_admin,Integration Administrator,Allocations,view,False,Global
+integration_admin,Integration Administrator,Allocations,create,False,Global
+integration_admin,Integration Administrator,Allocations,edit_draft,False,Global
+integration_admin,Integration Administrator,Allocations,submit,False,Global
+integration_admin,Integration Administrator,Allocations,approve,False,Global
+integration_admin,Integration Administrator,Allocations,reverse,False,Global
+integration_admin,Integration Administrator,Allocations,export,False,Global
+integration_admin,Integration Administrator,Financials,view,False,Global
+integration_admin,Integration Administrator,Financials,import,False,Global
+integration_admin,Integration Administrator,Financials,match,False,Global
+integration_admin,Integration Administrator,Financials,approve_match,False,Global
+integration_admin,Integration Administrator,Financials,reconcile,False,Global
+integration_admin,Integration Administrator,Financials,publish_period,False,Global
+integration_admin,Integration Administrator,Financials,export,False,Global
+integration_admin,Integration Administrator,QA,view,False,Global
+integration_admin,Integration Administrator,QA,assign,False,Global
+integration_admin,Integration Administrator,QA,resolve,False,Global
+integration_admin,Integration Administrator,QA,verify,False,Global
+integration_admin,Integration Administrator,QA,waive,False,Global
+integration_admin,Integration Administrator,QA,configure_rules,False,Global
+integration_admin,Integration Administrator,COB/AWP,view,False,Global
+integration_admin,Integration Administrator,COB/AWP,create,False,Global
+integration_admin,Integration Administrator,COB/AWP,edit_draft,False,Global
+integration_admin,Integration Administrator,COB/AWP,submit,False,Global
+integration_admin,Integration Administrator,COB/AWP,review,False,Global
+integration_admin,Integration Administrator,COB/AWP,approve,False,Global
+integration_admin,Integration Administrator,COB/AWP,lock,False,Global
+integration_admin,Integration Administrator,COB/AWP,export,False,Global
+integration_admin,Integration Administrator,Transition,view,False,Global
+integration_admin,Integration Administrator,Transition,calculate,False,Global
+integration_admin,Integration Administrator,Transition,review,False,Global
+integration_admin,Integration Administrator,Transition,decide,False,Global
+integration_admin,Integration Administrator,Transition,publish,False,Global
+integration_admin,Integration Administrator,Reporting,view,False,Global
+integration_admin,Integration Administrator,Reporting,save_view,False,Global
+integration_admin,Integration Administrator,Reporting,export,False,Global
+integration_admin,Integration Administrator,Reporting,publish_official,False,Global
+integration_admin,Integration Administrator,Integration,view,True,Global
+integration_admin,Integration Administrator,Integration,upload,True,Global
+integration_admin,Integration Administrator,Integration,validate,True,Global
+integration_admin,Integration Administrator,Integration,approve_apply,True,Global
+integration_admin,Integration Administrator,Integration,rerun,True,Global
+integration_admin,Integration Administrator,Integration,configure,True,Global
+integration_admin,Integration Administrator,Administration,manage_reference,True,Global
+integration_admin,Integration Administrator,Administration,manage_users,False,Global
+integration_admin,Integration Administrator,Administration,manage_roles,False,Global
+integration_admin,Integration Administrator,Administration,view_audit,True,Global
+integration_admin,Integration Administrator,Administration,manage_config,False,Global
+system_admin,System Administrator,Projects,view,False,Global technical administration
+system_admin,System Administrator,Projects,create,False,Global technical administration
+system_admin,System Administrator,Projects,edit_draft,False,Global technical administration
+system_admin,System Administrator,Projects,submit,False,Global technical administration
+system_admin,System Administrator,Projects,approve,False,Global technical administration
+system_admin,System Administrator,Projects,change_operational_status,False,Global technical administration
+system_admin,System Administrator,Projects,close,False,Global technical administration
+system_admin,System Administrator,Projects,terminate,False,Global technical administration
+system_admin,System Administrator,Projects,export,False,Global technical administration
+system_admin,System Administrator,Grantees,view,False,Global technical administration
+system_admin,System Administrator,Grantees,create,False,Global technical administration
+system_admin,System Administrator,Grantees,edit,False,Global technical administration
+system_admin,System Administrator,Grantees,merge_duplicate,False,Global technical administration
+system_admin,System Administrator,Allocations,view,False,Global technical administration
+system_admin,System Administrator,Allocations,create,False,Global technical administration
+system_admin,System Administrator,Allocations,edit_draft,False,Global technical administration
+system_admin,System Administrator,Allocations,submit,False,Global technical administration
+system_admin,System Administrator,Allocations,approve,False,Global technical administration
+system_admin,System Administrator,Allocations,reverse,False,Global technical administration
+system_admin,System Administrator,Allocations,export,False,Global technical administration
+system_admin,System Administrator,Financials,view,False,Global technical administration
+system_admin,System Administrator,Financials,import,False,Global technical administration
+system_admin,System Administrator,Financials,match,False,Global technical administration
+system_admin,System Administrator,Financials,approve_match,False,Global technical administration
+system_admin,System Administrator,Financials,reconcile,False,Global technical administration
+system_admin,System Administrator,Financials,publish_period,False,Global technical administration
+system_admin,System Administrator,Financials,export,False,Global technical administration
+system_admin,System Administrator,QA,view,False,Global technical administration
+system_admin,System Administrator,QA,assign,False,Global technical administration
+system_admin,System Administrator,QA,resolve,False,Global technical administration
+system_admin,System Administrator,QA,verify,False,Global technical administration
+system_admin,System Administrator,QA,waive,False,Global technical administration
+system_admin,System Administrator,QA,configure_rules,False,Global technical administration
+system_admin,System Administrator,COB/AWP,view,False,Global technical administration
+system_admin,System Administrator,COB/AWP,create,False,Global technical administration
+system_admin,System Administrator,COB/AWP,edit_draft,False,Global technical administration
+system_admin,System Administrator,COB/AWP,submit,False,Global technical administration
+system_admin,System Administrator,COB/AWP,review,False,Global technical administration
+system_admin,System Administrator,COB/AWP,approve,False,Global technical administration
+system_admin,System Administrator,COB/AWP,lock,False,Global technical administration
+system_admin,System Administrator,COB/AWP,export,False,Global technical administration
+system_admin,System Administrator,Transition,view,False,Global technical administration
+system_admin,System Administrator,Transition,calculate,False,Global technical administration
+system_admin,System Administrator,Transition,review,False,Global technical administration
+system_admin,System Administrator,Transition,decide,False,Global technical administration
+system_admin,System Administrator,Transition,publish,False,Global technical administration
+system_admin,System Administrator,Reporting,view,False,Global technical administration
+system_admin,System Administrator,Reporting,save_view,False,Global technical administration
+system_admin,System Administrator,Reporting,export,False,Global technical administration
+system_admin,System Administrator,Reporting,publish_official,False,Global technical administration
+system_admin,System Administrator,Integration,view,True,Global technical administration
+system_admin,System Administrator,Integration,upload,False,Global technical administration
+system_admin,System Administrator,Integration,validate,False,Global technical administration
+system_admin,System Administrator,Integration,approve_apply,False,Global technical administration
+system_admin,System Administrator,Integration,rerun,False,Global technical administration
+system_admin,System Administrator,Integration,configure,True,Global technical administration
+system_admin,System Administrator,Administration,manage_reference,False,Global technical administration
+system_admin,System Administrator,Administration,manage_users,True,Global technical administration
+system_admin,System Administrator,Administration,manage_roles,True,Global technical administration
+system_admin,System Administrator,Administration,view_audit,True,Global technical administration
+system_admin,System Administrator,Administration,manage_config,True,Global technical administration
+api_service,API Service Account,Projects,view,True,Explicit API scopes
+api_service,API Service Account,Projects,create,False,Explicit API scopes
+api_service,API Service Account,Projects,edit_draft,False,Explicit API scopes
+api_service,API Service Account,Projects,submit,False,Explicit API scopes
+api_service,API Service Account,Projects,approve,False,Explicit API scopes
+api_service,API Service Account,Projects,change_operational_status,False,Explicit API scopes
+api_service,API Service Account,Projects,close,False,Explicit API scopes
+api_service,API Service Account,Projects,terminate,False,Explicit API scopes
+api_service,API Service Account,Projects,export,False,Explicit API scopes
+api_service,API Service Account,Grantees,view,False,Explicit API scopes
+api_service,API Service Account,Grantees,create,False,Explicit API scopes
+api_service,API Service Account,Grantees,edit,False,Explicit API scopes
+api_service,API Service Account,Grantees,merge_duplicate,False,Explicit API scopes
+api_service,API Service Account,Allocations,view,True,Explicit API scopes
+api_service,API Service Account,Allocations,create,False,Explicit API scopes
+api_service,API Service Account,Allocations,edit_draft,False,Explicit API scopes
+api_service,API Service Account,Allocations,submit,False,Explicit API scopes
+api_service,API Service Account,Allocations,approve,False,Explicit API scopes
+api_service,API Service Account,Allocations,reverse,False,Explicit API scopes
+api_service,API Service Account,Allocations,export,False,Explicit API scopes
+api_service,API Service Account,Financials,view,True,Explicit API scopes
+api_service,API Service Account,Financials,import,False,Explicit API scopes
+api_service,API Service Account,Financials,match,False,Explicit API scopes
+api_service,API Service Account,Financials,approve_match,False,Explicit API scopes
+api_service,API Service Account,Financials,reconcile,False,Explicit API scopes
+api_service,API Service Account,Financials,publish_period,False,Explicit API scopes
+api_service,API Service Account,Financials,export,False,Explicit API scopes
+api_service,API Service Account,QA,view,False,Explicit API scopes
+api_service,API Service Account,QA,assign,False,Explicit API scopes
+api_service,API Service Account,QA,resolve,False,Explicit API scopes
+api_service,API Service Account,QA,verify,False,Explicit API scopes
+api_service,API Service Account,QA,waive,False,Explicit API scopes
+api_service,API Service Account,QA,configure_rules,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,view,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,create,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,edit_draft,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,submit,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,review,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,approve,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,lock,False,Explicit API scopes
+api_service,API Service Account,COB/AWP,export,False,Explicit API scopes
+api_service,API Service Account,Transition,view,False,Explicit API scopes
+api_service,API Service Account,Transition,calculate,False,Explicit API scopes
+api_service,API Service Account,Transition,review,False,Explicit API scopes
+api_service,API Service Account,Transition,decide,False,Explicit API scopes
+api_service,API Service Account,Transition,publish,False,Explicit API scopes
+api_service,API Service Account,Reporting,view,True,Explicit API scopes
+api_service,API Service Account,Reporting,save_view,False,Explicit API scopes
+api_service,API Service Account,Reporting,export,False,Explicit API scopes
+api_service,API Service Account,Reporting,publish_official,False,Explicit API scopes
+api_service,API Service Account,Integration,view,False,Explicit API scopes
+api_service,API Service Account,Integration,upload,False,Explicit API scopes
+api_service,API Service Account,Integration,validate,False,Explicit API scopes
+api_service,API Service Account,Integration,approve_apply,False,Explicit API scopes
+api_service,API Service Account,Integration,rerun,False,Explicit API scopes
+api_service,API Service Account,Integration,configure,False,Explicit API scopes
+api_service,API Service Account,Administration,manage_reference,False,Explicit API scopes
+api_service,API Service Account,Administration,manage_users,False,Explicit API scopes
+api_service,API Service Account,Administration,manage_roles,False,Explicit API scopes
+api_service,API Service Account,Administration,view_audit,False,Explicit API scopes
+api_service,API Service Account,Administration,manage_config,False,Explicit API scopes

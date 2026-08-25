@@ -1,5 +1,10 @@
 import { spawn } from "node:child_process";
-import process from "node:process";
+import { existsSync } from "node:fs";
+import process, { loadEnvFile } from "node:process";
+
+for (const path of [".env", ".env.local"]) {
+  if (existsSync(path)) loadEnvFile(path);
+}
 
 const children = [];
 const start = (command, args, label) => {
@@ -25,7 +30,7 @@ process.on("SIGTERM", () => stop(0));
 start(process.execPath, ["--import", "tsx", "server/index.ts"], "backend");
 const frontend = spawn(process.execPath, ["./node_modules/vite/bin/vite.js", "--host", "127.0.0.1"], {
   stdio: "inherit",
-  env: { ...process.env, VITE_SGP_BACKEND_ENABLED: "true", VITE_SGP_AI_API_BASE: "/api/sgp-ai", VITE_SGP_PARTNER_API_BASE: "/api/v1" }
+  env: { ...process.env, VITE_SGP_BACKEND_ENABLED: "true" }
 });
 frontend.on("exit", (code, signal) => {
   if (signal || code === 0) return;

@@ -1,7 +1,9 @@
-const TEMPORARY_BACKEND_ENABLED = import.meta.env.VITE_SGP_BACKEND_ENABLED === "true";
-export const AI_RUNTIME_ENABLED = TEMPORARY_BACKEND_ENABLED || Boolean(import.meta.env.VITE_SGP_AI_API_BASE) || !import.meta.env.DEV;
-export const AI_API_BASE = import.meta.env.VITE_SGP_AI_API_BASE
-  || (TEMPORARY_BACKEND_ENABLED ? "/api/sgp-ai" : "https://sea-ai-api.azurewebsites.net/pages/sgp-ai");
+import type { Role } from "../auth/roles";
+import { ensureBackendSession } from "./backend";
+import { AI_API_BASE, TEMPORARY_BACKEND_ENABLED } from "./runtimeConfig";
+
+export const AI_PRIVATE_SOURCES_ENABLED = TEMPORARY_BACKEND_ENABLED;
+export { AI_API_BASE, AI_RUNTIME_ENABLED } from "./runtimeConfig";
 export type AiDataSource = "innovation_library" | "projects" | "all";
 export const AI_DATA_SOURCE: AiDataSource = "innovation_library";
 export const AI_DATA_SOURCE_STORAGE_KEY = "sgp-klp-ai-source-v2";
@@ -9,6 +11,16 @@ export type AiUiLocale = "en" | "pt" | "fr" | "es" | "ru" | "zh" | "ar";
 
 function apiEndpoint(path: string) {
   return new URL(`${AI_API_BASE}/${path}`, window.location.origin);
+}
+
+async function aiHeaders(role: Role | undefined, accept: string, contentType = false) {
+  const headers = new Headers({ Accept: accept });
+  if (contentType) headers.set("Content-Type", "application/json");
+  if (TEMPORARY_BACKEND_ENABLED && role && role !== "public") {
+    const session = await ensureBackendSession(role);
+    if (session) headers.set("Authorization", `Bearer ${session.token}`);
+  }
+  return headers;
 }
 
 export type AiRole = "human" | "user" | "assistant";
@@ -65,19 +77,19 @@ export function decodeAiText(value: string): string {
   });
 }
 
-export async function getAiStatus(dataSource: AiDataSource = AI_DATA_SOURCE, signal?: AbortSignal) {
+export async function getAiStatus(dataSource: AiDataSource = AI_DATA_SOURCE, signal?: AbortSignal, role?: Role) {
   const endpoint = apiEndpoint("status");
   endpoint.searchParams.set("data_source", dataSource);
-  const response = await fetch(endpoint, { headers: { Accept: "application/json" }, signal });
+  const response = await fetch(endpoint, { headers: await aiHeaders(role, "application/json"), signal });
   if (!response.ok) throw new Error(await apiError(response));
   return response.json() as Promise<{ corpus_ready: boolean; document_count: number }>;
 }
 
-export async function getRelevanceMap(query: string, dataSource: AiDataSource = AI_DATA_SOURCE, signal?: AbortSignal) {
+export async function getRelevanceMap(query: string, dataSource: AiDataSource = AI_DATA_SOURCE, signal?: AbortSignal, role?: Role) {
   const endpoint = apiEndpoint("relevance-map");
   endpoint.searchParams.set("query", query);
   endpoint.searchParams.set("data_source", dataSource);
-  const response = await fetch(endpoint, { headers: { Accept: "application/json" }, signal });
+  const response = await fetch(endpoint, { headers: await aiHeaders(role, "application/json"), signal });
   if (!response.ok) throw new Error(await apiError(response));
   const payload = await response.json() as { documents?: RelevanceDocument[] };
   return payload.documents || [];
@@ -88,14 +100,15 @@ export async function streamAnswer(
   uiLocale: AiUiLocale,
   onEvent: (event: StreamEvent) => void,
   dataSource: AiDataSource = AI_DATA_SOURCE,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  role?: Role
 ) {
   const endpoint = apiEndpoint("model");
   endpoint.searchParams.set("data_source", dataSource);
   endpoint.searchParams.set("ui_locale", uiLocale);
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { Accept: "application/x-ndjson", "Content-Type": "application/json" },
+    headers: await aiHeaders(role, "application/x-ndjson", true),
     body: JSON.stringify([{ role: "human", content: query }]),
     signal
   });

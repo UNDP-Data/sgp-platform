@@ -1,11 +1,13 @@
 import { rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { createBackendApp } from "./app";
 import { backendConfig } from "./config";
 
-const dataDir = path.join(process.cwd(), ".local", "backend-e2e");
+const port = Number(process.env.SGP_E2E_BACKEND_PORT || 18790);
+const dataDir = path.join(tmpdir(), `sgp-platform-backend-e2e-${port}`);
 rmSync(dataDir, { recursive: true, force: true });
-const config = backendConfig({ host: "127.0.0.1", port: 8790, dataDir, databasePath: path.join(dataDir, "test.sqlite3"), filesDir: path.join(dataDir, "evidence") });
+const config = backendConfig({ host: "127.0.0.1", port, dataDir, databasePath: path.join(dataDir, "test.sqlite3"), filesDir: path.join(dataDir, "evidence") });
 const app = createBackendApp(config);
 
 app.server.listen(config.port, config.host, () => {

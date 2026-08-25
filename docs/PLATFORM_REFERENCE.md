@@ -39,6 +39,14 @@ as production authorization, official programme records, or an approved live
 call for proposals. `docs/OPERATIONAL_WORKFLOW_ACCEPTANCE.md` defines what is
 functionally complete locally and what remains a production integration gate.
 
+The public discovery experience may continue to describe opportunities and
+source material from more than one institution. That public catalogue does not
+create internal tenants or internal institution-specific roles. For this stage,
+all protected operational workflows are UNDP-only: CPMT holds assigned UNDP
+assurance functions and one Platform Admin role holds the control plane.
+`agencyId` is retained only where source lineage must identify UNDP or preserve
+an imported historical source value.
+
 ## 2. Product intent and outcomes
 
 The target KLP should provide one coherent way to:
@@ -59,7 +67,7 @@ The target KLP should provide one coherent way to:
    information lifecycle.
 
 The experience should feel like one platform, but its public information,
-protected operations, agency integrations, data pipelines, and AI service are
+protected operations, UNDP integrations, data pipelines, and AI service are
 separate trust and failure domains.
 
 ## 3. Experience principles
@@ -93,7 +101,7 @@ separate trust and failure domains.
 
 ## 4. Complete route sitemap
 
-`src/sitemap.json` is the implemented canonical catalogue. It contains **100
+`src/sitemap.json` is the implemented canonical catalogue. It contains **108
 route patterns**, including the wildcard not-found route. English routes are
 unprefixed; Portuguese, French, Spanish, Russian, Chinese, and Arabic add
 `/pt`, `/fr`, `/es`, `/ru`, `/zh`, or `/ar` before the same application path.
@@ -126,98 +134,93 @@ Localized variants do not create separate sitemap records.
 
 | Route | Page | Evidence state | Audience |
 | --- | --- | --- | --- |
-| `/workspace` | Overview | `prototype` | Signed-in |
-| `/workspace/intake` | Funding Cycles and Intake | `prototype` | National Coordinator and delegated Programme Assistant |
-| `/workspace/intake/:intakeId` | Intake record | `prototype` | Assigned country programme role |
+| `/workspace` | Overview | `local-functional` | Signed-in |
+| `/workspace/intake` | Funding Cycles and Intake | `local-functional` | National Coordinator and delegated Programme Assistant |
+| `/workspace/intake/:intakeId` | Intake record | `local-functional` | Assigned country programme role |
 | `/workspace/proposals` | Grant Applications | `local-functional` | Role- and assignment-scoped |
 | `/workspace/proposals/:proposalId` | Grant Application | `local-functional` | NC editing; assigned TAG, committee, or CPMT read/review scope |
-| `/workspace/reviews` | Assigned Reviews | `prototype` | TAG Reviewer, NSC, NC coordination, or scoped CPMT |
-| `/workspace/reviews/:reviewId` | Review record | `prototype` | Assigned review participants |
-| `/workspace/decisions` | Meetings and Decisions | `prototype` | NSC and country programme coordination |
-| `/workspace/decisions/:decisionId` | Decision record | `prototype` | Assigned committee and country programme roles |
-| `/workspace/grants` | Grants | `prototype` | Signed-in, role-scoped |
-| `/workspace/grants/:grantId` | Grant workspace | `prototype` | Signed-in, record-scoped |
-| `/workspace/monitoring` | Monitoring and Field Visits | `prototype` | Relevant assigned roles |
-| `/workspace/monitoring/:monitoringId` | Monitoring record | `prototype` | Assigned record participants |
-| `/workspace/results` | Results and Reports | `prototype` | Country programme, CPMT M&E, or agency reporting role |
-| `/workspace/results/audit` | Indicator Completeness Audit | `local-functional` | Country programme, CPMT M&E, or agency reporting role |
-| `/workspace/results/:resultId` | Result record | `prototype` | Assigned record participants |
-| `/workspace/amr` | Annual Monitoring Report | `prototype` | Country preparation, CPMT validation, or agency reporting view |
-| `/workspace/amr/:amrId` | AMR record | `prototype` | Assigned reporting participants |
-| `/workspace/knowledge` | Documents and Knowledge | `prototype` | Assigned country, CPMT knowledge, or agency editorial role |
-| `/workspace/knowledge/:documentId` | Knowledge record | `prototype` | Assigned record participants |
-| `/workspace/analytics` | Analytics and Exports | `prototype` | Scope-filtered authorized roles |
-| `/workspace/analytics/:viewId` | Analytics view | `prototype` | Assignment-scoped authorized role |
-| `/workspace/programmes` | Country or Agency Programmes | `prototype` | CPMT or Agency administrator |
-| `/workspace/programmes/:programmeId` | Programme record | `prototype` | Assigned CPMT or agency role |
-| `/workspace/corrections` | Data Quality and Corrections | `prototype` | CPMT correction assignment |
-| `/workspace/corrections/:correctionId` | Correction record | `prototype` | Assigned CPMT user |
-| `/workspace/agreements` | Agreements and Assurance | `prototype` | Agency administrator |
-| `/workspace/agreements/:agreementId` | Agreement record | `prototype` | Assigned agency user |
-| `/workspace/finance` | Finance and Reconciliation | `prototype` | Agency administrator with finance assignment |
-| `/workspace/finance/:financeId` | Reconciliation record | `prototype` | Assigned agency finance user |
-| `/workspace/safeguards` | Safeguards and Risk | `prototype` | Agency administrator with safeguards assignment |
-| `/workspace/safeguards/:caseId` | Safeguards case | `prototype` | Assigned agency safeguards user |
-| `/workspace/data-exchange` | Reporting and Data Exchange | `prototype` | Agency administrator with exchange assignment |
-| `/workspace/data-exchange/:exchangeId` | Data-exchange record | `prototype` | Assigned agency integration user |
-| `/workspace/support` | Support | `prototype` | Signed-in |
-| `/workspace/support/:requestId` | Support Request | `prototype` | Signed-in, record-scoped |
+| `/workspace/reviews` | Assigned Reviews | `local-functional` | TAG Reviewer, NSC, NC coordination, or scoped CPMT |
+| `/workspace/reviews/:reviewId` | Review record | `local-functional` | Assigned review participants |
+| `/workspace/decisions` | Meetings and Decisions | `local-functional` | NSC and country programme coordination |
+| `/workspace/decisions/:decisionId` | Decision record | `local-functional` | Assigned committee and country programme roles |
+| `/workspace/grants` | Grants | `local-functional` | Signed-in, role-scoped |
+| `/workspace/grants/:grantId` | Tabbed grant delivery workspace | `local-functional` | Signed-in, record-scoped |
+| `/workspace/monitoring` | Monitoring and Field Visits | `local-functional` | Relevant assigned roles |
+| `/workspace/monitoring/:monitoringId` | Monitoring record | `local-functional` | Assigned record participants |
+| `/workspace/results` | Results and Reports | `local-functional` | Country programme or assigned CPMT M&E role |
+| `/workspace/results/audit` | Indicator Completeness Audit | `local-functional` | Country programme or assigned CPMT M&E role |
+| `/workspace/results/:resultId` | Result record | `local-functional` | Assigned record participants |
+| `/workspace/amr` | Annual Monitoring Report | `local-functional` | Country preparation or CPMT validation view |
+| `/workspace/amr/:amrId` | Deterministic AMR country report | `local-functional` | Assigned reporting participants |
+| `/workspace/knowledge` | Documents and Knowledge | `local-functional` | Assigned country or CPMT knowledge role |
+| `/workspace/knowledge/:documentId` | Knowledge record | `local-functional` | Assigned record participants |
+| `/workspace/analytics` | Analytics and Exports | `local-functional` | Scope-filtered authorized roles |
+| `/workspace/analytics/:viewId` | Analytics view | `local-functional` | Assignment-scoped authorized role |
+| `/workspace/programmes` | Country Programmes | `local-functional` | Assigned country, committee or CPMT role |
+| `/workspace/programmes/:programmeId` | Canonical Country Programme Record | `local-functional` | Assigned country, committee or CPMT role |
+| `/workspace/organizations` | Organization and Grantee Directory | `local-functional` | Assignment-scoped country, reviewer or CPMT role |
+| `/workspace/organizations/:organizationId` | Organization record | `local-functional` | Assignment-scoped record participants |
+| `/workspace/people` | People and Appointments | `local-functional` | Assignment-scoped country, reviewer, committee or CPMT role |
+| `/workspace/people/:personId` | Person, affiliation and authority record | `local-functional` | Purpose- and assignment-scoped participants |
+| `/workspace/committees` | Committee Registry | `local-functional` | Assignment-scoped country, committee or CPMT role |
+| `/workspace/committees/:committeeId` | Committee mandate, roster and quorum | `local-functional` | Assigned committee and governance roles |
+| `/workspace/corrections` | Data Quality and Corrections | `local-functional` | Assignment-scoped correction role |
+| `/workspace/corrections/:correctionId` | Evidence-linked correction and reconciliation | `local-functional` | Assigned requester, verifier or approver |
+| `/workspace/agreements` | Agreements and Assurance | `local-functional` | Assigned CPMT user |
+| `/workspace/agreements/:agreementId` | Agreement record | `local-functional` | Assigned CPMT assurance user |
+| `/workspace/finance` | Finance and Reconciliation | `local-functional` | Assigned CPMT finance user |
+| `/workspace/finance/:financeId` | Reconciliation record | `local-functional` | Assigned CPMT finance user |
+| `/workspace/safeguards` | Safeguards and Risk | `local-functional` | Assigned CPMT safeguards user |
+| `/workspace/safeguards/:caseId` | Safeguards case | `local-functional` | Assigned CPMT safeguards user |
+| `/workspace/data-exchange` | Reporting and Data Exchange | `local-functional` | Assigned CPMT data-exchange user |
+| `/workspace/data-exchange/:exchangeId` | Data-exchange record | `local-functional` | Assigned CPMT data-exchange user |
+| `/workspace/allocations` | Allocations and Recodings | `local-functional` | Assigned CPMT users |
+| `/workspace/allocations/:allocationId` | Allocation Event | `local-functional` | Assigned allocation preparer or approver |
+| `/workspace/imports` | Import Center and Source Health | `local-functional` | Assigned CPMT users |
+| `/workspace/imports/:importId` | Import Run | `local-functional` | Assigned import preparer, reviewer or approver |
+| `/workspace/budgets` | COB and Annual Work Plans | `local-functional` | Country, CPMT and authorized management approver |
+| `/workspace/budgets/:planId` | Annual Work Plan | `local-functional` | Assigned plan preparer or approver |
+| `/workspace/qa` | QA Inbox | `local-functional` | Assigned country or CPMT user |
+| `/workspace/qa/:issueId` | QA Issue | `local-functional` | Assigned issue owner, verifier or waiver approver |
+| `/workspace/transitions` | Transition Assessments | `local-functional` | CPMT and authorized publisher |
+| `/workspace/transitions/:assessmentId` | Transition Assessment | `local-functional` | Assigned reviewer, decision maker or publisher |
+| `/workspace/reporting` | Official Reporting and Projections | `local-functional` | Assigned CPMT users |
+| `/workspace/reporting/:periodId` | Reporting Period | `local-functional` | Assigned reporting lead or publisher |
+| `/workspace/support` | Support | `local-functional` | Signed-in |
+| `/workspace/support/:requestId` | Support Request | `local-functional` | Signed-in, record-scoped |
 | `/workspace/learning` | Guided role-aware courses | `local-functional` | Signed-in, role-scoped |
-| `/workspace/saved` | Saved and AI History | `prototype` | Signed-in, policy-scoped |
-| `/workspace/profile` | Profile | `prototype` | Signed-in |
+| `/workspace/saved` | Saved and AI History | `local-functional` | Signed-in, policy-scoped |
+| `/workspace/profile` | Profile | `local-functional` | Signed-in |
 
-### 4.3 Agency administration
-
-| Route | Page | Evidence state | Audience |
-| --- | --- | --- | --- |
-| `/admin` | Agency Overview | `prototype` | Agency administrator within the active agency assignment |
-| `/admin/documents` | Document Management | `prototype` | Agency administrator |
-| `/admin/data` | Data Management | `prototype` | Agency administrator |
-| `/admin/site-content` | Site Content | `prototype` | Agency administrator |
-| `/admin/ai` | AI Management | `prototype` | Agency administrator |
-| `/admin/integrations` | API Access and Integrations | `prototype` | Agency administrator |
-| `/admin/users` | User Management | `prototype` | Agency administrator |
-
-### 4.4 Cross-agency platform administration
+### 4.3 UNDP Platform Administration
 
 | Route | Page | Evidence state | Audience |
 | --- | --- | --- | --- |
-| `/platform-admin` | Platform Admin Overview | `prototype` | Platform administrator |
-| `/platform-admin/agencies` | Agency Oversight | `prototype` | Platform administrator |
-| `/platform-admin/portfolio` | Programme and Portfolio | `prototype` | Platform administrator |
-| `/platform-admin/knowledge` | Knowledge and Content | `prototype` | Platform administrator |
-| `/platform-admin/ai` | AI Oversight | `prototype` | Platform administrator |
-| `/platform-admin/integrations` | API and Integrations | `prototype` | Platform administrator |
-| `/platform-admin/users` | Users and Access | `prototype` | Platform administrator |
-| `/platform-admin/identity` | Identity and Roles | `prototype` | Platform administrator |
-| `/platform-admin/governance` | Governance | `prototype` | Platform administrator |
-| `/platform-admin/policies` | Access Policies | `prototype` | Platform administrator |
-| `/platform-admin/configuration` | Global Configuration | `prototype` | Platform administrator |
-| `/platform-admin/features` | Environments and Features | `prototype` | Platform administrator |
-| `/platform-admin/audit` | Audit and Emergency Access | `prototype` | Platform administrator |
-| `/platform-admin/reports` | Performance and Reports | `prototype` | Platform administrator |
+| `/platform-admin` | Platform Admin Overview | `local-functional` | Platform administrator |
+| `/platform-admin/reporting-cycles` | Reporting-Cycle Administration | `local-functional` | Platform administrator |
+| `/platform-admin/reporting-cycles/:cycleId` | Versioned reporting-cycle configuration | `local-functional` | Platform administrator |
+| `/platform-admin/reporting-cycles/:cycleId/reports/:reportId` | Country Report Governance | `local-functional` | Platform administrator |
+| `/platform-admin/data` | Data and Documents | `local-functional` | Platform administrator |
+| `/platform-admin/data/organizations` | Organization Governance | `local-functional` | Platform administrator |
+| `/platform-admin/data/organizations/:organizationId` | Organization Governance Record | `local-functional` | Platform administrator |
+| `/platform-admin/data/corrections` | Protected Corrections | `local-functional` | Platform administrator |
+| `/platform-admin/data/corrections/:correctionId` | Protected Correction | `local-functional` | Platform administrator |
+| `/platform-admin/access` | Access and Audit | `local-functional` | Platform administrator |
+| `/platform-admin/operations` | Site Health and System Operations | `local-functional` | Platform administrator |
 
-### 4.5 Technical operations
+All 68 signed-in routes in sections 4.2–4.3 now have a durable local backend
+owner. The route-to-domain, workflow-stage, authorization, persistence and audit
+crosswalk is maintained in [Internal system workflow map](INTERNAL_SYSTEM_WORKFLOW_MAP.md).
+`local-functional` describes the executable local reference and does not remove
+the production replacement and institutional approval gates in section 12.
 
-| Route | Page | Evidence state | Audience |
-| --- | --- | --- | --- |
-| `/it-admin` | IT Operations Overview | `prototype` | IT administrator |
-| `/it-admin/frontend` | IT Frontend Overview | `prototype` | IT administrator |
-| `/it-admin/frontend/health` | Service Health | `prototype` | IT administrator |
-| `/it-admin/frontend/environments` | Environments and Releases | `prototype` | IT administrator |
-| `/it-admin/frontend/incidents` | Incidents | `prototype` | IT administrator |
-| `/it-admin/frontend/jobs` | Jobs and Pipelines | `prototype` | IT administrator |
-| `/it-admin/frontend/integrations` | Integrations and APIs | `prototype` | IT administrator |
-| `/it-admin/frontend/logs` | Logs and Diagnostics | `prototype` | IT administrator |
-| `/it-admin/frontend/security` | Security and Resilience | `prototype` | IT administrator |
-| `/it-admin/backend` | IT Backend Overview | `prototype` | IT administrator |
-| `/it-admin/backend/health` | Service and Data Health | `prototype` | IT administrator |
-| `/it-admin/backend/documents` | Data Stores and Documents | `prototype` | IT administrator |
-| `/it-admin/backend/users` | Identity and User Data | `prototype` | IT administrator |
-| `/it-admin/backend/ai-audit` | AI Queries and Audit | `prototype` | IT administrator |
-| `/it-admin/backend/pipelines` | Pipelines and Integrations | `prototype` | IT administrator |
-| `/it-admin/backend/security` | Security and Secrets | `prototype` | IT administrator |
-| `/it-admin/backend/access` | Access Review and Diagnostics | `prototype` | IT administrator |
+The six newest route families integrate operational-spreadsheet requirements
+for allocations and recodings, financial imports/source health, COB/AWP, QA,
+transition assessments, and official reporting/projections. Their full
+requirement disposition is maintained in [Integrated GMS build-package
+crosswalk](GMS_BUILD_PACKAGE_INTEGRATION.md); the package does not create a
+second application shell or duplicate the existing project, programme,
+grantee, identity, document, correction or AMR records.
 
 ### 4.6 Utilities
 
@@ -333,10 +336,14 @@ contract, and redirect strategy.
 - country aliases, ISO matching, historical coverage, and provenance;
 - local query planning for structured portfolio questions; and
 - prepared exports or views that remain independent of the live AI service.
-- a signed-in indicator-completeness audit under Results, built from a union of
-  normalized and inventory-only projects, with explicit denominator exclusions,
-  due-target and due-achievement measures, scope breakdowns, deterministic
-  quality flags, source-field boundaries and a downloadable compact snapshot;
+- a signed-in, assignment-scoped indicator-completeness audit under Results,
+  built from a union of normalized and inventory-only projects, with explicit
+  denominator exclusions, due-target and due-achievement measures, safe country
+  breakdowns, source-field boundaries and a downloadable compact snapshot;
+- the authenticated audit endpoint removes global region, phase, status,
+  focal-area and project-level issue rows whenever the aggregate source cannot
+  safely recompose them for the active assignment; the public generated package
+  contains no project-level issue queue;
 - a separate reproducible pipeline output containing row-level project and
   indicator audits, issue queues, responsive HTML, resolved policy and a
   checksummed run manifest; and
@@ -488,7 +495,7 @@ awards, make evaluation findings, or clear publication.
 **Implemented demonstrator**
 
 - one account shell for Programme Assistant, TAG Reviewer, NSC, National
-  Coordinator, CPMT, and the merged Agency Administrator;
+  Coordinator and CPMT;
 - role- and assignment-specific Overview metrics, current action queues,
   lifecycle stages, record details, and explicit scope boundaries;
 - a live role workbench on every operational queue with assignment-scoped
@@ -497,9 +504,10 @@ awards, make evaluation findings, or clear publication.
 - country intake, proposals, review, NSC decision, grant, monitoring, result,
   AMR, knowledge, analytics, programme, correction, agreement, finance,
   safeguards, and data-exchange page families where authorized;
-- a National Coordinator-owned ten-section grant application editor covering
-  overview, organization eligibility, rationale, results, workplan, budget and
-  cofinancing, safeguards, monitoring, supporting documents, and final review;
+- a National Coordinator-owned 11-tab grant application editor: Overview,
+  Organization eligibility, Rationale, Results, Workplan, Budget and
+  cofinancing, Safeguards, Monitoring, Supporting documents, Final review,
+  and History;
 - structured result, workplan, budget and risk rows; section-scoped evidence
   and notes; contextual AI prompts; section and application validation;
   autosave and explicit save; export; controlled submission snapshots;
@@ -509,22 +517,22 @@ awards, make evaluation findings, or clear publication.
 - detailed NC results and AMR preparation views plus CPMT country health,
   proposal decision-readiness, grant delivery, results quality, AMR readiness,
   controlled correction, publication eligibility and authorized export views;
-- one Agency Administrator combining assigned programme operations and
-  agency-scoped administration, with native UNDP, federated FAO/CI, and shared
-  public/knowledge operating modes;
+- CPMT-owned agreements, assurance, finance, safeguards, imports and data
+  exchange for the UNDP operating model;
 - a role-aware Learning area with practical courses for workspace essentials,
   application preparation, evidence-based review, grant delivery and reporting,
   knowledge publication, and platform governance; lesson checklists link back
   to an authorized live workspace page and browser-local progress can be
   resumed by role;
 - Saved and AI History as two tabs in one account area; and
-- Profile with active assignment, language preferences and full workspace
-  backup/restore.
+- Profile with active assignment, language preferences and a role-scoped,
+  read-only lifecycle evidence export.
 
 All starting records are public-safe fixtures. The temporary backend persists
 record mutations, validated transitions, notes, support cases, audit events,
 preferences and evidence files; the static frontend retains Zustand and
-IndexedDB as an offline fallback. Versioned backup/restore includes evidence.
+IndexedDB as an offline fallback. The Profile evidence export includes
+available evidence bytes but cannot be imported or replace governed records.
 The backend enforces record creation and current-stage ownership separately from
 visibility. This is functional product-validation state, not authoritative
 programme data, production identity or production authorization.
@@ -545,27 +553,17 @@ programme data, production identity or production authorization.
   correction, and closure interfaces where assigned to the KLP; and
 - synchronization or deep handoff for agency-owned workflows.
 
-### 5.11 Programme, agency, platform, and technical administration
+### 5.11 Programme and UNDP platform administration
 
 The demonstrator includes coherent administration concepts rather than
 production consoles:
 
 - **Operational accounts:** PA preparation, TAG Reviewer recommendations, NSC
   decisions, NC country programme ownership, CPMT assignment-scoped support,
-  and agency programme handoffs.
-- **Agency administration:** one account type provides documents, data, site
-  content, AI, integrations, and users within the active FAO, CI, UNDP, or
-  other participating-agency assignment.
-- **Platform administration:** agencies, global portfolio, knowledge, AI,
-  integrations, users, identity and roles, governance, access policy, global
-  configuration, feature controls, audit/emergency access, and reporting.
-- **IT administration:** one technical account type with a shared overview and
-  a hard interface boundary between frontend and backend operations. The teal
-  frontend area covers service health, releases, incidents, jobs, dependency
-  contracts, sanitized logs, browser security, and resilience. The orange
-  backend area covers service/data health, protected data stores and documents,
-  identity and user operations, AI query audit, pipelines, secrets, and
-  purpose-bound diagnostic access.
+  and UNDP operational handoffs.
+- **Platform administration:** one focused account type covers reporting-cycle
+  control, governed data and documents, access and audit, plus essential site
+  health, incidents, jobs and release operations.
 
 Target administrative actions require separation of duties, approval,
 environment and scope controls, immutable audit, expiry, rollback, and
@@ -588,9 +586,7 @@ The levels orient the interface; they are not a simple inheritance hierarchy.
 | L3 | NSC Member / Chair | Committee packs, conflicts, quorum, decisions, and oversight |
 | L4 | National Coordinator | Complete grant applications and end-to-end assigned country programme operations |
 | L5 | CPMT programme user | Assigned regional, global, M&E, correction, knowledge, or analytics work |
-| L6 | Agency administrator | Assignment-scoped programme operations, agreements, finance, safeguards, reporting, users, integrations, content, data, AI, configuration, and administration |
-| L9 | IT administrator | Separated frontend delivery and purpose-bound data, identity, AI, and backend operations |
-| L10 | Platform administrator | Platform-wide oversight, identity, access policy, configuration, feature controls, audit, and emergency access |
+| L10 | Platform administrator | UNDP reporting-cycle control, governed data, access, audit and essential system operations |
 
 ### 6.2 Target stakeholder register
 
@@ -605,13 +601,13 @@ a permanent navigation role.
 | ST04 | Programme Assistant / country data support | Data entry, document, workflow, QA, and reporting support |
 | ST05 | NSC / country-level governance structure | Portfolio governance and approval decisions |
 | ST06 | Technical reviewers / TAG | Time-bound technical appraisal and evidence review |
-| ST07 | Implementing agency country team / UNDP Country Office | Compliance, safeguards, agreement, disbursement, assurance |
+| ST07 | UNDP Country Office / SGP country assurance team | Compliance, safeguards, agreement, disbursement, assurance |
 | ST08 | National Host Institution / Responsible Party | Assigned implementation and monitoring support |
 | ST09 | National Host Institution Director | Constrained institutional oversight and conflict management |
 | ST10 | CPMT regional focal point | Regional strategy review, QA, and country support |
 | ST11 | CPMT global M&E / KM team | Methodology, global QA, reporting, knowledge, publication |
-| ST12 | Implementing agency global / HQ team | Agency oversight, reporting, implementation, exchange |
-| ST13 | SGP Global Steering Committee | Cross-agency strategic governance |
+| ST12 | UNDP global / headquarters team | UNDP source ownership, reporting, implementation and exchange |
+| ST13 | SGP Global Steering Committee | Global strategic governance |
 | ST14 | GEF Secretariat | Programme direction, oversight, and reporting recipient |
 | ST15 | GEF Council | High-level aggregate evidence and programme reporting |
 | ST16 | Government / GEF OFP / MEA focal points | National priorities, policy linkages, uptake, endorsement inputs |
@@ -629,7 +625,7 @@ Every protected read or action should evaluate:
 identity
   × platform role
   × organization membership
-  × agency and programme scope
+  × UNDP appointment and programme scope
   × country or regional scope
   × record ownership or assignment
   × lifecycle state
@@ -660,8 +656,8 @@ exports, notifications, caches, logs, and analytics must apply the same policy.
 | P10 | Knowledge Capture, Products, and Replication | Cleared knowledge products, cases, replication evidence |
 | P11 | Global Reporting, PIR / AMR, and RMF QA | Validated snapshots, aggregates, evaluation and audit evidence |
 
-The phases are a controlled taxonomy, not a requirement that every agency use
-the same application screens. A record must identify its authoritative system,
+The phases are a controlled taxonomy for the UNDP operational product, not a
+requirement that every external source use the same application screens. A record must identify its authoritative system,
 phase, status, transition, decision owner, applicable rules, and linked
 evidence.
 
@@ -712,9 +708,9 @@ identities and provenance.
 ### 7.3 Canonical entity relationships
 
 ```text
-Agency ─┬─ Country programme ─ Call / Opportunity
-        │                         └─ Guidance and templates
-        └─ Integration contract
+UNDP ─┬─ Country programme ─ Call / Opportunity
+      │                         └─ Guidance and templates
+      └─ Source-system contract
 
 Organization ─ Membership / role assignment
       └─ Application ─ Submission version ─ Review ─ Decision
@@ -840,11 +836,11 @@ Every canonical record should carry the relevant fields from this envelope.
 | --- | --- |
 | Identity | Global ID, record type, canonical URI, source system, source ID, parent or relationship IDs |
 | Version and time | Version, status, created/updated/effective dates, reporting period, supersedes/superseded-by, content hash |
-| Institutional | Implementing agency, programme, country programme, owning organization, steward, responsible role |
+| Institutional | UNDP source lineage, programme, country programme, owning organization, steward, ST stakeholder parent and applicable `ST##-CHILD` functional role |
 | Geography | ISO country, SGP region, administrative areas, landscape/seascape, coordinates, geometry, precision class, sensitive-location flag |
-| Programme taxonomy | GEF phase, operational phase, lifecycle phase P00–P11, record family D01–D31, grant modality, initiative |
+| Programme taxonomy | GEF phase, operational phase, lifecycle phase P00–P11 and applicable `P##-CHILD` activity, record family D01–D31 and applicable `D##-CHILD` component, grant modality, initiative |
 | Theme | Focal area, theme, cross-cutting theme, SDG or other mappings, controlled term IDs and vocabulary version |
-| Workflow | State, transition, decision, decision owner, assignment, due date, conditions, exception, lock or snapshot |
+| Workflow | WF parent, ordered `WF-###-CHILD` subprocess, state, transition, decision, decision owner, assignment, due date, conditions, exception, lock or snapshot |
 | Finance | Currency, exchange-rate basis, grant, requested amount, approved amount, disbursement, cash and in-kind cofinancing, actuals, period |
 | Results | Result, output, outcome, indicator, unit, baseline, target, actual, disaggregation, method, verification, confidence |
 | Provenance | Source artifact, extraction or ingestion run, lineage, reconciliation rule, original value, normalized value, validator |
@@ -963,7 +959,7 @@ Admin web ──┘                              │
                     │                             │                         │
                     └──── events, workers, pipelines, quality, lineage ────┘
                                                   │
-                                   UNDP and participating-agency systems
+                                   UNDP systems and approved external services
 ```
 
 Services may begin as a well-structured modular application and be separated
@@ -1022,7 +1018,7 @@ specification should describe protocols and controls before products.
 Required controls include:
 
 - authorization at every protected service and object boundary;
-- tenant, agency, organization, country, assignment, and record scope;
+- UNDP appointment, organization, country, assignment, purpose and record scope;
 - encryption in transit and at rest, managed keys and secrets, credential
   rotation, and non-production isolation;
 - secure uploads, malware scanning, content-type verification, and controlled
@@ -1058,21 +1054,20 @@ illustrative Azure deployment:
 Product selection remains subject to enterprise architecture, data residency,
 security, procurement, cost, portability, and operating-capability review.
 
-## 11. Agency and system-of-record strategy
+## 11. UNDP and system-of-record strategy
 
 - The KLP is the shared discovery, portfolio, knowledge, publication, search,
   and governed AI layer.
 - In-scope UNDP operational processes may migrate to KLP-managed services after
   workflow, data, security, legal, and operating validation.
-- FAO, CI, and any other agency retain authoritative operational systems unless
-  an explicit governance decision changes ownership.
-- The KLP should publish approved opportunity metadata and a canonical KLP
-  opportunity page, then continue through a native UNDP workflow or labelled
-  agency handoff.
+- Other institutions retain their own authoritative operational systems. They
+  are outside this product's internal workflow and account model.
+- The KLP may publish approved external opportunity metadata while UNDP grants
+  continue through the native UNDP workflow.
 - Integration should exchange the minimum approved identifiers, statuses,
   public metadata, reporting facts, and links. It should not create an
   ungoverned shadow application or grant record.
-- Every exchanged record needs agency, source system, source ID, KLP global ID,
+- Every exchanged record needs delivery-organization/source lineage, source system, source ID, KLP global ID,
   schema and contract version, synchronization state, source timestamp,
   reconciliation status, canonical URL, and correction or withdrawal behavior.
 - Cross-agency analytics require agreed definitions, controlled vocabularies,
@@ -1091,7 +1086,7 @@ The target contract should standardize:
 
 - stable, opaque identifiers and canonical URIs;
 - OAuth scopes and signed user or service context;
-- agency, organization, country, purpose, role, and assignment claims;
+- UNDP appointment, organization, country, purpose, role, and assignment claims;
 - consistent pagination, sorting, filtering, field selection, and language;
 - schema and vocabulary versions;
 - record version, ETag or optimistic concurrency;
@@ -1189,8 +1184,8 @@ flows.
 
 The future platform should be procured and delivered in governed increments:
 
-1. **Discovery and decisions:** validate user research, source systems, agency
-   ownership, workflows, policy, terminology, non-functional requirements, and
+1. **Discovery and decisions:** validate user research, source systems,
+   institutional ownership, workflows, policy, terminology, non-functional requirements, and
    target operating model.
 2. **Platform foundation:** identity, policy, public/protected zones, delivery
    pipeline, observability, document foundation, metadata registry, and
@@ -1201,8 +1196,8 @@ The future platform should be procured and delivered in governed increments:
 4. **UNDP operational migration:** organization, applications, review,
    safeguards, decisions, agreements, grants, monitoring, reports, support, and
    controlled AI assistance.
-5. **Cross-agency interoperability:** approved opportunity, portfolio,
-   reporting, knowledge, and identity handoffs with FAO, CI, and future partners.
+5. **Institutional reporting interoperability:** approved portfolio, reporting
+   and knowledge exchanges with GEF and other authorized recipients.
 6. **Optimization and scale:** multilingual quality, low-bandwidth and assisted
    channels, analytics, evaluation, performance, automation, and continuous
    improvement.

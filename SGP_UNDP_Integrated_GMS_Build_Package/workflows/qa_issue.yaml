@@ -1,0 +1,86 @@
+workflow_code: qa_issue
+version: 1.1.0
+description: Lifecycle for an automatically or manually raised data-quality issue.
+initial_state: OPEN
+terminal_states:
+- CLOSED
+- WAIVED
+- INVALIDATED
+states:
+- state: OPEN
+  label: Open
+  editable: false
+- state: ASSIGNED
+  label: Assigned
+  editable: false
+- state: IN_PROGRESS
+  label: In progress
+  editable: false
+- state: RESOLUTION_PROPOSED
+  label: Resolution proposed
+  editable: false
+- state: CLOSED
+  label: Verified and closed
+  editable: false
+- state: WAIVED
+  label: Waived
+  editable: false
+- state: INVALIDATED
+  label: Rule no longer applies
+  editable: false
+transitions:
+- from: OPEN
+  to: ASSIGNED
+  action: Assign
+  roles:
+  - regional_reviewer
+  - cpmt_data_admin
+  - finance_admin
+  - budget_reviewer
+  guards:
+  - assignee required
+- from: ASSIGNED
+  to: IN_PROGRESS
+  action: Start work
+  roles:
+  - country_editor
+  - finance_admin
+  - allocation_admin
+  - cpmt_data_admin
+  guards: []
+- from: IN_PROGRESS
+  to: RESOLUTION_PROPOSED
+  action: Submit resolution
+  roles:
+  - country_editor
+  - finance_admin
+  - allocation_admin
+  - cpmt_data_admin
+  guards:
+  - resolution note required
+- from: RESOLUTION_PROPOSED
+  to: CLOSED
+  action: Verify
+  roles:
+  - country_approver
+  - regional_reviewer
+  - cpmt_data_admin
+  - finance_admin
+  guards:
+  - rule re-evaluates as passed or accepted correction verified
+- from: OPEN
+  to: WAIVED
+  action: Waive
+  roles:
+  - regional_reviewer
+  - cpmt_data_admin
+  guards:
+  - reason, approver and expiry/review date required
+- from: ASSIGNED
+  to: WAIVED
+  action: Waive
+  roles:
+  - regional_reviewer
+  - cpmt_data_admin
+  guards:
+  - reason, approver and expiry/review date required

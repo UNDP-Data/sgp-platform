@@ -4,10 +4,13 @@ import { readStoredJson, readStoredValue, removeStoredValue, writeStoredJson, wr
 import { backendRequest } from "../services/backend";
 
 const ROLE_KEY = "sgp-klp-preview-role";
-const SAVED_KEY = "sgp-klp-saved-items";
 
-function readSavedItems() {
-  return readStoredJson(SAVED_KEY, [], (parsed) => {
+function savedKey(role: Role) {
+  return `sgp-klp-saved-items:${role}`;
+}
+
+function readSavedItems(role: Role) {
+  return readStoredJson(savedKey(role), [], (parsed) => {
     if (!Array.isArray(parsed)) return [];
     return [...new Set(parsed.filter((item): item is string => typeof item === "string" && item.length > 0))];
   });
@@ -29,15 +32,17 @@ export function usePreviewSession(routeRole: Exclude<Role, "public"> | null = nu
     writeStoredValue(ROLE_KEY, routeRole);
   }, [routeRole]);
 
-  const [saved, setSaved] = useState<string[]>(readSavedItems);
+  const [savedState, setSavedState] = useState(() => ({ role, items: readSavedItems(role) }));
+  const saved = savedState.role === role ? savedState.items : [];
 
   useEffect(() => {
+    setSavedState({ role, items: readSavedItems(role) });
     if (role === "public") return;
     let active = true;
     backendRequest<{ items: string[] }>(role, "/saved").then((payload) => {
       if (!active || !payload) return;
-      setSaved(payload.items);
-      writeStoredJson(SAVED_KEY, payload.items);
+      setSavedState({ role, items: payload.items });
+      writeStoredJson(savedKey(role), payload.items);
     }).catch(() => undefined);
     return () => { active = false; };
   }, [role]);
@@ -50,17 +55,18 @@ export function usePreviewSession(routeRole: Exclude<Role, "public"> | null = nu
 
   const toggleSaved = useCallback((id: string) => {
     if (!id) return;
-    setSaved((current) => {
-      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
-      writeStoredJson(SAVED_KEY, next);
+    setSavedState((current) => {
+      const items = current.role === role ? current.items : readSavedItems(role);
+      const next = items.includes(id) ? items.filter((item) => item !== id) : [...items, id];
+      writeStoredJson(savedKey(role), next);
       if (role !== "public") backendRequest<{ items: string[] }>(role, "/saved/toggle", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id })
       }).then((payload) => {
         if (!payload) return;
-        setSaved(payload.items);
-        writeStoredJson(SAVED_KEY, payload.items);
+        setSavedState({ role, items: payload.items });
+        writeStoredJson(savedKey(role), payload.items);
       }).catch(() => undefined);
-      return next;
+      return { role, items: next };
     });
   }, [role]);
 

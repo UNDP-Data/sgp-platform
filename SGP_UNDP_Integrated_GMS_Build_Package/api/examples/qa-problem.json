@@ -1,0 +1,15 @@
+{
+  "type": "https://sgp.example.undp.org/problems/qa-blocked",
+  "title": "Transition blocked by QA",
+  "status": 422,
+  "detail": "Resolve blocking issues before submission.",
+  "code": "QA_BLOCKED",
+  "correlation_id": "00000000-0000-4000-8000-000000000001",
+  "field_errors": [
+    {
+      "field": "grant_amount_usd",
+      "code": "QA-PRJ-024",
+      "message": "Grant amount exceeds the permitted ceiling."
+    }
+  ]
+}

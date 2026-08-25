@@ -45,11 +45,6 @@ const ROLE_FOCUS: Record<OperationalRole, string[]> = {
     "Compare only countries and functions in the active assignment.",
     "Prioritize material exceptions and country support needs.",
     "Validate programme evidence without replacing country ownership."
-  ],
-  "agency-programme": [
-    "Operate only over agency-managed records in scope.",
-    "Reconcile agency evidence with the preserved programme decision.",
-    "Keep assurance, finance and exchange actions separately auditable."
   ]
 };
 
@@ -133,7 +128,7 @@ const DETAILED_WORKBENCHES: Partial<Record<`${OperationalRole}:${WorkflowSection
     summary: "Compare delivery milestones, agreement status and material financial variances across the assigned portfolio.",
     focusItems: [
       "Identify grants whose delivery status conflicts with their agreement state.",
-      "Trace financial variances back to the authoritative agency source.",
+      "Trace financial variances back to the authoritative UNDP source.",
       "Route controlled corrections to the accountable owner."
     ]
   },
@@ -182,20 +177,20 @@ const DETAILED_WORKBENCHES: Partial<Record<`${OperationalRole}:${WorkflowSection
       "Track large export jobs to completion with attributable status."
     ]
   },
-  "agency-programme:agreements": {
+  "cpmt:agreements": {
     title: "Agreement assurance workbench",
     summary: "Verify the approved decision, signature package and activation conditions while preserving the NSC outcome as read-only evidence."
   },
-  "agency-programme:finance": {
+  "cpmt:finance": {
     title: "Financial reconciliation workbench",
-    summary: "Compare commitment, payment and grant values from authoritative agency records and resolve only assigned variances."
+    summary: "Compare commitment, payment and grant values from authoritative UNDP records and resolve only assigned variances."
   },
-  "agency-programme:safeguards": {
+  "cpmt:safeguards": {
     title: "Safeguards assurance workbench",
     summary: "Review assigned risk conditions and closure evidence without exposing unrelated restricted programme material."
   },
-  "agency-programme:data-exchange": {
-    title: "Agency data exchange workbench",
+  "cpmt:data-exchange": {
+    title: "UNDP data exchange workbench",
     summary: "Monitor source versions, schema validation, synchronization exceptions and receiving-system acknowledgement."
   }
 };

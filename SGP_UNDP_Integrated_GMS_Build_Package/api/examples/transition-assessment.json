@@ -1,0 +1,47 @@
+{
+  "assessment_id": "00000000-0000-4000-8000-000000000501",
+  "country_programme_id": "00000000-0000-4000-8000-000000000101",
+  "assessment_date": "2026-06-30",
+  "status": "CALCULATED",
+  "input_complete": true,
+  "total_score": 7,
+  "components": [
+    {
+      "assessment_key": "DEMO-TRANS-AFG-2026-Q2",
+      "component_code": "COMMITMENT",
+      "metric_name": "commitment_rate",
+      "metric_value": 0.88,
+      "band": ">0.85 and <=0.95",
+      "score": 2,
+      "is_synthetic": true
+    },
+    {
+      "assessment_key": "DEMO-TRANS-AFG-2026-Q2",
+      "component_code": "PROJECTED_EXPENDITURE",
+      "metric_name": "projected_expenditure_rate_excluding_cba",
+      "metric_value": 0.72,
+      "band": "<=0.80",
+      "score": 1,
+      "is_synthetic": true
+    },
+    {
+      "assessment_key": "DEMO-TRANS-AFG-2026-Q2",
+      "component_code": "PROJECT_COUNT",
+      "metric_name": "active_project_count",
+      "metric_value": 8,
+      "band": "<10",
+      "score": 3,
+      "is_synthetic": true
+    },
+    {
+      "assessment_key": "DEMO-TRANS-AFG-2026-Q2",
+      "component_code": "PROJECT_END_DATE",
+      "metric_name": "estimated_latest_project_end_date",
+      "metric_value": "2027-01-31",
+      "band": ">=2026-07-01",
+      "score": 1,
+      "is_synthetic": true
+    }
+  ],
+  "decision": null
+}

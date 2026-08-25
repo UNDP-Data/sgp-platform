@@ -3,9 +3,8 @@ import {
   Handshake, Images, LayoutDashboard, Library, Map as MapIcon, Newspaper, Play, Quote, Search, ShieldCheck, Sparkles, Users, Video, X,
   type LucideIcon
 } from "lucide-react";
-import { lazy, Suspense, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, type ReactNode, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { isPrivilegedRole, type Role } from "./auth/roles";
-import { adminConfigForRole, adminSectionHref, resolveAdminRoute } from "./admin/adminConfig";
+import { lazy, Suspense, type CSSProperties, type FormEvent, type MouseEvent as ReactMouseEvent, useDeferredValue, useEffect, useMemo, useState } from "react";
+import type { Role } from "./auth/roles";
 import seedJson from "./seed-content.json";
 import sitemap from "./runtime-sitemap.json";
 import { AppLink } from "./components/AppLink";
@@ -15,22 +14,16 @@ import { DemoBadge, Empty, Loading, PageHero } from "./components/PagePrimitives
 import { useAssistant } from "./contexts/AssistantContext";
 import { useArchive, useEditorial, useProjects } from "./hooks/useContent";
 import { useI18n } from "./i18n";
-import { normalizedSearch, type ArchiveItem, type EditorialPhoto, type EditorialStory } from "./services/content";
-import { backendRequest, publicBackendRequest } from "./services/backend";
+import { normalizedSearch, type EditorialPhoto, type EditorialStory } from "./services/content";
+import { publicBackendRequest } from "./services/backend";
 import { readSessionJson, readStoredJson, writeSessionJson, writeStoredJson } from "./lib/browser/storage";
 import { navigateTo, replaceUrlSilently } from "./lib/browser/navigation";
-import { roleAreaPresentation } from "./workspace/roleAreaPresentation";
-import { workspaceConfigForRole, type WorkspaceConfig } from "./workspace/workspaceConfig";
-import { ProfileWorkspace, SupportWorkspace, WorkflowRoute } from "./workspace/OperationalWorkflow";
-import { WORKFLOW_DEFINITIONS, type WorkflowSection } from "./workspace/workflowDefinitions";
-import { operationalRole, recordsForRole, useWorkflowStore } from "./workspace/workflowStore";
 import { OPEN_GRANTS, openGrantById, openGrantHref } from "./data/open-grants";
 
 const PortfolioDashboard = lazy(() => import("./PortfolioDashboard").then((module) => ({ default: module.App })));
 const OpenGrantsExplorer = lazy(() => import("./components/OpenGrantsExplorer").then((module) => ({ default: module.OpenGrantsExplorer })));
 const OpenGrantPage = lazy(() => import("./components/OpenGrantsExplorer").then((module) => ({ default: module.OpenGrantPage })));
-const LearningWorkspace = lazy(() => import("./workspace/LearningWorkspace").then((module) => ({ default: module.LearningWorkspace })));
-const IndicatorAuditWorkspace = lazy(() => import("./workspace/IndicatorAuditWorkspace").then((module) => ({ default: module.IndicatorAuditWorkspace })));
+const SignedInHomeDashboard = lazy(() => import("./SignedInPages").then((module) => ({ default: module.SignedInHomeDashboard })));
 
 type Opportunity = { id: string; slug: string; title: string; summary: string; managingAgency: string; agencyLabel: string; countries: string[]; regions: string[]; themes: string[]; eligibilitySummary: string; resourceIds: string[]; operationalDestination: string; externalUrl?: string; prototype: boolean };
 type Resource = { id: string; title: string; summary: string; resourceType: string; sourceLabel: string; language: string; year: number; themes: string[]; lifecycleStages: string[]; rightsLabel: string; prototype: boolean };
@@ -182,29 +175,8 @@ function SearchResultCard({ result }: { result: PlatformSearchResult }) {
   </AppLink>;
 }
 
-function navigationHrefIsActive(href: string, path: string) {
-  if (href === path) return true;
-  return href.startsWith("/workspace/") && path.startsWith(`${href}/`);
-}
-
-function WorkspaceDirectory({ workspace }: { workspace: WorkspaceConfig }) {
-  const groupLabels = { work: "Work", access: "Administration", account: "Account" };
-  const destinations = workspace.nav.filter((item) => item.href !== workspace.homeHref);
-  return <div className="workspace-directory-grid">
-    {destinations.map((item) => <AppLink href={item.href} key={item.id}>
-      <span className="badge">{groupLabels[item.group]}</span>
-      <h3>{item.label}</h3>
-      <p>{item.description}</p>
-      <strong>Open page <ArrowRight /></strong>
-    </AppLink>)}
-  </div>;
-}
-
 export function HomePage({ role, savedCount }: { role: Role; savedCount: number }) {
   const signedIn = role !== "public";
-  const workspace = signedIn ? workspaceConfigForRole(role) : null;
-  const roleArea = signedIn ? roleAreaPresentation(role) : null;
-  const roleAreaStyle = roleArea ? { "--role-accent": roleArea.accent } as CSSProperties : undefined;
   return <>
     <section className="home-hero">
       <div className="home-hero-media" aria-hidden="true" />
@@ -223,7 +195,7 @@ export function HomePage({ role, savedCount }: { role: Role; savedCount: number 
         <span className="hero-next-icon" aria-hidden="true"><ChevronDown size={18} /></span>
       </a>
     </section>
-    {workspace && roleArea && <section className={`user-dashboard-band role-area role-area--l${roleArea.level}`} style={roleAreaStyle} data-access-level={`L${roleArea.level}`} data-role={role}><div className="content-width"><header className="user-dashboard-head"><div><p className="eyebrow">{workspace.label}</p><h2>Welcome back</h2><p>{workspace.intro}</p></div><AppLink href={workspace.homeHref} className="button button--secondary">Open workspace <ArrowRight size={16} /></AppLink></header><div className="user-dashboard-grid"><section className="active-work"><div className="section-heading"><div><span>Current access</span><h3>{workspace.accessCards[0].title}</h3></div><strong>{workspace.accessCards[0].meta}</strong></div><AppLink className="active-work-row" href={workspace.priorities[0].href}><FileText /><span><strong>{workspace.priorities[0].title}</strong><small>{workspace.priorities[0].meta}</small></span><span className="badge badge--status">{workspace.priorities[0].status}</span><ArrowRight /></AppLink><div className="active-work-empty"><CheckCircle2 /><span><strong>{workspace.accessCards[1].title}</strong><small>{workspace.accessCards[1].body}</small></span></div></section><section className="priority-queue"><div className="section-heading"><div><span>Priority queue</span><h3>{workspace.priorities.length} items to review</h3></div></div>{workspace.priorities.map((item) => <AppLink href={item.href} key={`${role}-${item.title}`}><span><strong>{item.title}</strong><small>{item.meta} · {item.status}</small></span><ArrowRight /></AppLink>)}</section><aside className="workspace-glance"><h3>At a glance</h3><AppLink href={workspace.homeHref}><LayoutDashboard /><span><strong>{workspace.summary[0].value}</strong><small>{workspace.summary[0].label}</small></span></AppLink><AppLink href="/knowledge/saved"><BookOpen /><span><strong>{savedCount}</strong><small>Saved knowledge items</small></span></AppLink></aside></div></div></section>}
+    {signedIn && <Suspense fallback={<Loading label="Loading your current assignment" />}><SignedInHomeDashboard role={role} savedCount={savedCount} /></Suspense>}
     <section id="journeys" className="journey-grid content-width" aria-label="Platform journeys">
       {[
         ["Access funding", "Find calls, understand requirements and continue with the managing agency.", "/funding", <Handshake />],
@@ -292,7 +264,7 @@ function KnowledgeLanding({ savedCount }: { savedCount: number }) {
   };
 
   return <>
-    <PageHero eyebrow="Learn from 30 years of community-led impact on the ground" title="Knowledge & AI" intro="Browse programme knowledge, connect evidence to projects and ask questions with inspectable sources." />
+    <PageHero eyebrow="Learn from 30 years of community-led impact on the ground" title="Knowledge & AI" intro="Browse programme knowledge, connect evidence to projects and ask questions with inspectable sources." compact />
     <div className="content-width knowledge-hub knowledge-hub--focused knowledge-hub--interactive">
       <article className="knowledge-entry-card knowledge-entry-card--ai">
         <div className="knowledge-hub-media">
@@ -408,7 +380,14 @@ function ResourceDetail({ id, saved, toggleSaved }: { id: string; saved: string[
   return <><div className="content-width detail-return"><AppLink href="/knowledge/library">← Return to Innovation Library</AppLink></div><PageHero eyebrow="Knowledge resource" title={title} intro={summary} compact /><div className="content-width detail-layout"><article className="record-detail"><div className="badge-row">{seedResource ? <DemoBadge /> : <span className="badge">Migrated archive</span>}<span className="badge">{seedResource?.resourceType || archive?.kind}</span></div><div className="resource-preview"><FileText /><div><span>Resource preview</span><strong>{title}</strong><p>{summary}</p></div></div><h2>About this resource</h2><p>{summary}</p><dl className="definition-grid">{seedResource && <><div><dt>Source</dt><dd>{seedResource.sourceLabel}</dd></div><div><dt>Language</dt><dd>{seedResource.language}</dd></div><div><dt>Year</dt><dd>{seedResource.year}</dd></div><div><dt>Rights</dt><dd>{seedResource.rightsLabel}</dd></div></>}{archive && <><div><dt>Source</dt><dd>{archive.source}</dd></div><div><dt>Record type</dt><dd>{archive.kind}</dd></div><div><dt>Section</dt><dd>{archive.section || "Not specified"}</dd></div><div><dt>Status</dt><dd>{archive.status || "Not specified"}</dd></div></>}</dl>{sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="button button--primary">Open canonical source <ExternalLink size={16} /></a>}</article><aside className="detail-aside"><button className="button button--secondary" type="button" onClick={() => toggleSaved(id)}>{saved.includes(id) ? "Remove from saved" : "Save resource"}</button><AppLink href="/knowledge/studio" className="button button--ghost" onClick={() => assistant.setDraft(`What are the main lessons and evidence in \"${title}\"?`)}>Ask about this source</AppLink><div className="related-material"><strong>Continue exploring</strong><AppLink href="/knowledge/library">Related resources</AppLink><AppLink href="/stories">Stories and voices</AppLink></div></aside></div></>;
 }
 
-function SavedKnowledge({ saved, toggleSaved }: { saved: string[]; toggleSaved: (id: string) => void }) { const { items, loading } = useArchive(); const resources = [...seed.resources, ...items].filter((item) => saved.includes(item.id)); return <><PageHero eyebrow="Personal tools" title="Saved knowledge" intro="Resources saved from the library remain available in this browser." compact /><div className="content-width">{loading ? <Loading /> : !resources.length ? <Empty title="No saved knowledge yet" body="Save resources from the Innovation Library to build a working set." /> : resources.map((item) => <div className="list-row" key={item.id}><BookOpen /><span><strong>{item.title}</strong><small>{"summary" in item ? item.summary : "Saved knowledge record"}</small></span><button type="button" onClick={() => toggleSaved(item.id)}>Remove</button></div>)}</div></>; }
+function SavedKnowledge({ saved, toggleSaved }: { saved: string[]; toggleSaved: (id: string) => void }) {
+  const { items, loading } = useArchive();
+  const available = new Map([...seed.resources, ...items].map((item) => [item.id, item]));
+  return <><PageHero eyebrow="Personal tools" title="Saved knowledge" intro="Resources saved from the library remain available in this browser." compact /><div className="content-width">{loading ? <Loading /> : !saved.length ? <Empty title="No saved knowledge yet" body="Save resources from the Innovation Library to build a working set." /> : saved.map((id) => {
+    const item = available.get(id);
+    return <div className="list-row" key={id}><BookOpen /><span><strong>{item?.title || "Saved resource no longer available"}</strong><small>{item ? ("summary" in item ? item.summary : "Saved knowledge record") : `${id} · the source is unavailable; remove this reference or search for a replacement.`}</small></span>{item && <AppLink href={`/knowledge/resources/${encodeURIComponent(id)}`}>Open</AppLink>}<button type="button" onClick={() => toggleSaved(id)}>Remove</button></div>;
+  })}</div></>;
+}
 
 function TemplateList() {
   return <><PageHero eyebrow="Practical knowledge" title="Templates" intro="Reusable programme resources organized around application, delivery, reporting and learning workflows." compact /><div className="content-width record-list">{seed.resources.map((item) => <AppLink href={`/knowledge/resources/${item.id}`} className="resource-row" key={item.id}><FileText /><div><div className="badge-row"><DemoBadge /><span className="badge">{item.resourceType}</span></div><h2>{item.title}</h2><p>{item.summary}</p><span className="meta-line">{item.lifecycleStages.join(" · ")}</span></div><ArrowRight /></AppLink>)}</div></>;
@@ -841,145 +820,15 @@ function ContactPage() {
   return <><PageHero eyebrow="Help" title="Contact" intro="File a support request from any stakeholder group, including accessibility and language needs." compact /><div className="content-width form-layout contact-workspace"><div>{submittedId ? <div className="success-state" role="status"><CheckCircle2 /><h2>Support request recorded</h2><p>Reference <strong>{submittedId}</strong> has been retained by the available support service.</p><button type="button" className="button button--secondary" onClick={() => setSubmittedId("")}>Submit another request</button></div> : <form onSubmit={submit}><label>Your name<input name="name" autoComplete="name" required /></label><label>Email address<input name="email" type="email" autoComplete="email" required /></label><label>Request type<select name="category"><option>General support</option><option>Grant or application</option><option>Portfolio data correction</option><option>Knowledge or rights</option><option>Accessibility</option><option>Language support</option><option>Technical issue</option></select></label><label>How can we help?<textarea name="description" required rows={6} /></label><button className="button button--primary" type="submit">Submit request</button>{storageError && <p className="form-error" role="alert">The support service could not record this request. Check the connection or browser storage and try again.</p>}</form>}</div><section className="contact-case-history"><h2>Recent requests</h2>{requests.length ? requests.map((request) => <article key={request.id}><div><strong>{request.requestType}</strong><span>{request.status}</span></div><p>{request.description}</p><small>{request.id} · {new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(request.createdAt))}</small></article>) : <p>No recent requests have been recorded.</p>}</section></div></>;
 }
 
-export function WorkspacePage({ path, role, saved }: { path: string; role: Role; saved: string[] }) {
-  const section = path.split("/")[2] || "overview";
-  const recordId = path.split("/")[3];
-  const assistant = useAssistant();
-  const [savedTab, setSavedTab] = useState<"items" | "ai">(() => (
-    new URLSearchParams(window.location.search).get("tab") === "ai-history" ? "ai" : "items"
-  ));
-  const workspace = workspaceConfigForRole(role);
-  const isDetail = path.split("/").length > 3;
-  const activeNavItem = workspace.nav.find((item) => navigationHrefIsActive(item.href, path));
-  const routeTitle = sitemap.routes.find((item) => item.path === path)?.title
-    || sitemap.routes.find((item) => isDetail && item.path.startsWith(`/workspace/${section}/:`))?.title;
-  const title = section === "overview" ? "Overview" : isDetail ? routeTitle || activeNavItem?.label || section.replace(/-/g, " ") : activeNavItem?.label || routeTitle || section.replace(/-/g, " ");
-  const operatingRole = operationalRole(role);
-  const allRoleRecords = useWorkflowStore((state) => state.records);
-  const allSupportCases = useWorkflowStore((state) => state.supportCases);
-  const roleRecords = useMemo(() => operatingRole ? recordsForRole(allRoleRecords, operatingRole) : [], [allRoleRecords, operatingRole]);
-  const supportCases = useMemo(() => operatingRole ? allSupportCases.filter((item) => item.requesterRole === operatingRole) : [], [allSupportCases, operatingRole]);
-  const intro = section === "overview"
-    ? `${workspace.intro} Changes use the temporary backend when available, retain an offline fallback, and remain validated by lifecycle stage with complete audit history.`
-    : `${activeNavItem?.description || workspace.intro} Records remain assignment scoped, lifecycle validated and fully auditable.`;
-  const definition = WORKFLOW_DEFINITIONS[section as WorkflowSection];
-  let content: ReactNode;
-  if (section === "results" && recordId === "audit") content = <Suspense fallback={<Loading label="Loading indicator audit" />}><IndicatorAuditWorkspace /></Suspense>;
-  else if (definition) content = <WorkflowRoute section={section as WorkflowSection} recordId={isDetail ? recordId : undefined} role={role} pageLabel={activeNavItem?.label} pageDescription={activeNavItem?.description} />;
-  else if (section === "support" && operatingRole) content = <SupportWorkspace role={operatingRole} requestId={isDetail ? recordId : undefined} />;
-  else if (section === "learning") content = <Suspense fallback={<Loading label="Loading learning courses" />}><LearningWorkspace key={role} role={role} /></Suspense>;
-  else if (section === "saved") content = <><div className="workspace-section-head"><h2>Saved and AI History</h2><p>Saved platform items and permitted conversations share one account area while retaining separate tabs.</p></div><div className="admin-tool-tabs" role="tablist" aria-label="Saved and AI History views"><button className={savedTab === "items" ? "active" : ""} type="button" role="tab" aria-selected={savedTab === "items"} onClick={() => setSavedTab("items")}>Saved items</button><button className={savedTab === "ai" ? "active" : ""} type="button" role="tab" aria-selected={savedTab === "ai"} onClick={() => setSavedTab("ai")}>AI Chat History</button></div>{savedTab === "items" ? <><div className="workspace-summary"><div><span>Knowledge resources</span><strong>{saved.length}</strong></div><div><span>Open grants</span><strong>1</strong></div><div><span>Stories and templates</span><strong>2</strong></div></div><AppLink href="/knowledge/saved" className="button button--secondary">Open saved knowledge</AppLink></> : assistant.messages.length ? <div className="chat-history-list"><article><Sparkles /><div><strong>Current Ask SGP conversation</strong><p>{assistant.messages.filter((item) => item.role === "user").at(-1)?.content || "Cited SGP knowledge conversation"}</p><small>{assistant.messages.length} messages · filtered to the active account scope</small></div><AppLink href="/knowledge/studio">Reopen</AppLink></article></div> : <Empty title="No saved conversations yet" body="Questions asked in AI Knowledge Studio will appear here when permitted by the active account scope." />}</>;
-  else if (section === "profile" && operatingRole) content = <ProfileWorkspace role={operatingRole} scope={workspace.scope} />;
-  else {
-    const completeCount = roleRecords.filter((record) => record.stageIndex === WORKFLOW_DEFINITIONS[record.section].stages.length - 1).length;
-    const actionRecords = [...roleRecords].filter((record) => record.stageIndex < WORKFLOW_DEFINITIONS[record.section].stages.length - 1).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    const recentEvents = [...roleRecords].flatMap((record) => record.history.map((item) => ({ ...item, record }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 2);
-    content = <><div className="workspace-scope-grid">{workspace.scope.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div><div className="workspace-summary"><div><span>Assigned records</span><strong>{roleRecords.length}</strong></div><div><span>Actions remaining</span><strong>{actionRecords.length}</strong></div><div><span>Completed workflows</span><strong>{completeCount}</strong></div><div><span>Open support cases</span><strong>{supportCases.filter((item) => item.status !== "Resolved").length}</strong></div></div><div className="workspace-section-head workspace-section-head--spaced"><h2>Current action queue</h2><p>Work items are generated from records currently assigned to this account.</p></div>{actionRecords.length ? <div className="workspace-role-priorities">{actionRecords.slice(0, 5).map((record) => <AppLink className="list-row" href={`/workspace/${record.section}/${record.id}`} key={record.id}><CheckCircle2 /><span><strong>{record.title}</strong><small>{WORKFLOW_DEFINITIONS[record.section].stages[record.stageIndex]} · {record.summary}</small></span><span className="badge">Open</span></AppLink>)}</div> : <Empty title="No actions waiting" body="All assigned workflows are complete." />}{recentEvents.length > 0 && <div className="workspace-notice-strip">{recentEvents.map((item) => <span key={item.id}><strong>{item.record.title}</strong>{item.summary}</span>)}</div>}<div className="workspace-section-head workspace-section-head--spaced"><h2>Available pages</h2><p>This directory is generated from the active role and assignment.</p></div><WorkspaceDirectory workspace={workspace} /></>;
-  }
+const SignedInWorkspacePage = lazy(() => import("./SignedInPages").then((module) => ({ default: module.SignedInWorkspacePage })));
+const SignedInAdminPage = lazy(() => import("./SignedInPages").then((module) => ({ default: module.SignedInAdminPage })));
 
-  const privilegedAdmin = isPrivilegedRole(role) ? adminConfigForRole(role) : null;
-  const roleArea = roleAreaPresentation(role);
-  const roleAreaStyle = { "--role-accent": roleArea.accent } as CSSProperties;
-  const areaClassName = `role-area role-area--l${roleArea.level}${privilegedAdmin ? ` admin-workspace admin-workspace--${privilegedAdmin.kind}` : ""}`;
-  const heroClassName = privilegedAdmin ? "workspace-page-hero admin-page-hero" : "workspace-page-hero";
-  const layoutClassName = privilegedAdmin ? "content-width admin-workspace-layout" : "content-width workspace-layout";
-  const navigationClassName = privilegedAdmin ? "admin-nav" : "workspace-nav";
-  const contentClassName = privilegedAdmin ? "admin-main" : "workspace-main";
-
-  return <div className={areaClassName} style={roleAreaStyle} data-access-level={`L${roleArea.level}`} data-role={role}>
-    <PageHero eyebrow={workspace.label} title={title} intro={intro} compact className={heroClassName} />
-    <div className={layoutClassName}>
-      <nav className={navigationClassName} aria-label={`${workspace.label} sections`}>
-        {workspace.nav.map((item) => <AppLink key={item.id} href={item.href} className={navigationHrefIsActive(item.href, path) ? "active" : ""}>{item.label}</AppLink>)}
-      </nav>
-      <section className={contentClassName}>{content}</section>
-    </div>
-  </div>;
+export function WorkspacePage(props: { path: string; role: Role; saved: string[] }) {
+  return <Suspense fallback={<Loading />}><SignedInWorkspacePage {...props} /></Suspense>;
 }
 
-export function AdminPage({ path, role, integrationContent }: { path: string; role: Role; integrationContent?: ReactNode }) {
-  const resolved = resolveAdminRoute(path, isPrivilegedRole(role) ? role : undefined);
-  const [activeTab, setActiveTab] = useState<"queue" | "configuration" | "history">("queue");
-  const [selectedAdminItem, setSelectedAdminItem] = useState("");
-  const [liveOverview, setLiveOverview] = useState<{ records: number; supportCases: number; publicSupport: number; files: { count: number; bytes: number }; sessions: number; content: { projects: number; archiveRecords: number } } | null>(null);
-  const [liveRows, setLiveRows] = useState<Array<{ name: string; status: string; action: string }> | null>(null);
-  const [auditEvents, setAuditEvents] = useState<Array<{ actorRole: string; action: string; target: string; summary: string; at: string }>>([]);
-  const [configurationNote, setConfigurationNote] = useState("");
-  const sectionId = resolved?.section?.id || "";
-  useEffect(() => {
-    setActiveTab("queue");
-    setSelectedAdminItem("");
-    setLiveRows(null);
-  }, [sectionId]);
-  useEffect(() => {
-    if (!isPrivilegedRole(role)) return;
-    let active = true;
-    backendRequest<typeof liveOverview>(role, "/admin/overview").then((payload) => { if (active && payload) setLiveOverview(payload); }).catch(() => undefined);
-    if (sectionId && sectionId !== "overview") {
-      backendRequest<{ items: Array<{ name: string; status: string; action: string }> }>(role, `/admin/sections/${encodeURIComponent(sectionId)}`).then((payload) => {
-        if (active && payload) setLiveRows(payload.items);
-      }).catch(() => undefined);
-    }
-    return () => { active = false; };
-  }, [role, sectionId]);
-  useEffect(() => {
-    if (!isPrivilegedRole(role) || activeTab !== "history") return;
-    backendRequest<{ events: typeof auditEvents }>(role, "/admin/audit?limit=30").then((payload) => {
-      if (payload) setAuditEvents(payload.events);
-    }).catch(() => undefined);
-  }, [activeTab, role]);
-  if (!resolved?.section) return <NotFoundPage />;
-
-  const { config, section } = resolved;
-  const workspace = workspaceConfigForRole(config.role);
-  const metrics = liveOverview ? [
-    { label: "Workflow records", value: liveOverview.records.toLocaleString() },
-    { label: "Prepared projects", value: liveOverview.content.projects.toLocaleString() },
-    { label: "Evidence files", value: liveOverview.files.count.toLocaleString() },
-    { label: "Active sessions", value: liveOverview.sessions.toLocaleString() }
-  ] : config.metrics;
-  const overview = <><section className="admin-status">{metrics.map((metric) => <div key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong></div>)}</section><div className="admin-dashboard-grid">{config.overviewPanels.map((panel) => <article key={panel.title}><h2>{panel.title}</h2><p>{panel.body}</p><AppLink href={adminSectionHref(config, panel.section)}>{panel.action}</AppLink></article>)}</div><div className="workspace-section-head workspace-section-head--spaced"><h2>All available pages</h2><p>Use this directory to reach every administrative and account page available to this role.</p></div><WorkspaceDirectory workspace={workspace} /></>;
-  const rows = liveRows || section.rows;
-  const recordAction = async (row: { name: string; action: string }) => {
-    const payload = await backendRequest(role, "/admin/actions", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: row.action.toLowerCase().replaceAll(" ", "-"), target: row.name, summary: `${row.action} requested from ${section.label}` })
-    }).catch(() => null);
-    setSelectedAdminItem(payload ? `${row.action} recorded for ${row.name}` : row.name);
-  };
-  const saveConfiguration = async () => {
-    if (!configurationNote.trim()) return;
-    const payload = await backendRequest(role, `/admin/settings/${encodeURIComponent(`${role}:${section.id}`)}`, {
-      method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ note: configurationNote.trim(), section: section.id, updatedAt: new Date().toISOString() })
-    }).catch(() => null);
-    if (payload) { setSelectedAdminItem(`${section.label} configuration saved`); setConfigurationNote(""); }
-  };
-  const queue = <div className="admin-table"><div className="admin-table-head"><span>Area</span><span>Status</span><span>Action</span></div>{rows.map((row) => <div key={row.name}><strong>{row.name}</strong><span>{row.status}</span><button type="button" onClick={() => void recordAction(row)}>{row.action}</button></div>)}</div>;
-  const configuration = <div className="admin-tab-panel"><ShieldCheck /><div><h3>{section.label} configuration</h3><p>Save a temporary, audited configuration note for this account scope and section.</p><textarea rows={4} value={configurationNote} onChange={(event) => setConfigurationNote(event.target.value)} placeholder="Configuration decision or operating note" /><button type="button" className="button button--secondary" disabled={!configurationNote.trim()} onClick={() => void saveConfiguration()}>Save configuration</button></div></div>;
-  const history = <div className="admin-tab-panel"><FileText /><div><h3>Recent administrative history</h3>{auditEvents.length ? <ol className="workflow-history">{auditEvents.map((event, index) => <li key={`${event.at}-${index}`}><i /><span><strong>{event.summary}</strong><small>{event.actorRole} · {new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(event.at))}</small></span></li>)}</ol> : <p>No temporary backend actions have been recorded yet.</p>}</div></div>;
-  const management = <><div className="admin-section-head"><div><span className="badge">{config.eyebrow}</span><h2>{section.label}</h2><p>{section.description}</p></div><button className="button button--primary" type="button" onClick={() => setActiveTab("configuration")}>{config.primaryAction}</button></div><div className="admin-tool-tabs" role="tablist" aria-label={`${section.label} views`}><button className={activeTab === "queue" ? "active" : ""} type="button" role="tab" aria-selected={activeTab === "queue"} onClick={() => setActiveTab("queue")}>Queue</button><button className={activeTab === "configuration" ? "active" : ""} type="button" role="tab" aria-selected={activeTab === "configuration"} onClick={() => setActiveTab("configuration")}>Configuration</button><button className={activeTab === "history" ? "active" : ""} type="button" role="tab" aria-selected={activeTab === "history"} onClick={() => setActiveTab("history")}>History</button></div><div role="tabpanel">{activeTab === "queue" ? queue : activeTab === "configuration" ? configuration : history}</div>{selectedAdminItem && <div className="admin-selection-status" role="status"><CheckCircle2 /><span><strong>{selectedAdminItem}</strong><small>Temporary backend action completed and retained in the audit log.</small></span><button type="button" onClick={() => setSelectedAdminItem("")}>Dismiss</button></div>}<div className="boundary-callout"><ShieldCheck /><div><strong>{config.boundaryTitle}</strong><p>{config.boundaryBody}</p></div></div></>;
-  const showAgencyIntegrationDocs = config.kind === "agency" && section.id === "integrations";
-  const roleArea = roleAreaPresentation(config.role);
-  const roleAreaStyle = { "--role-accent": roleArea.accent } as CSSProperties;
-  const navigation = config.kind === "it" ? <>
-    {config.sections.filter((item) => item.group === "shared").map((item) => {
-      const href = adminSectionHref(config, item.id);
-      return <AppLink href={href} className={navigationHrefIsActive(href, path) ? "active" : ""} key={item.id}>{item.label}</AppLink>;
-    })}
-    {(["frontend", "backend"] as const).map((group) => <div className={`admin-nav-group admin-nav-group--${group}`} key={group}>
-      <span className="admin-nav-group__label">{group === "frontend" ? "Frontend operations" : "Backend operations"}</span>
-      {config.sections.filter((item) => item.group === group).map((item) => {
-        const href = adminSectionHref(config, item.id);
-        return <AppLink href={href} className={navigationHrefIsActive(href, path) ? "active" : ""} key={item.id}>{item.label}</AppLink>;
-      })}
-    </div>)}
-    <div className="admin-nav-group admin-nav-group--account">
-      <span className="admin-nav-group__label">Account</span>
-      {workspace.nav.filter((item) => item.group === "account").map((item) => <AppLink href={item.href} className={navigationHrefIsActive(item.href, path) ? "active" : ""} key={item.id}>{item.label}</AppLink>)}
-    </div>
-  </> : workspace.nav.map((item) => <AppLink href={item.href} className={navigationHrefIsActive(item.href, path) ? "active" : ""} key={item.id}>{item.label}</AppLink>);
-  return <div className={`role-area role-area--l${roleArea.level} admin-workspace admin-workspace--${config.kind}`} style={roleAreaStyle} data-access-level={`L${roleArea.level}`} data-role={config.role}><PageHero eyebrow={workspace.label} title={section.label} intro={section.description || config.description} compact className="workspace-page-hero admin-page-hero" /><div className="content-width admin-workspace-layout"><nav className="admin-nav" aria-label={`${workspace.label} sections`}>{navigation}</nav><section className="admin-main">{section.id === "overview" ? overview : showAgencyIntegrationDocs ? <div className="admin-integration-content">{integrationContent}</div> : management}</section></div></div>;
+export function AdminPage(props: { path: string; role: Role }) {
+  return <Suspense fallback={<Loading />}><SignedInAdminPage {...props} /></Suspense>;
 }
 
 export function SearchPage() {
@@ -1275,7 +1124,7 @@ export function UtilityPage({ path }: { path: string }) {
     "/accessibility": ["Accessibility", "The MVP is designed for keyboard access, visible focus, semantic structure, reduced motion and responsive layouts. Formal user and assistive-technology testing remains a release gate."]
   };
   const [title, intro] = content[path] || ["Platform information", "Information about this MVP."];
-  return <><PageHero eyebrow="Platform information" title={title} intro={intro} compact /><div className="content-width reading-layout"><h2>Current scope</h2><p>The shared public experience, portfolio, knowledge, live assistant and administration concepts are represented. UNDP operational grant workflows remain clearly labelled placeholders, and other agencies retain operational authority.</p><h2>Data and content</h2><p>Portfolio and archive artifacts are synchronized at build time with hashes and record counts. Demonstration records remain visibly labelled.</p></div></>;
+  return <><PageHero eyebrow="Platform information" title={title} intro={intro} compact /><div className="content-width reading-layout"><h2>Current scope</h2><p>The shared public experience, portfolio, knowledge, assistant and administration concepts are represented. UNDP operational grant workflows are implemented as a bounded local reference with explicit production-integration gates, while participating agencies retain authoritative operational ownership.</p><h2>Data and content</h2><p>Portfolio and archive artifacts are synchronized at build time with hashes and record counts. Demonstration records remain visibly labelled.</p></div></>;
 }
 
 export function NotFoundPage() { return <><PageHero eyebrow="404" title="Page not found" intro="The requested route is not available in this MVP." compact /><div className="content-width"><AppLink href="/" className="button button--primary">Return home</AppLink></div></>; }

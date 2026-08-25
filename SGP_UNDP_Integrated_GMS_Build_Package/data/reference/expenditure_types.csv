@@ -1,0 +1,6 @@
+﻿code,name,report_group,counts_as_grant_expenditure,counts_as_management_fee,active,notes
+GRANT_DELIVERY,Grant delivery expenditure,GRANT,True,False,True,"Eligible posted grant-delivery lines, including correctly linked credits/reversals."
+MANAGEMENT_FEE,Management fee expenditure,FEE,False,True,True,Management/agency fees reported separately from grant delivery.
+OTHER_IN_SCOPE,Other in-scope expenditure,OTHER,False,False,True,Valid source rows that are in the feed scope but not grant delivery or fees.
+EXCLUDED,Excluded expenditure,EXCLUDED,False,False,True,Rows retained for source reconciliation but explicitly excluded from governed expenditure KPIs.
+UNKNOWN,Unresolved expenditure classification,UNKNOWN,False,False,True,Temporary accepted-state classification is prohibited for publication; resolve or quarantine.

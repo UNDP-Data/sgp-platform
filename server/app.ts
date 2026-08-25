@@ -3,13 +3,16 @@ import { createReadStream, existsSync, mkdirSync, renameSync, rmSync, writeFileS
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import { ADMIN_CONFIGS } from "../src/admin/adminConfig";
 import { ROLE_ACCESS_LEVELS, ROLE_LABELS, type Role } from "../src/auth/roles";
-import type { WorkflowAttachment } from "../src/workspace/workflowStore";
+import type { WorkflowAttachment } from "../src/workspace/workflowModel";
+import { metadataDisaggregationPayload } from "../src/workspace/metadataCatalogues";
+import { scopeIndicatorAudit } from "../src/workspace/indicatorAuditScope";
+import type { WorkflowCode } from "../src/workspace/lifecycleMetadata";
 import type { BackendConfig } from "./config";
 import { ContentRepository } from "./content";
 import { BackendDatabase } from "./database";
 import { BackendDomain, HttpError, requireAccessLevel, requireRole } from "./domain";
+import { operationalListPage } from "./pagination";
 
 type Session = { token: string; role: Role; displayName: string; createdAt: string; expiresAt: string };
 type ApiContext = { role: Role; tier: "public" | "authenticated" | "controlled"; session?: Session };
@@ -66,8 +69,8 @@ function partnerContext(request: IncomingMessage, database: BackendDatabase): Ap
   const key = String(request.headers["x-api-key"] || "");
   const configured = [
     { key: process.env.SGP_PUBLIC_API_KEY || "sgp-public-dev", tier: "public" as const, role: "public" as const },
-    { key: process.env.SGP_AGENCY_API_KEY || "sgp-agency-dev", tier: "authenticated" as const, role: "agency-admin" as const },
-    { key: process.env.SGP_CONTROLLED_API_KEY || "sgp-controlled-dev", tier: "controlled" as const, role: "it-admin" as const }
+    { key: process.env.SGP_AGENCY_API_KEY || "sgp-agency-dev", tier: "authenticated" as const, role: "cpmt" as const },
+    { key: process.env.SGP_CONTROLLED_API_KEY || "sgp-controlled-dev", tier: "controlled" as const, role: "platform-admin" as const }
   ];
   const match = configured.find((item) => item.key && item.key === key);
   if (!match) throw new HttpError(401, "A valid temporary API key or session is required.");
@@ -83,9 +86,80 @@ function workflowResponse(domain: BackendDomain, role: Role, mutation: { result:
   return { ok: true, ...extra, result: mutation.result, revision: mutation.revision, updatedAt: mutation.updatedAt, snapshot: domain.snapshot(role) };
 }
 
+const OPERATIONAL_COLLECTIONS = new Set([
+  "programmes", "calls", "organizations", "organizationRelationships", "people", "appointments", "delegations", "committees", "memberships", "conflictDeclarations", "reportingCycles",
+  "countryReports", "corrections", "documents", "templates", "recordLinks", "auditEvents"
+]);
+
+const GMS_COLLECTIONS = new Set([
+  "allocationEvents", "importRuns", "annualWorkPlans", "qaIssues", "transitionAssessments", "reportingPeriods", "projectionScenarios"
+]);
+const MUTABLE_GMS_COLLECTIONS = new Set([
+  "allocationEvents", "importRuns", "annualWorkPlans", "qaIssues", "transitionAssessments", "reportingPeriods"
+]);
+
+const OPERATIONAL_COMPATIBILITY_ALIASES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^\/api\/master-data\/organizations(?=\/|$)/, "/api/operations/organizations"],
+  [/^\/api\/master-data\/people(?=\/|$)/, "/api/operations/people"],
+  [/^\/api\/master-data\/appointments(?=\/|$)/, "/api/operations/appointments"],
+  [/^\/api\/master-data\/committees(?=\/|$)/, "/api/operations/committees"],
+  [/^\/api\/programmes(?=\/|$)/, "/api/operations/programmes"],
+  [/^\/api\/reporting-cycles(?=\/|$)/, "/api/operations/reportingCycles"],
+  [/^\/api\/country-reports(?=\/|$)/, "/api/operations/countryReports"],
+  [/^\/api\/corrections(?=\/|$)/, "/api/operations/corrections"],
+  [/^\/api\/documents(?=\/|$)/, "/api/operations/documents"],
+  [/^\/api\/templates(?=\/|$)/, "/api/operations/templates"],
+  [/^\/api\/record-links(?=\/|$)/, "/api/operations/recordLinks"]
+];
+
+function operationalPath(pathname: string) {
+  const alias = OPERATIONAL_COMPATIBILITY_ALIASES.find(([pattern]) => pattern.test(pathname));
+  const normalized = alias ? pathname.replace(alias[0], alias[1]) : pathname;
+  const match = /^\/api\/operations\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(normalized);
+  if (!match || !OPERATIONAL_COLLECTIONS.has(match[1])) return null;
+  return { collection: match[1], id: match[2] ? decodeURIComponent(match[2]) : undefined, action: match[3] ? decodeURIComponent(match[3]) : undefined };
+}
+
 function sourceFromQuery(url: URL) {
-  const requested = url.searchParams.get("data_source") || url.searchParams.get("source") || "all";
-  return ["innovation_library", "projects", "all"].includes(requested) ? requested : "all";
+  const requested = url.searchParams.get("data_source") || url.searchParams.get("source") || "innovation_library";
+  if (requested === "project_database") return "projects";
+  return ["innovation_library", "projects", "all"].includes(requested) ? requested : "innovation_library";
+}
+
+function requireAssistantSourceAccess(request: IncomingMessage, database: BackendDatabase, source: string) {
+  if (source === "innovation_library") return;
+  sessionFor(request, database);
+}
+
+async function proxyAssistantRequest(
+  response: ServerResponse,
+  config: BackendConfig,
+  pathName: "status" | "relevance-map" | "model",
+  sourceUrl: URL,
+  body?: unknown
+) {
+  const target = new URL(`${config.aiBackendBase}/internal/sgp-ai/${pathName}`);
+  for (const [key, value] of sourceUrl.searchParams) target.searchParams.set(key, value);
+  target.searchParams.set("data_source", sourceFromQuery(sourceUrl));
+  const upstream = await fetch(target, {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      Accept: pathName === "model" ? "application/x-ndjson" : "application/json",
+      "Content-Type": "application/json",
+      "X-Api-Key": config.aiBackendKey
+    },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const contentType = upstream.headers.get("content-type") || "application/json; charset=utf-8";
+  response.writeHead(upstream.status, { "Content-Type": contentType });
+  if (!upstream.body) return response.end();
+  const reader = upstream.body.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    response.write(Buffer.from(value));
+  }
+  response.end();
 }
 
 function queryFromAssistantBody(value: unknown) {
@@ -104,16 +178,60 @@ function queryFromAssistantBody(value: unknown) {
 function openApiDocument() {
   return {
     openapi: "3.1.0",
-    info: { title: "SGP KLP Temporary Backend", version: "0.1.0", description: "Local integration backend for product validation. Not a production security boundary." },
+    info: { title: "SGP KLP Temporary Backend", version: "0.2.0", description: "Local integration backend for product validation. Not a production security boundary." },
     servers: [{ url: "http://127.0.0.1:8787" }],
     paths: {
       "/api/health": { get: { summary: "Backend and prepared-data health" } },
       "/api/auth/session": { post: { summary: "Create a temporary role session" } },
       "/api/workspace/snapshot": { get: { summary: "Read the active operational assignment" } },
+      "/api/learning/progress": { get: { summary: "Read role-scoped learning progress" }, put: { summary: "Optimistically save validated learning progress" } },
+      "/api/account/preferences": { get: { summary: "Read signed-in account preferences" }, put: { summary: "Save signed-in account preferences" } },
       "/api/workflows": { post: { summary: "Create an authorized workflow record" } },
       "/api/workflows/{id}": { patch: { summary: "Save an owned lifecycle stage" } },
       "/api/workflows/{id}/advance": { post: { summary: "Advance a validated record" } },
+      "/api/workflows/{id}/attest": { post: { summary: "Attest a recorded NSC outcome without rewriting it" } },
       "/api/workflows/{id}/return": { post: { summary: "Return a record with a reason" } },
+      "/api/workflows/{id}/convert-to-grant": { post: { summary: "Idempotently convert an attested approved decision to a grant" } },
+      "/api/workflows/{id}/convert-to-application": { post: { summary: "Idempotently convert an accepted intake to a grant application" } },
+      "/api/workflows/{id}/transition": { post: { summary: "Perform an authorized non-linear grant transition" } },
+      "/api/operations/snapshot": { get: { summary: "Read assignment-scoped canonical operational records" } },
+      "/api/workspace/indicator-audit": { get: { summary: "Read an assignment-scoped indicator completeness projection" } },
+      "/api/gms/snapshot": { get: { summary: "Read the integrated allocation, finance, budget, QA, transition and reporting domain" } },
+      "/api/gms/{collection}": { post: { summary: "Create a role-scoped structured GMS record in its safe initial state" } },
+      "/api/gms/{collection}/{id}": { patch: { summary: "Optimistically edit a structured GMS record while its workflow state permits" } },
+      "/api/metadata/disaggregation": { get: { summary: "Read controlled phase, document, stakeholder and workflow child catalogues" } },
+      "/api/gms/{collection}/{id}/transition": { post: { summary: "Perform a governed GMS workflow transition with optimistic concurrency and idempotency" } },
+      "/api/gms/{collection}/export": { get: { summary: "Download a scope-filtered dataset with a lineage manifest" } },
+      "/api/master-data/organizations": { get: { summary: "List scoped canonical organizations" }, post: { summary: "Create a scoped organization" } },
+      "/api/master-data/organizations/{id}": { get: { summary: "Read an organization" }, patch: { summary: "Optimistically update an organization" } },
+      "/api/master-data/organizations/{id}/eligibility": { get: { summary: "Read eligibility history" }, post: { summary: "Append an evidence-linked eligibility assessment" } },
+      "/api/master-data/organizations/{id}/merge": { post: { summary: "Merge a confirmed duplicate into a canonical survivor" } },
+      "/api/master-data/people": { get: { summary: "List scoped people" }, post: { summary: "Create a person without credentials" } },
+      "/api/master-data/appointments": { get: { summary: "List effective appointments" }, post: { summary: "Create an appointment" } },
+      "/api/master-data/appointments/{id}/approve": { post: { summary: "Approve appointment authority" } },
+      "/api/master-data/appointments/{id}/revoke": { post: { summary: "Revoke appointment authority" } },
+      "/api/master-data/committees": { get: { summary: "List scoped committees" }, post: { summary: "Create a committee" } },
+      "/api/master-data/committees/{id}/members": { get: { summary: "Read effective membership" }, post: { summary: "Prepare or create governed membership" } },
+      "/api/operations/memberships/{id}/activate": { post: { summary: "Activate a prepared committee membership" } },
+      "/api/operations/memberships/{id}/revoke": { post: { summary: "Revoke committee membership authority" } },
+      "/api/programmes": { get: { summary: "List canonical country programmes" }, post: { summary: "Create a country programme" } },
+      "/api/programmes/{id}/strategy-versions": { get: { summary: "Read the current strategy version" }, post: { summary: "Create a governed strategy version" } },
+      "/api/reporting-cycles": { get: { summary: "List reporting-cycle configurations" }, post: { summary: "Create a reporting-cycle configuration" } },
+      "/api/reporting-cycles/{id}/approve-configuration": { post: { summary: "Record an independent configuration approval" } },
+      "/api/reporting-cycles/{id}/transition": { post: { summary: "Transition a reporting cycle after dependency checks" } },
+      "/api/country-reports": { get: { summary: "List scoped country reports" }, post: { summary: "Create a report from a cycle" } },
+      "/api/country-reports/{id}/snapshot": { post: { summary: "Idempotently freeze deterministic source aggregation" } },
+      "/api/country-reports/{id}/outputs/{outputId}/content": { get: { summary: "Download a generated output from its locked snapshot" } },
+      "/api/country-reports/{id}/{action}": { post: { summary: "Endorse, validate, return or lock a country report" } },
+      "/api/corrections": { get: { summary: "List governed correction requests" }, post: { summary: "Create a correction request" } },
+      "/api/corrections/{id}/{action}": { post: { summary: "Verify, authorize, apply, recalculate or reconcile a correction" } },
+      "/api/documents": { get: { summary: "List governed document metadata" }, post: { summary: "Create document metadata" } },
+      "/api/documents/{id}/versions": { get: { summary: "List immutable file versions" }, post: { summary: "Append an immutable file version" } },
+      "/api/templates": { get: { summary: "List effective template versions" }, post: { summary: "Create a template version" } },
+      "/api/record-links": { get: { summary: "List precise document-to-record links" }, post: { summary: "Create a precise document-version link" } },
+      "/api/admin/overview": { get: { summary: "Read actual platform and governed-data counts" } },
+      "/api/admin/diagnostics": { get: { summary: "Read actual local database, file, content, retrieval and session diagnostics" } },
+      "/api/admin/audit": { get: { summary: "Read the retained administrative and governed-domain audit trail" } },
       "/api/v1/documents/search": { post: { summary: "Search sanitized prepared resources" } },
       "/api/v1/projects": { get: { summary: "Query prepared project records" } },
       "/api/v1/assistant/query": { post: { summary: "Retrieve a grounded temporary answer" } }
@@ -132,7 +250,7 @@ export function createBackendApp(config: BackendConfig) {
     const url = new URL(request.url || "/", `http://${request.headers.host || `${config.host}:${config.port}`}`);
     const requestId = randomUUID();
     response.setHeader("Access-Control-Allow-Origin", request.headers.origin || "*");
-    response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, X-API-Key, X-File-Name, X-File-Id");
+    response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, X-API-Key, X-File-Name, X-File-Id, X-Correlation-Id, Idempotency-Key, If-Match");
     response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Cache-Control", "no-store");
@@ -175,15 +293,256 @@ export function createBackendApp(config: BackendConfig) {
         const session = sessionFor(request, database);
         return json(response, 200, { snapshot: domain.snapshot(session.role), ...database.revision() });
       }
-      if (method === "POST" && url.pathname === "/api/workspace/import") {
+      if (method === "GET" && url.pathname === "/api/operations/snapshot") {
         const session = sessionFor(request, database);
-        const mutation = domain.importSnapshot(session.role, await readJson(request, 12 * 1024 * 1024));
-        return json(response, 200, workflowResponse(domain, session.role, mutation));
+        return json(response, 200, { snapshot: domain.operationsSnapshot(session.role), ...database.revision() });
+      }
+      if (method === "GET" && url.pathname === "/api/workspace/indicator-audit") {
+        const session = sessionFor(request, database);
+        if (!["programme-assistant", "national-coordinator", "cpmt"].includes(session.role)) {
+          throw new HttpError(403, "The indicator audit is available only to an assigned results workspace.");
+        }
+        const operations = domain.operationsSnapshot(session.role);
+        const countryNames = [...new Set(operations.programmes.map((programme) => programme.countryName))];
+        return json(response, 200, {
+          audit: scopeIndicatorAudit(content.indicatorAuditPayload(), countryNames),
+          scope: { countryCodes: operations.programmes.map((programme) => programme.countryCode), countryNames }
+        });
+      }
+      if (method === "GET" && url.pathname === "/api/gms/snapshot") {
+        const session = sessionFor(request, database);
+        return json(response, 200, { snapshot: domain.gmsSnapshot(session.role), ...database.revision() });
+      }
+      if (method === "GET" && url.pathname === "/api/metadata/disaggregation") {
+        sessionFor(request, database);
+        const requested = url.searchParams.get("workflow");
+        const workflowId = requested && /^WF-\d{3}$/.test(requested) ? requested as WorkflowCode : undefined;
+        const payload = metadataDisaggregationPayload(workflowId);
+        if (workflowId && !payload.workflowTrace) throw new HttpError(404, "Workflow metadata trace was not found.");
+        return json(response, 200, payload);
+      }
+      const gmsExportMatch = /^\/api\/gms\/([^/]+)\/export$/.exec(url.pathname);
+      if (gmsExportMatch && method === "GET") {
+        const session = sessionFor(request, database);
+        const collection = decodeURIComponent(gmsExportMatch[1]);
+        if (!GMS_COLLECTIONS.has(collection)) throw new HttpError(404, "Integrated GMS collection not found.");
+        const manifest = domain.gmsExport(session.role, collection as Parameters<BackendDomain["gmsExport"]>[1], Object.fromEntries(url.searchParams));
+        const bytes = Buffer.from(JSON.stringify(manifest, null, 2));
+        database.audit(session.role, "gms.export", collection, `Exported ${manifest.recordCount} authorized ${collection} records with lineage manifest`);
+        response.writeHead(200, {
+          "Content-Type": "application/octet-stream", "Content-Length": bytes.length,
+          "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(`sgp-${collection}-${new Date().toISOString().slice(0, 10)}.json`)}`
+        });
+        return response.end(bytes);
+      }
+      const gmsCreateMatch = /^\/api\/gms\/([^/]+)$/.exec(url.pathname);
+      if (gmsCreateMatch && method === "POST") {
+        const session = sessionFor(request, database);
+        const collection = decodeURIComponent(gmsCreateMatch[1]);
+        if (!MUTABLE_GMS_COLLECTIONS.has(collection)) throw new HttpError(404, "Editable integrated GMS collection not found.");
+        const mutation = domain.createGms(
+          session.role,
+          collection as Parameters<BackendDomain["createGms"]>[1],
+          await readJson(request),
+          String(request.headers["x-correlation-id"] || requestId)
+        );
+        return json(response, 201, { ok: true, result: mutation.result, snapshot: domain.gmsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+      }
+      const gmsUpdateMatch = /^\/api\/gms\/([^/]+)\/([^/]+)$/.exec(url.pathname);
+      if (gmsUpdateMatch && method === "PATCH") {
+        const session = sessionFor(request, database);
+        const collection = decodeURIComponent(gmsUpdateMatch[1]);
+        const id = decodeURIComponent(gmsUpdateMatch[2]);
+        if (!MUTABLE_GMS_COLLECTIONS.has(collection)) throw new HttpError(404, "Editable integrated GMS collection not found.");
+        const mutation = domain.updateGms(
+          session.role,
+          collection as Parameters<BackendDomain["updateGms"]>[1],
+          id,
+          await readJson(request),
+          String(request.headers["x-correlation-id"] || requestId)
+        );
+        return json(response, 200, { ok: true, result: mutation.result, snapshot: domain.gmsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+      }
+      const gmsTransitionMatch = /^\/api\/gms\/([^/]+)\/([^/]+)\/transition$/.exec(url.pathname);
+      if (gmsTransitionMatch && method === "POST") {
+        const session = sessionFor(request, database);
+        const collection = decodeURIComponent(gmsTransitionMatch[1]);
+        const id = decodeURIComponent(gmsTransitionMatch[2]);
+        if (!GMS_COLLECTIONS.has(collection)) throw new HttpError(404, "Integrated GMS collection not found.");
+        const mutation = domain.transitionGms(
+          session.role,
+          collection as Parameters<BackendDomain["transitionGms"]>[1],
+          id,
+          await readJson(request),
+          String(request.headers["x-correlation-id"] || requestId),
+          String(request.headers["idempotency-key"] || "")
+        );
+        return json(response, 200, { ok: true, result: mutation.result, snapshot: domain.gmsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+      }
+      if (method === "GET" && url.pathname === "/api/learning/progress") {
+        const session = sessionFor(request, database);
+        return json(response, 200, { record: domain.learningProgress(session.role), ...database.revision() });
+      }
+      if (method === "PUT" && url.pathname === "/api/learning/progress") {
+        const session = sessionFor(request, database);
+        const mutation = domain.saveLearningProgress(session.role, await readJson(request));
+        return json(response, 200, { record: mutation.result, revision: mutation.revision, updatedAt: mutation.updatedAt });
+      }
+      if (method === "GET" && url.pathname === "/api/account/preferences") {
+        const session = sessionFor(request, database);
+        return json(response, 200, { preferences: domain.accountPreferences(session.role) });
+      }
+      if (method === "PUT" && url.pathname === "/api/account/preferences") {
+        const session = sessionFor(request, database);
+        const mutation = domain.saveAccountPreferences(session.role, await readJson(request));
+        return json(response, 200, { preferences: mutation.result, revision: mutation.revision, updatedAt: mutation.updatedAt });
+      }
+      const reportOutputMatch = /^\/api\/operations\/countryReports\/([^/]+)\/outputs\/([^/]+)\/content$/.exec(url.pathname);
+      if (reportOutputMatch && method === "GET") {
+        const session = sessionFor(request, database);
+        const snapshot = domain.operationsSnapshot(session.role);
+        const report = snapshot.countryReports.find((item) => item.id === decodeURIComponent(reportOutputMatch[1]));
+        if (!report) throw new HttpError(404, "Country report output is outside the active assignment.");
+        const output = report.outputVersions.find((item) => item.id === decodeURIComponent(reportOutputMatch[2]));
+        if (!output) throw new HttpError(404, "Generated output version was not found.");
+        const file = database.reportOutput(output.id);
+        if (!file || file.reportId !== report.id) throw new HttpError(404, "The immutable generated output content is unavailable.");
+        const checksum = `sha256:${createHash("sha256").update(file.content).digest("hex")}`;
+        if (checksum !== output.checksum || checksum !== file.checksum || file.size !== file.content.length) {
+          throw new HttpError(500, "The stored generated output failed its checksum or size verification.");
+        }
+        database.audit(session.role, "operations.countryReports.output.download", `${report.id}:${output.id}`, `Authorized ${output.format.toUpperCase()} output downloaded`);
+        response.writeHead(200, {
+          "Content-Type": file.type, "Content-Length": file.content.length,
+          "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`
+        });
+        return response.end(file.content);
+      }
+      const documentContentMatch = /^\/api\/operations\/documents\/([^/]+)\/versions\/([^/]+)\/content$/.exec(url.pathname);
+      if (documentContentMatch && method === "GET") {
+        const session = sessionFor(request, database);
+        const documentId = decodeURIComponent(documentContentMatch[1]);
+        const versionId = decodeURIComponent(documentContentMatch[2]);
+        domain.assertDocumentVersionRead(session.role, documentId, versionId);
+        const file = database.file(versionId);
+        if (!file || file.recordId !== documentId || !existsSync(file.path)) throw new HttpError(404, "Governed document content is unavailable for this version.");
+        database.audit(session.role, "operations.documents.download", `${documentId}:${versionId}`, "Authorized governed document version downloaded");
+        response.writeHead(200, {
+          "Content-Type": file.type,
+          "Content-Length": file.size,
+          "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`
+        });
+        return pipeline(createReadStream(file.path), response);
+      }
+      const operationRoute = operationalPath(url.pathname);
+      if (operationRoute) {
+        const session = sessionFor(request, database);
+        const correlationId = String(request.headers["x-correlation-id"] || requestId);
+        const collection = operationRoute.collection as Parameters<BackendDomain["createOperationalRecord"]>[1];
+        const snapshot = domain.operationsSnapshot(session.role);
+        if (method === "POST" && operationRoute.collection === "documents" && operationRoute.id && operationRoute.action === "content") {
+          const documentId = operationRoute.id;
+          const expectedVersion = Number(String(request.headers["if-match"] || "").replace(/^W\/|\"/g, "").replace(/\"$/, ""));
+          const fileName = decodeURIComponent(String(request.headers["x-file-name"] || "governed-document"));
+          const versionLabel = decodeURIComponent(String(request.headers["x-version-label"] || "New version"));
+          const reason = decodeURIComponent(String(request.headers["x-change-reason"] || "Governed document version uploaded"));
+          const mimeType = String(request.headers["content-type"] || "application/octet-stream");
+          const bytes = await readBody(request, config.maxFileBytes);
+          if (!bytes.length) throw new HttpError(422, "The governed document file is empty.");
+          const checksum = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+          const safeId = createHash("sha256").update(`${documentId}:${checksum}:${fileName}`).digest("hex");
+          const filePath = path.join(config.filesDir, safeId);
+          const temporaryPath = `${filePath}.${randomUUID()}.tmp`;
+          mkdirSync(config.filesDir, { recursive: true });
+          writeFileSync(temporaryPath, bytes, { flag: "wx" });
+          try {
+            const mutation = domain.performOperationalAction(session.role, collection, documentId, "versions", {
+              expectedVersion, reason, fileName, versionLabel, mimeType, size: bytes.length, checksum, storageLocator: `managed://evidence/${safeId}`
+            }, correlationId);
+            const document = mutation.result as { versions: Array<{ id: string }> };
+            const versionId = document.versions.at(-1)?.id;
+            if (!versionId) throw new HttpError(500, "Document version metadata was not created.");
+            renameSync(temporaryPath, filePath);
+            database.putFile({ id: versionId, recordId: documentId, name: fileName, type: mimeType, size: bytes.length, path: filePath, storedBy: session.role, storedAt: new Date().toISOString() });
+            return json(response, 201, { ok: true, versionId, record: document, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+          } catch (error) {
+            rmSync(temporaryPath, { force: true });
+            throw error;
+          }
+        }
+        if (method === "GET") {
+          const records = snapshot[operationRoute.collection as keyof typeof snapshot];
+          if (!Array.isArray(records)) throw new HttpError(404, "Operational collection not found.");
+          if (!operationRoute.id) return json(response, 200, { ...operationalListPage(records, url), revision: database.revision(), filters: Object.fromEntries(url.searchParams) });
+          const record = records.find((item: { id: string }) => item.id === operationRoute.id);
+          if (!record) throw new HttpError(404, "Record not found in the active assignment.");
+          if (operationRoute.action === "eligibility" && operationRoute.collection === "organizations") return json(response, 200, { items: (record as { eligibility: unknown[] }).eligibility, revision: database.revision() });
+          if (operationRoute.action === "members" && operationRoute.collection === "committees") return json(response, 200, { items: snapshot.memberships.filter((item) => item.committeeId === operationRoute.id), revision: database.revision() });
+          if (operationRoute.action === "strategy-versions" && operationRoute.collection === "programmes") return json(response, 200, { strategy: (record as { strategy: unknown }).strategy, revision: database.revision() });
+          if (operationRoute.action === "versions" && operationRoute.collection === "documents") return json(response, 200, { items: (record as { versions: unknown[] }).versions, revision: database.revision() });
+          if (operationRoute.action) throw new HttpError(404, "Operational subresource not found.");
+          return json(response, 200, { record, revision: database.revision() });
+        }
+        if (method === "POST" && !operationRoute.id) {
+          if (operationRoute.collection === "auditEvents") throw new HttpError(405, "Audit events are append-only system records.");
+          const mutation = domain.createOperationalRecord(session.role, collection, await readJson(request), correlationId);
+          return json(response, 201, { ok: true, record: mutation.result, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+        }
+        if (method === "PATCH" && operationRoute.id && !operationRoute.action) {
+          const body = await readJson(request) as Record<string, unknown>;
+          const ifMatch = Number(String(request.headers["if-match"] || "").replace(/^W\/|\"/g, "").replace(/\"$/, ""));
+          if (!body.expectedVersion && Number.isInteger(ifMatch)) body.expectedVersion = ifMatch;
+          const mutation = domain.updateOperationalRecord(session.role, collection, operationRoute.id, body, correlationId);
+          return json(response, 200, { ok: true, record: mutation.result, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+        }
+        if (method === "POST" && operationRoute.id && operationRoute.collection === "countryReports" && operationRoute.action === "sources") {
+          const mutation = domain.syncCountryReportSources(
+            session.role,
+            operationRoute.id,
+            await readJson(request),
+            correlationId,
+            String(request.headers["idempotency-key"] || "")
+          );
+          return json(response, 200, { ok: true, record: mutation.result, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+        }
+        if (method === "POST" && operationRoute.id && operationRoute.collection === "countryReports" && operationRoute.action === "snapshot") {
+          const mutation = domain.freezeCountryReport(session.role, operationRoute.id, await readJson(request), String(request.headers["idempotency-key"] || ""));
+          return json(response, 200, { ok: true, record: mutation.result, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+        }
+        if (method === "POST" && operationRoute.id && operationRoute.collection === "countryReports" && operationRoute.action === "outputs") {
+          const body = await readJson(request) as Record<string, unknown>;
+          if (!body.idempotencyKey && request.headers["idempotency-key"]) body.idempotencyKey = String(request.headers["idempotency-key"]);
+          const mutation = await domain.generateCountryReportOutputs(session.role, operationRoute.id, body, correlationId);
+          return json(response, 200, { ok: true, result: mutation.result, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+        }
+        if (method === "POST" && operationRoute.id && operationRoute.action && ["open", "close", "cancel", "eligibility", "merge", "approve", "approve-configuration", "activate", "revoke", "members", "strategy-versions", "versions", "adjustments", "reopen", "clone-amendment"].includes(operationRoute.action)) {
+          const mutation = domain.performOperationalAction(session.role, collection, operationRoute.id, operationRoute.action, await readJson(request), correlationId);
+          return json(response, 200, { ok: true, result: mutation.result, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+        }
+        if (method === "POST" && operationRoute.id && operationRoute.action) {
+          const body = await readJson(request) as Record<string, unknown>;
+          const actionStatuses: Record<string, string> = {
+            endorse: "Country endorsed", return: operationRoute.collection === "countryReports" ? "Returned" : "Aggregated", validate: "CPMT validated", lock: "Locked",
+            verify: "Evidence verified", authorize: "Authorized", apply: "Applied", "retry-recalculation": "Recalculation pending",
+            reconcile: "Reconciled", reject: "Rejected", withdraw: "Withdrawn"
+          };
+          const status = String(body.status || actionStatuses[operationRoute.action] || "");
+          if (!["reportingCycles", "countryReports", "corrections"].includes(operationRoute.collection)) throw new HttpError(404, "This record type has no state transition at that path.");
+          const mutation = domain.transitionOperationalRecord(
+            session.role,
+            operationRoute.collection as "reportingCycles" | "countryReports" | "corrections",
+            operationRoute.id,
+            { ...body, status },
+            correlationId,
+            String(request.headers["idempotency-key"] || "")
+          );
+          return json(response, 200, { ok: true, record: mutation.result, snapshot: domain.operationsSnapshot(session.role), revision: mutation.revision, updatedAt: mutation.updatedAt });
+        }
       }
       if (method === "POST" && url.pathname === "/api/workflows") {
         const session = sessionFor(request, database);
-        const body = await readJson(request) as { section?: unknown };
-        const mutation = domain.createRecord(session.role, body.section);
+        const body = await readJson(request) as { section?: unknown; programmeId?: unknown };
+        const mutation = domain.createRecord(session.role, body.section, body.programmeId);
         return json(response, 201, workflowResponse(domain, session.role, mutation, { id: (mutation.result as { id: string }).id }));
       }
       const workflowMatch = /^\/api\/workflows\/([^/]+)$/.exec(url.pathname);
@@ -192,14 +551,18 @@ export function createBackendApp(config: BackendConfig) {
         const mutation = domain.updateRecord(session.role, decodeURIComponent(workflowMatch[1]), await readJson(request));
         return json(response, 200, workflowResponse(domain, session.role, mutation));
       }
-      const workflowAction = /^\/api\/workflows\/([^/]+)\/(advance|return|notes)$/.exec(url.pathname);
+      const workflowAction = /^\/api\/workflows\/([^/]+)\/(advance|attest|return|notes|convert-to-application|convert-to-grant|transition)$/.exec(url.pathname);
       if (workflowAction && method === "POST") {
         const session = sessionFor(request, database);
         const id = decodeURIComponent(workflowAction[1]);
-        const body = await readJson(request) as { reason?: unknown; body?: unknown };
+        const body = await readJson(request) as { reason?: unknown; body?: unknown; idempotencyKey?: unknown; status?: unknown };
         const mutation = workflowAction[2] === "advance" ? domain.advanceRecord(session.role, id)
+          : workflowAction[2] === "attest" ? domain.attestDecision(session.role, id, body)
           : workflowAction[2] === "return" ? domain.returnRecord(session.role, id, body.reason)
-            : domain.addNote(session.role, id, body.body);
+            : workflowAction[2] === "notes" ? domain.addNote(session.role, id, body.body)
+              : workflowAction[2] === "transition" ? domain.transitionGrantRecord(session.role, id, body.status, body.reason)
+                : workflowAction[2] === "convert-to-application" ? domain.createApplicationFromIntake(session.role, id, String(request.headers["idempotency-key"] || body.idempotencyKey || ""))
+                  : domain.createGrantFromDecision(session.role, id, String(request.headers["idempotency-key"] || body.idempotencyKey || ""));
         return json(response, 200, workflowResponse(domain, session.role, mutation));
       }
 
@@ -236,7 +599,7 @@ export function createBackendApp(config: BackendConfig) {
         const session = sessionFor(request, database);
         const recordId = decodeURIComponent(fileMatch[1]);
         const fileId = decodeURIComponent(fileMatch[2]);
-        domain.assertFileRead(session.role, recordId);
+        domain.assertFileRead(session.role, recordId, fileId);
         const file = database.file(fileId);
         if (!file || file.recordId !== recordId || !existsSync(file.path)) throw new HttpError(404, "Evidence file content is unavailable.");
         response.writeHead(200, {
@@ -320,17 +683,35 @@ export function createBackendApp(config: BackendConfig) {
       if (method === "GET" && url.pathname === "/api/content/open-grants") return json(response, 200, content.grantsPayload());
 
       if (method === "GET" && url.pathname === "/api/sgp-ai/status") {
+        const source = sourceFromQuery(url);
+        requireAssistantSourceAccess(request, database, source);
+        if (config.aiBackendBase && config.aiBackendKey) {
+          return proxyAssistantRequest(response, config, "status", url);
+        }
         const stats = content.stats();
-        return json(response, 200, { corpus_ready: true, document_count: stats.archiveRecords + stats.projects, mode: "local-retrieval" });
+        const documentCount = source === "innovation_library" ? stats.archiveRecords
+          : source === "projects" ? stats.projects : stats.archiveRecords + stats.projects;
+        return json(response, 200, { corpus_ready: documentCount > 0, document_count: documentCount, data_source: source, mode: "local-retrieval" });
       }
       if (method === "GET" && url.pathname === "/api/sgp-ai/relevance-map") {
         const query = url.searchParams.get("query") || "";
-        return json(response, 200, { documents: content.assistantSearch(query, sourceFromQuery(url), 20) });
+        const source = sourceFromQuery(url);
+        requireAssistantSourceAccess(request, database, source);
+        if (config.aiBackendBase && config.aiBackendKey) {
+          return proxyAssistantRequest(response, config, "relevance-map", url);
+        }
+        return json(response, 200, { data_source: source, documents: content.assistantSearch(query, source, 20) });
       }
       if (method === "POST" && url.pathname === "/api/sgp-ai/model") {
-        const query = queryFromAssistantBody(await readJson(request));
+        const source = sourceFromQuery(url);
+        requireAssistantSourceAccess(request, database, source);
+        const requestBody = await readJson(request);
+        const query = queryFromAssistantBody(requestBody);
         if (query.length < 2) throw new HttpError(422, "Enter a question with at least two characters.");
-        const result = content.answer(query, sourceFromQuery(url));
+        if (config.aiBackendBase && config.aiBackendKey) {
+          return proxyAssistantRequest(response, config, "model", url, requestBody);
+        }
+        const result = content.answer(query, source);
         response.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8", "Transfer-Encoding": "chunked" });
         const chunks = result.text.match(/.{1,180}(?:\s|$)/g) || [result.text];
         for (const chunk of chunks) response.write(`${JSON.stringify({ content: chunk })}\n`);
@@ -370,103 +751,46 @@ export function createBackendApp(config: BackendConfig) {
         requireAccessLevel(session.role, 6);
         if (method === "GET" && url.pathname === "/api/admin/overview") {
           const state = database.state();
+          const operations = state.operations;
           return json(response, 200, {
             role: session.role, accessLevel: ROLE_ACCESS_LEVELS[session.role], revision: database.revision(),
             records: state.records.length, supportCases: state.supportCases.length, publicSupport: database.publicSupport().length,
-            files: database.fileStats(), sessions: database.sessionCount(), content: content.stats(), recentActivity: database.recentAudit(12)
+            files: database.fileStats(), sessions: database.sessionCount(), content: content.stats(), recentActivity: database.recentAudit(12),
+            operations: {
+              programmes: operations.programmes.length,
+              reportingCycles: operations.reportingCycles.length,
+              countryReports: operations.countryReports.length,
+              organizations: operations.organizations.length,
+              people: operations.people.length,
+              activeAppointments: operations.appointments.filter((item) => item.status === "Active" && item.approved).length,
+              committees: operations.committees.length,
+              activeMemberships: operations.memberships.filter((item) => item.status === "Active").length,
+              openCorrections: operations.corrections.filter((item) => !["Reconciled", "Rejected"].includes(item.status)).length,
+              documents: operations.documents.length,
+              documentVersions: operations.documents.reduce((total, item) => total + item.versions.length, 0)
+            }
           });
         }
         if (method === "GET" && url.pathname === "/api/admin/audit") return json(response, 200, { events: database.recentAudit(positiveInteger(url.searchParams.get("limit"), 50, 500)) });
-        if (method === "POST" && url.pathname === "/api/admin/actions") {
-          const body = await readJson(request) as { action?: unknown; target?: unknown; summary?: unknown };
-          const action = String(body.action || "").trim();
-          const target = String(body.target || "").trim();
-          const summary = String(body.summary || "").trim();
-          if (!action || !target || !summary) throw new HttpError(422, "Action, target and summary are required.");
-          database.audit(session.role, `admin.${action}`, target, summary);
-          return json(response, 201, { recorded: true, events: database.recentAudit(20) });
-        }
-        if (method === "GET" && url.pathname === "/api/admin/integrations") return json(response, 200, {
-          services: [
-            { id: "sqlite", status: "healthy", detail: database.revision() },
-            { id: "prepared-data", status: "healthy", detail: content.stats() },
-            { id: "assistant-retrieval", status: "healthy", detail: { mode: "local-retrieval" } },
-            { id: "enterprise-identity", status: "not-configured", detail: { replacementRequired: true } }
-          ]
-        });
-        const sectionMatch = /^\/api\/admin\/sections\/([^/]+)$/.exec(url.pathname);
-        if (sectionMatch && method === "GET") {
-          const section = decodeURIComponent(sectionMatch[1]);
+        if (method === "GET" && url.pathname === "/api/admin/diagnostics") {
           const state = database.state();
-          const stats = content.stats();
-          const files = database.fileStats();
+          const operations = state.operations;
           const revision = database.revision();
-          const common = [
-            { name: "Backend state revision", status: `Revision ${revision.revision}`, action: "Inspect" },
-            { name: "Recent administrative events", status: `${database.recentAudit(100).length} retained`, action: "Review" }
-          ];
-          const sections: Record<string, Array<{ name: string; status: string; action: string }>> = {
-            documents: [
-              { name: "Prepared knowledge records", status: stats.archiveRecords.toLocaleString(), action: "Inspect" },
-              { name: "Operational evidence files", status: `${files.count} files · ${files.bytes.toLocaleString()} bytes`, action: "Review" },
-              { name: "Governed content overrides", status: `${database.overrides().length} active`, action: "Manage" }, ...common.slice(0, 1)
-            ],
-            data: [
-              { name: "Prepared project records", status: stats.projects.toLocaleString(), action: "Inspect" },
-              { name: "Generated data footprint", status: `${stats.bytes.toLocaleString()} bytes`, action: "Review" },
-              { name: "Workflow records", status: `${state.records.length} records`, action: "Validate" }, ...common.slice(0, 1)
-            ],
-            "site-content": [
-              { name: "Content overrides", status: `${database.overrides().length} active`, action: "Manage" },
-              { name: "Editorial stories", status: `${Number(stats.editorial.stories || 0).toLocaleString()} indexed`, action: "Inspect" },
-              { name: "Public support requests", status: `${database.publicSupport().length} received`, action: "Review" }, ...common.slice(0, 1)
-            ],
-            ai: [
-              { name: "Retrieval corpus", status: `${(stats.archiveRecords + stats.projects).toLocaleString()} searchable records`, action: "Test" },
-              { name: "Assistant mode", status: "Local grounded retrieval", action: "Inspect" },
-              { name: "Saved assistant scopes", status: `${Object.keys(state.assistantSnapshots).length} scopes`, action: "Review" }, ...common.slice(0, 1)
-            ],
-            users: [
-              { name: "Active temporary sessions", status: `${database.sessionCount()} sessions`, action: "Review" },
-              { name: "Configured role types", status: "13 signed-in roles", action: "Inspect" },
-              { name: "Enterprise directory", status: "Integration required", action: "Configure" }, ...common.slice(0, 1)
-            ],
-            integrations: [
-              { name: "SQLite state service", status: "Healthy · WAL", action: "Inspect" },
-              { name: "Prepared data service", status: `${stats.projects.toLocaleString()} projects`, action: "Inspect" },
-              { name: "Assistant retrieval", status: "Healthy", action: "Test" },
-              { name: "Enterprise identity", status: "Not configured", action: "Configure" }
+          const fileStats = database.fileStats();
+          const contentStats = content.stats();
+          const preparedCount = contentStats.projects + contentStats.archiveRecords;
+          return json(response, 200, {
+            checkedAt: new Date().toISOString(), uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000), revision,
+            activeSessions: database.sessionCount(),
+            activeAppointments: operations.appointments.filter((item) => item.status === "Active" && item.approved).length,
+            activeMemberships: operations.memberships.filter((item) => item.status === "Active").length,
+            services: [
+              { id: "local-database", label: "Local database", status: "healthy", value: `Revision ${revision.revision}`, detail: `Updated ${revision.updatedAt}` },
+              { id: "managed-evidence", label: "Managed evidence storage", status: "healthy", value: `${fileStats.count} files`, detail: `${fileStats.bytes} bytes retained` },
+              { id: "prepared-content", label: "Prepared content", status: preparedCount > 0 ? "healthy" : "attention", value: `${preparedCount} records`, detail: `${contentStats.projects} projects and ${contentStats.archiveRecords} archive records` },
+              { id: "local-retrieval", label: "Local retrieval", status: preparedCount > 0 ? "healthy" : "attention", value: "Local mode", detail: "Reads the prepared project and archive indexes" }
             ]
-          };
-          const aliases: Record<string, string> = {
-            portfolio: "data", knowledge: "documents", "ai-audit": "ai", pipelines: "integrations", jobs: "integrations", health: "integrations"
-          };
-          const configured = ADMIN_CONFIGS.find((item) => item.role === session.role)?.sections.find((item) => item.id === section)?.rows || [];
-          return json(response, 200, { section, items: sections[section] || sections[aliases[section]] || configured || common });
-        }
-        if (method === "GET" && url.pathname === "/api/admin/users") {
-          requireAccessLevel(session.role, 7);
-          return json(response, 200, { activeSessions: database.sessionCount(), note: "Temporary sessions contain account type and display name only; no directory profiles are stored." });
-        }
-        if (method === "GET" && url.pathname === "/api/admin/content") return json(response, 200, { items: database.overrides(url.searchParams.get("kind") || undefined) });
-        if (method === "PUT" && url.pathname === "/api/admin/content") {
-          const body = await readJson(request) as { id?: unknown; kind?: unknown; value?: unknown };
-          const id = String(body.id || "").trim();
-          const kind = String(body.kind || "").trim();
-          if (!id || !kind || body.value === undefined) throw new HttpError(422, "Content override id, kind and value are required.");
-          database.upsertOverride(id, kind, body.value, session.role);
-          return json(response, 200, { items: database.overrides(kind) });
-        }
-        const contentMatch = /^\/api\/admin\/content\/([^/]+)$/.exec(url.pathname);
-        if (contentMatch && method === "DELETE") {
-          database.deleteOverride(decodeURIComponent(contentMatch[1]), session.role);
-          return noContent(response);
-        }
-        const settingMatch = /^\/api\/admin\/settings\/([^/]+)$/.exec(url.pathname);
-        if (settingMatch && method === "GET") return json(response, 200, { setting: database.setting(decodeURIComponent(settingMatch[1])) });
-        if (settingMatch && method === "PUT") {
-          database.putSetting(decodeURIComponent(settingMatch[1]), await readJson(request), session.role);
-          return json(response, 200, { setting: database.setting(decodeURIComponent(settingMatch[1])) });
+          });
         }
       }
 

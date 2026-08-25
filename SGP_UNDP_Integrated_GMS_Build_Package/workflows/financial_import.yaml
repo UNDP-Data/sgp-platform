@@ -1,0 +1,104 @@
+workflow_code: financial_import
+version: 1.1.0
+description: Controlled processing of a oneUNOPS expenditure or PO source snapshot with explicit row and amount dispositions.
+initial_state: RECEIVED
+terminal_states:
+- RECONCILED
+- REJECTED
+states:
+- state: RECEIVED
+  label: Received
+  editable: false
+- state: VALIDATING
+  label: Validating
+  editable: false
+- state: FAILED
+  label: Failed
+  editable: false
+- state: QUARANTINED
+  label: Quarantined
+  editable: false
+- state: READY
+  label: Ready to apply
+  editable: false
+- state: APPLIED
+  label: Applied
+  editable: false
+- state: RECONCILED
+  label: Reconciled
+  editable: false
+- state: REJECTED
+  label: Rejected
+  editable: false
+transitions:
+- from: RECEIVED
+  to: VALIDATING
+  action: Validate
+  roles:
+  - integration_admin
+  - finance_admin
+  guards:
+  - checksum recorded
+  - source contract version selected
+  - query manifest recorded
+- from: VALIDATING
+  to: FAILED
+  action: Fail
+  roles:
+  - api_service
+  guards:
+  - schema or processing failure
+- from: VALIDATING
+  to: QUARANTINED
+  action: Quarantine
+  roles:
+  - api_service
+  guards:
+  - critical record issues found
+- from: QUARANTINED
+  to: VALIDATING
+  action: Correct and revalidate
+  roles:
+  - integration_admin
+  - finance_admin
+  guards:
+  - correction or source replacement recorded
+  - prior row outcomes retained
+- from: VALIDATING
+  to: READY
+  action: Mark ready
+  roles:
+  - api_service
+  guards:
+  - schema passed
+  - stable source transaction and distribution keys present
+  - currency and posting date contract passed
+  - delivery/fee/scope classification complete
+  - duplicate groups dispositioned
+  - row and amount completeness identities passed
+- from: READY
+  to: APPLIED
+  action: Approve and apply
+  roles:
+  - integration_admin
+  - finance_admin
+  guards:
+  - independent reviewer approval
+  - every source row has ACCEPTED, QUARANTINED, DUPLICATE or IGNORED disposition
+  - row and amount controls reconcile
+  - atomic transaction
+- from: APPLIED
+  to: RECONCILED
+  action: Reconcile
+  roles:
+  - finance_admin
+  guards:
+  - control totals accepted
+  - unmatched records within approved tolerance
+- from: RECEIVED
+  to: REJECTED
+  action: Reject
+  roles:
+  - integration_admin
+  guards:
+  - reason required

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "sgp-klp-operational-phase-completion-v1",
+  "scope": "Approved phases 1–4 operational workspace expansion",
+  "verifiedAt": "2026-08-22",
+  "localReferenceComplete": true,
+  "productionReady": false,
+  "completionEvidence": [
+    { "area": "code", "status": "complete", "evidence": ["src/operations", "src/workspace", "server/domain.ts"] },
+    { "area": "migrations", "status": "complete", "evidence": ["scripts/operational-migration-dry-run.mjs", "docs/operational-migration-dry-run.json"] },
+    { "area": "fixtures", "status": "complete", "evidence": ["src/operations/operationalData.ts", "src/workspace/workflowDefinitions.ts"] },
+    { "area": "tests", "status": "complete", "evidence": ["tests/operational-domain.test.ts", "tests/contracts.test.ts", "tests/e2e/operational-expansion.spec.ts", "server/smoke.ts"] },
+    { "area": "documentation", "status": "complete", "evidence": ["docs/OPERATIONAL_WORKSPACE_EXPANSION.md"] },
+    { "area": "route catalogue", "status": "complete", "evidence": ["src/sitemap.json", "tests/contracts.test.ts"] },
+    { "area": "role/navigation config", "status": "complete", "evidence": ["src/auth/roles.ts", "src/routing/access.ts", "src/workspace/workspaceConfig.ts"] },
+    { "area": "acceptance evidence", "status": "complete", "evidence": ["docs/operational-workspace-traceability.json", "tests/operational-traceability.test.ts"] }
+  ],
+  "productionGates": [
+    { "gate": "Enterprise identity and MFA", "status": "external-blocked", "owner": "UNDP identity and security owners", "reason": "The repository intentionally uses development-only role sessions.", "followUp": "Integrate enterprise identity, MFA and production session controls before deployment." },
+    { "gate": "Authoritative data and migration approval", "status": "external-blocked", "owner": "Named SGP business and data owners", "reason": "Source ownership, unavailable-file disposition and reconciliation require accountable sign-off.", "followUp": "Resolve migration blockers and record owner approval in the promotion manifest." },
+    { "gate": "Secure document custody", "status": "external-blocked", "owner": "UNDP platform and information-security owners", "reason": "The temporary file store is not approved object storage or malware scanning.", "followUp": "Connect approved storage, scanning, retention and audit services." },
+    { "gate": "Accessibility, localization, privacy and security approval", "status": "external-blocked", "owner": "UNDP accessibility, language, privacy and security reviewers", "reason": "Automated checks cannot grant institutional approval or native-language sign-off.", "followUp": "Complete formal reviews with representative users and record findings and waivers." },
+    { "gate": "Representative-volume performance approval", "status": "external-blocked", "owner": "UNDP platform operations owner", "reason": "Local 10,000-record checks do not reproduce the production topology or traffic profile.", "followUp": "Execute agreed load budgets against production-like infrastructure and volumes." }
+  ]
+}

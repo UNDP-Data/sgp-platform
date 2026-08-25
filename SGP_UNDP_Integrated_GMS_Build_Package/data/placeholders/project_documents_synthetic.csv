@@ -1,0 +1,3 @@
+﻿project_number,document_type,document_date,file_name,storage_uri,checksum_sha256,classification,is_synthetic
+DEMO/SGP/OP8/Y1/CORE/BD/2026/001,MOA,2026-02-10,DEMO_MOA_PLACEHOLDER.txt,https://storage.example.invalid/documents/demo-moa-placeholder,1111111111111111111111111111111111111111111111111111111111111111,INTERNAL,True
+DEMO/SGP/OP8/Y1/CORE/BD/2026/001,NSC_APPROVAL,2026-01-15,DEMO_NSC_PLACEHOLDER.txt,https://storage.example.invalid/documents/demo-nsc-placeholder,2222222222222222222222222222222222222222222222222222222222222222,INTERNAL,True

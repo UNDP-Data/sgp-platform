@@ -1,0 +1,86 @@
+workflow_code: project_record
+version: 1.1.0
+description: Approval state of the database record; separate from the project's operational status.
+initial_state: DRAFT
+terminal_states:
+- ARCHIVED
+states:
+- state: DRAFT
+  label: Draft
+  editable: true
+- state: SUBMITTED
+  label: Submitted
+  editable: false
+- state: QA_REVIEW
+  label: QA review
+  editable: false
+- state: CHANGES_REQUESTED
+  label: Changes requested
+  editable: true
+- state: APPROVED
+  label: Approved record
+  editable: false
+- state: SUPERSEDED
+  label: Superseded
+  editable: false
+- state: ARCHIVED
+  label: Archived
+  editable: false
+transitions:
+- from: DRAFT
+  to: SUBMITTED
+  action: Submit
+  roles:
+  - country_editor
+  guards:
+  - required fields complete
+  - no blocking QA issues
+- from: SUBMITTED
+  to: QA_REVIEW
+  action: Start review
+  roles:
+  - country_approver
+  - regional_reviewer
+  - cpmt_data_admin
+  guards: []
+- from: QA_REVIEW
+  to: CHANGES_REQUESTED
+  action: Request changes
+  roles:
+  - country_approver
+  - regional_reviewer
+  - cpmt_data_admin
+  guards:
+  - comment required
+- from: CHANGES_REQUESTED
+  to: SUBMITTED
+  action: Resubmit
+  roles:
+  - country_editor
+  guards:
+  - blocking issues resolved or formally waived
+- from: QA_REVIEW
+  to: APPROVED
+  action: Approve
+  roles:
+  - country_approver
+  - regional_reviewer
+  - cpmt_data_admin
+  guards:
+  - approval policy satisfied
+  - no blocking QA issues
+  - separation of duties
+- from: APPROVED
+  to: SUPERSEDED
+  action: Create amendment
+  roles:
+  - country_editor
+  - cpmt_data_admin
+  guards:
+  - new revision created
+- from: SUPERSEDED
+  to: ARCHIVED
+  action: Archive
+  roles:
+  - cpmt_data_admin
+  guards: []

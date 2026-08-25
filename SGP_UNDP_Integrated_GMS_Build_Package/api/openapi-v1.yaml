@@ -1,0 +1,2409 @@
+openapi: 3.1.0
+info:
+  title: SGP UNDP Integrated Grant Management API
+  version: 1.1.0
+  description: Versioned operational API for the UNDP-only SGP platform with embedded GMS. Base path includes /api/v1 at the
+    gateway.
+servers:
+- url: https://sgp.example.undp.org/api/v1
+  description: Placeholder production endpoint
+- url: http://localhost:8080/api/v1
+  description: Local development
+security:
+- entraOidc:
+  - sgp.read
+tags:
+- name: Operations
+- name: Identity
+- name: Reference
+- name: Portfolio
+- name: Projects
+- name: Workflow
+- name: QA
+- name: Allocations
+- name: Finance
+- name: COB/AWP
+- name: Transition
+- name: Reporting
+- name: Integration
+paths:
+  /health/live:
+    get:
+      tags:
+      - Operations
+      operationId: getLiveness
+      security: []
+      responses:
+        '200':
+          description: Process is live
+  /health/ready:
+    get:
+      tags:
+      - Operations
+      operationId: getReadiness
+      security: []
+      responses:
+        '200':
+          description: Critical dependencies ready
+        '503': &id001
+          description: Problem response
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me:
+    get:
+      tags:
+      - Identity
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /reference/country-programmes:
+    get:
+      tags:
+      - Reference
+      operationId: listCountryProgrammes
+      parameters:
+      - &id002
+        name: cursor
+        in: query
+        schema:
+          type: string
+      - &id003
+        name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      - name: region
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CountryProgramme'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /portfolio/summary:
+    get:
+      tags:
+      - Portfolio
+      operationId: getPortfolioSummary
+      parameters:
+      - $ref: '#/components/parameters/AsOf'
+      - $ref: '#/components/parameters/CountryProgramme'
+      - $ref: '#/components/parameters/Phase'
+      - $ref: '#/components/parameters/FundingSource'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioSummary'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /projects:
+    get:
+      tags:
+      - Projects
+      operationId: listProjects
+      parameters:
+      - *id002
+      - *id003
+      - name: q
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/CountryProgramme'
+      - $ref: '#/components/parameters/Phase'
+      - $ref: '#/components/parameters/FundingSource'
+      - name: operational_status
+        in: query
+        schema:
+          type: string
+      - name: qa_severity
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProjectSummary'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+    post:
+      tags:
+      - Projects
+      operationId: createProject
+      parameters:
+      - &id004
+        name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectCreate'
+      responses:
+        '201':
+          description: Draft project created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /projects/{project_id}:
+    get:
+      tags:
+      - Projects
+      operationId: getProject
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+    patch:
+      tags:
+      - Projects
+      operationId: updateProjectDraft
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - &id005
+        name: If-Match
+        in: header
+        required: false
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectPatch'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400': *id001
+        '403': *id001
+        '409': *id001
+        '412': *id001
+        '422': *id001
+  /projects/{project_id}/submit:
+    post:
+      tags:
+      - Projects
+      - Workflow
+      operationId: submitProject
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403': *id001
+        '409': *id001
+        '412': *id001
+        '422': *id001
+  /projects/{project_id}/approve:
+    post:
+      tags:
+      - Projects
+      - Workflow
+      operationId: approveProject
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403': *id001
+        '409': *id001
+        '412': *id001
+        '422': *id001
+  /projects/{project_id}/request-changes:
+    post:
+      tags:
+      - Projects
+      - Workflow
+      operationId: requestProjectChanges
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /projects/{project_id}/status-events:
+    post:
+      tags:
+      - Projects
+      operationId: changeProjectOperationalStatus
+      parameters:
+      - name: project_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectStatusCommand'
+      responses:
+        '201':
+          description: Status event created
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /qa/issues:
+    get:
+      tags:
+      - QA
+      operationId: listQaIssues
+      parameters:
+      - *id002
+      - *id003
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: severity
+        in: query
+        schema:
+          type: string
+      - name: rule_id
+        in: query
+        schema:
+          type: string
+      - name: owner
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QaIssue'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /qa/issues/{issue_id}:
+    get:
+      tags:
+      - QA
+      operationId: getQaIssue
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QaIssue'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /qa/issues/{issue_id}/transition:
+    post:
+      tags:
+      - QA
+      - Workflow
+      operationId: transitionQaIssue
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QaIssueCommand'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QaIssue'
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /qa/rules:
+    get:
+      tags:
+      - QA
+      operationId: listQaRules
+      parameters: &id006
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QaRule'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /allocations:
+    get:
+      tags:
+      - Allocations
+      operationId: listAllocationEvents
+      parameters:
+      - *id002
+      - *id003
+      - $ref: '#/components/parameters/CountryProgramme'
+      - $ref: '#/components/parameters/Phase'
+      - $ref: '#/components/parameters/FundingSource'
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AllocationEvent'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+    post:
+      tags:
+      - Allocations
+      operationId: createAllocationEvent
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationCreate'
+      responses:
+        '201':
+          description: Draft event created
+        '400': *id001
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /allocations/{allocation_event_id}/transition:
+    post:
+      tags:
+      - Allocations
+      - Workflow
+      operationId: transitionAllocationEvent
+      parameters:
+      - name: allocation_event_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '200':
+          description: Transition applied
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /finance/positions:
+    get:
+      tags:
+      - Finance
+      operationId: listFinancialPositions
+      parameters:
+      - *id002
+      - *id003
+      - $ref: '#/components/parameters/CountryProgramme'
+      - $ref: '#/components/parameters/AsOf'
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FinancialPosition'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /finance/transactions:
+    get:
+      tags:
+      - Finance
+      operationId: listExpenditureTransactions
+      parameters:
+      - *id002
+      - *id003
+      - name: match_status
+        in: query
+        schema:
+          type: string
+      - name: po_number
+        in: query
+        schema:
+          type: string
+      - name: voucher_number
+        in: query
+        schema:
+          type: string
+      - name: expenditure_type
+        in: query
+        schema:
+          type: string
+          enum:
+          - GRANT_DELIVERY
+          - MANAGEMENT_FEE
+          - OTHER_IN_SCOPE
+          - EXCLUDED
+          - UNKNOWN
+      - name: reversal_only
+        in: query
+        schema:
+          type: boolean
+      - name: project_reference_status
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExpenditureTransaction'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /finance/purchase-orders:
+    get:
+      tags:
+      - Finance
+      operationId: listPurchaseOrders
+      parameters:
+      - *id002
+      - *id003
+      - name: match_status
+        in: query
+        schema:
+          type: string
+      - name: open_only
+        in: query
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PurchaseOrderLine'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /finance/matches/{source_entity_id}/decision:
+    post:
+      tags:
+      - Finance
+      operationId: decideFinancialMatch
+      parameters:
+      - name: source_entity_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinancialMatchCommand'
+      responses:
+        '201':
+          description: Match decision created
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /finance/reconciliation-periods:
+    post:
+      tags:
+      - Finance
+      operationId: createReconciliationPeriod
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReconciliationPeriodCreate'
+      responses:
+        '202':
+          description: Reconciliation job accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /budget-cycles:
+    get:
+      tags:
+      - COB/AWP
+      operationId: listBudgetCycles
+      parameters: *id006
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BudgetCycle'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /annual-work-plans:
+    get:
+      tags:
+      - COB/AWP
+      operationId: listAnnualWorkPlans
+      parameters:
+      - *id002
+      - *id003
+      - $ref: '#/components/parameters/CountryProgramme'
+      - name: budget_year
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AnnualWorkPlan'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+    post:
+      tags:
+      - COB/AWP
+      operationId: createAnnualWorkPlan
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnualWorkPlanCreate'
+      responses:
+        '201':
+          description: Draft AWP created
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /annual-work-plans/{annual_work_plan_id}:
+    get:
+      tags:
+      - COB/AWP
+      operationId: getAnnualWorkPlan
+      parameters:
+      - name: annual_work_plan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualWorkPlan'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+    patch:
+      tags:
+      - COB/AWP
+      operationId: updateAnnualWorkPlan
+      parameters:
+      - name: annual_work_plan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnualWorkPlanPatch'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualWorkPlan'
+        '403': *id001
+        '409': *id001
+        '412': *id001
+        '422': *id001
+  /annual-work-plans/{annual_work_plan_id}/transition:
+    post:
+      tags:
+      - COB/AWP
+      - Workflow
+      operationId: transitionAnnualWorkPlan
+      parameters:
+      - name: annual_work_plan_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualWorkPlan'
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /transition-assessments:
+    get:
+      tags:
+      - Transition
+      operationId: listTransitionAssessments
+      parameters:
+      - *id002
+      - *id003
+      - $ref: '#/components/parameters/CountryProgramme'
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TransitionAssessment'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+    post:
+      tags:
+      - Transition
+      operationId: createTransitionAssessment
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransitionAssessmentCreate'
+      responses:
+        '202':
+          description: Calculation accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /transition-assessments/{assessment_id}/decision:
+    post:
+      tags:
+      - Transition
+      - Workflow
+      operationId: recordTransitionDecision
+      parameters:
+      - name: assessment_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransitionDecisionCommand'
+      responses:
+        '201':
+          description: Decision recorded
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /reporting/periods:
+    get:
+      tags:
+      - Reporting
+      operationId: listReportingPeriods
+      parameters: *id006
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReportingPeriod'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /reporting/exports:
+    post:
+      tags:
+      - Reporting
+      operationId: createReportExport
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExportCreate'
+      responses:
+        '202':
+          description: Export job accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '403': *id001
+        '422': *id001
+  /imports:
+    post:
+      tags:
+      - Integration
+      operationId: createImport
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - source_system_code
+              - contract_version
+              - reporting_at
+              - query_manifest
+              - file
+              properties:
+                source_system_code:
+                  type: string
+                contract_version:
+                  type: string
+                reporting_at:
+                  type: string
+                  format: date-time
+                query_manifest:
+                  type: string
+                  contentMediaType: application/json
+                  description: JSON manifest with query/job ID, filters, schema version, extraction time, row/amount controls
+                    and posting-date range.
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '202':
+          description: Import received
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /imports/{import_run_id}:
+    get:
+      tags:
+      - Integration
+      operationId: getImportRun
+      parameters:
+      - name: import_run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportRun'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /imports/{import_run_id}/records:
+    get:
+      tags:
+      - Integration
+      operationId: listImportRecordOutcomes
+      parameters:
+      - name: import_run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id002
+      - *id003
+      - name: disposition
+        in: query
+        schema:
+          type: string
+          enum:
+          - ACCEPTED
+          - QUARANTINED
+          - DUPLICATE
+          - IGNORED
+      - name: rule_id
+        in: query
+        schema:
+          type: string
+      - name: duplicate_group_key
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Authorized page
+          headers:
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ImportRecordOutcome'
+                  next_cursor:
+                    type:
+                    - string
+                    - 'null'
+        '401': *id001
+        '403': *id001
+  /imports/{import_run_id}/apply:
+    post:
+      tags:
+      - Integration
+      - Workflow
+      operationId: applyImportRun
+      parameters:
+      - name: import_run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - *id004
+      - *id005
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '202':
+          description: Apply job accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '403': *id001
+        '409': *id001
+        '422': *id001
+  /jobs/{job_id}:
+    get:
+      tags:
+      - Operations
+      operationId: getJob
+      parameters:
+      - name: job_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Resource
+          headers:
+            ETag:
+              schema:
+                type: string
+            X-Correlation-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+components:
+  securitySchemes:
+    entraOidc:
+      type: openIdConnect
+      openIdConnectUrl: https://login.microsoftonline.com/{tenant-id}/v2.0/.well-known/openid-configuration
+  parameters:
+    AsOf:
+      name: as_of
+      in: query
+      schema:
+        type: string
+        format: date-time
+      description: Official reporting instant or current governed data when omitted.
+    CountryProgramme:
+      name: country_programme_id
+      in: query
+      schema:
+        type: string
+        format: uuid
+    Phase:
+      name: operational_phase_code
+      in: query
+      schema:
+        type: string
+    FundingSource:
+      name: funding_source_code
+      in: query
+      schema:
+        type: string
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - code
+      - correlation_id
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        correlation_id:
+          type: string
+          format: uuid
+        field_errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+    Command:
+      type: object
+      properties:
+        comment:
+          type: string
+          maxLength: 4000
+    CurrentUser:
+      type: object
+      required:
+      - user_id
+      - display_name
+      - roles
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: object
+            properties:
+              role_id:
+                type: string
+              scope_type:
+                type: string
+              scope_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
+    CountryProgramme:
+      type: object
+      required:
+      - country_programme_id
+      - programme_code
+      - programme_name
+      properties:
+        country_programme_id:
+          type: string
+          format: uuid
+        programme_code:
+          type: string
+        programme_name:
+          type: string
+        country_name:
+          type: string
+        region_code:
+          type:
+          - string
+          - 'null'
+        active:
+          type: boolean
+    Money:
+      type: object
+      required:
+      - amount
+      - currency
+      properties:
+        amount:
+          type: string
+          pattern: ^-?[0-9]+(\.[0-9]{1,2})?$
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+        amount_usd:
+          type:
+          - string
+          - 'null'
+        exchange_rate:
+          type:
+          - string
+          - 'null'
+        exchange_rate_date:
+          type:
+          - string
+          - 'null'
+          format: date
+    ProjectSummary:
+      type: object
+      required:
+      - project_id
+      - project_number
+      - title
+      - workflow_state
+      - operational_status
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        project_number:
+          type: string
+        title:
+          type: string
+        country_programme:
+          $ref: '#/components/schemas/CountryProgramme'
+        workflow_state:
+          type: string
+        operational_status:
+          type: string
+        grant_amount_usd:
+          type: string
+        qa:
+          $ref: '#/components/schemas/QaSummary'
+        row_version:
+          type: integer
+    Project:
+      allOf:
+      - $ref: '#/components/schemas/ProjectSummary'
+      - type: object
+        properties:
+          revision_number:
+            type: integer
+          grantee_id:
+            type:
+            - string
+            - 'null'
+            format: uuid
+          operational_phase_code:
+            type: string
+          funding_source_code:
+            type: string
+          project_type:
+            type: string
+            enum:
+            - PLANNING
+            - FULL
+            - OTHER
+          project_category:
+            type: string
+            enum:
+            - REGULAR
+            - STRATEGIC
+            - OTHER
+          primary_focal_area_code:
+            type:
+            - string
+            - 'null'
+          nsc_approval_date:
+            type:
+            - string
+            - 'null'
+            format: date
+          moa_signed_date:
+            type:
+            - string
+            - 'null'
+            format: date
+          start_date:
+            type:
+            - string
+            - 'null'
+            format: date
+          end_date:
+            type:
+            - string
+            - 'null'
+            format: date
+          cofinancing:
+            type: array
+            items:
+              $ref: '#/components/schemas/Money'
+          available_actions:
+            type: array
+            items:
+              type: string
+    ProjectCreate:
+      type: object
+      required:
+      - project_number
+      - country_programme_id
+      - title
+      - project_type
+      - project_category
+      - grant_amount
+      - grant_currency
+      properties:
+        project_number:
+          type: string
+          maxLength: 200
+        country_programme_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 1000
+        grantee_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        operational_phase_code:
+          type: string
+        funding_source_code:
+          type: string
+        project_type:
+          type: string
+        project_category:
+          type: string
+        grant_amount:
+          type: string
+        grant_currency:
+          type: string
+    ProjectPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: true
+      description: Merge patch of editable draft fields; approved revisions are never patched.
+    ProjectStatusCommand:
+      type: object
+      required:
+      - to_status
+      - effective_at
+      - reason
+      properties:
+        to_status:
+          type: string
+        effective_at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+    QaSummary:
+      type: object
+      properties:
+        blocker:
+          type: integer
+        error:
+          type: integer
+        warning:
+          type: integer
+    QaIssue:
+      type: object
+      required:
+      - issue_id
+      - rule_id
+      - status
+      - severity
+      - entity_type
+      - entity_id
+      properties:
+        issue_id:
+          type: string
+          format: uuid
+        rule_id:
+          type: string
+        rule_name:
+          type: string
+        status:
+          type: string
+        severity:
+          type: string
+        entity_type:
+          type: string
+        entity_id:
+          type: string
+          format: uuid
+        message:
+          type: string
+        evidence:
+          type: object
+        owner:
+          type:
+          - string
+          - 'null'
+        first_detected_at:
+          type: string
+          format: date-time
+        due_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        row_version:
+          type: integer
+    QaIssueCommand:
+      type: object
+      required:
+      - action
+      - comment
+      properties:
+        action:
+          type: string
+          enum:
+          - ASSIGN
+          - START
+          - PROPOSE_RESOLUTION
+          - VERIFY
+          - WAIVE
+          - INVALIDATE
+        assignee_user_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        comment:
+          type: string
+        waiver_expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    QaRule:
+      type: object
+      required:
+      - rule_id
+      - name
+      - provenance
+      - severity
+      - status
+      properties:
+        rule_id:
+          type: string
+        name:
+          type: string
+        provenance:
+          type: string
+        severity:
+          type: string
+        blocking_stage:
+          type: string
+        confirmation_required:
+          type: boolean
+        status:
+          type: string
+    AllocationEvent:
+      type: object
+      required:
+      - allocation_event_id
+      - event_type
+      - amount_usd
+      - workflow_state
+      properties:
+        allocation_event_id:
+          type: string
+          format: uuid
+        funding_envelope_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+        amount_usd:
+          type: string
+        effective_date:
+          type: string
+          format: date
+        decision_reference:
+          type: string
+        workflow_state:
+          type: string
+    AllocationCreate:
+      type: object
+      required:
+      - funding_envelope_id
+      - event_type
+      - amount_usd
+      - effective_date
+      - decision_reference
+      properties:
+        funding_envelope_id:
+          type: string
+          format: uuid
+        event_type:
+          type: string
+        amount_usd:
+          type: string
+        effective_date:
+          type: string
+          format: date
+        decision_reference:
+          type: string
+    FinancialPosition:
+      type: object
+      properties:
+        project_id:
+          type: string
+          format: uuid
+        commitment_usd:
+          type: string
+        expenditure_usd:
+          type: string
+        open_po_usd:
+          type:
+          - string
+          - 'null'
+        projected_expenditure_usd:
+          type:
+          - string
+          - 'null'
+        source_freshness:
+          type: object
+    ExpenditureTransaction:
+      type: object
+      required:
+      - transaction_id
+      - source_transaction_id
+      - source_line_id
+      - voucher_number
+      - expenditure_type
+      - classification_method
+      - amount
+      - currency
+      - amount_usd
+      - transaction_date
+      - project_reference_source
+      - source_record_fingerprint
+      properties:
+        transaction_id:
+          type: string
+          format: uuid
+        source_system_code:
+          type: string
+        source_snapshot_id:
+          type: string
+          format: uuid
+        source_transaction_id:
+          type: string
+        source_line_id:
+          type: string
+          description: Stable source-native distribution/ledger line key; never an imported row ordinal.
+        voucher_number:
+          type: string
+        po_number:
+          type:
+          - string
+          - 'null'
+        po_line_number:
+          type:
+          - string
+          - 'null'
+        country_programme_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        supplier_name:
+          type:
+          - string
+          - 'null'
+        engagement_code:
+          type:
+          - string
+          - 'null'
+        account_code:
+          type:
+          - string
+          - 'null'
+        expenditure_type:
+          type: string
+          enum:
+          - GRANT_DELIVERY
+          - MANAGEMENT_FEE
+          - OTHER_IN_SCOPE
+          - EXCLUDED
+          - UNKNOWN
+        classification_method:
+          type: string
+          enum:
+          - SOURCE
+          - MAPPING
+          - REVIEWED_MANUAL
+        classification_rule_version:
+          type: string
+        amount:
+          type: string
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+        amount_usd:
+          type: string
+        fx_rate:
+          type:
+          - string
+          - 'null'
+        fx_rate_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        transaction_date:
+          type: string
+          format: date
+        invoice_reference:
+          type:
+          - string
+          - 'null'
+        external_project_reference:
+          type:
+          - string
+          - 'null'
+        project_reference_source:
+          type: string
+          enum:
+          - EXTERNAL_PO_REFERENCE
+          - INVOICE_REFERENCE
+          - MANUAL
+          - NONE
+        source_record_fingerprint:
+          type: string
+          pattern: ^[a-fA-F0-9]{64}$
+        reversal_of_transaction_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        match_status:
+          type: string
+    PurchaseOrderLine:
+      type: object
+      properties:
+        purchase_order_line_id:
+          type: string
+          format: uuid
+        po_number:
+          type: string
+        line_number:
+          type: string
+        external_project_reference:
+          type:
+          - string
+          - 'null'
+        open_balance_usd:
+          type:
+          - string
+          - 'null'
+        scheduled_payment_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        match_status:
+          type: string
+    FinancialMatchCommand:
+      type: object
+      required:
+      - source_entity_type
+      - project_id
+      - decision
+      - comment
+      properties:
+        source_entity_type:
+          type: string
+        project_id:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+        comment:
+          type: string
+    ReconciliationPeriodCreate:
+      type: object
+      required:
+      - period_code
+      - reporting_at
+      - source_snapshot_ids
+      properties:
+        period_code:
+          type: string
+        reporting_at:
+          type: string
+          format: date-time
+        source_snapshot_ids:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+    BudgetCycle:
+      type: object
+      properties:
+        budget_cycle_id:
+          type: string
+          format: uuid
+        cycle_code:
+          type: string
+        budget_year:
+          type: integer
+        status:
+          type: string
+        submission_due_at:
+          type: string
+          format: date-time
+    AnnualWorkPlan:
+      type: object
+      properties:
+        annual_work_plan_id:
+          type: string
+          format: uuid
+        budget_cycle_id:
+          type: string
+          format: uuid
+        country_programme_id:
+          type: string
+          format: uuid
+        revision_number:
+          type: integer
+        plan_type:
+          type: string
+        workflow_state:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnualWorkPlanLine'
+        total_with_staff_usd:
+          type: string
+        total_without_staff_usd:
+          type: string
+    AnnualWorkPlanLine:
+      type: object
+      required:
+      - line_number
+      - cost_category_code
+      - activity
+      - amount_usd
+      properties:
+        line_number:
+          type: integer
+        cost_category_code:
+          type: string
+        account_code:
+          type:
+          - string
+          - 'null'
+        activity:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        amount_usd:
+          type: string
+        cofinancing_amount_usd:
+          type: string
+    AnnualWorkPlanCreate:
+      type: object
+      required:
+      - budget_cycle_id
+      - country_programme_id
+      - plan_type
+      properties:
+        budget_cycle_id:
+          type: string
+          format: uuid
+        country_programme_id:
+          type: string
+          format: uuid
+        plan_type:
+          type: string
+    AnnualWorkPlanPatch:
+      type: object
+      additionalProperties: true
+      description: Replacement of draft header/line values; server recalculates totals.
+    TransitionAssessment:
+      type: object
+      properties:
+        assessment_id:
+          type: string
+          format: uuid
+        country_programme_id:
+          type: string
+          format: uuid
+        assessment_date:
+          type: string
+          format: date
+        status:
+          type: string
+        input_complete:
+          type: boolean
+        total_score:
+          type:
+          - integer
+          - 'null'
+          minimum: 4
+          maximum: 12
+        components:
+          type: array
+          items:
+            type: object
+        decision:
+          type:
+          - object
+          - 'null'
+    TransitionAssessmentCreate:
+      type: object
+      required:
+      - country_programme_id
+      - rule_set_version
+      - assessment_date
+      - reporting_period_id
+      properties:
+        country_programme_id:
+          type: string
+          format: uuid
+        rule_set_version:
+          type: string
+        assessment_date:
+          type: string
+          format: date
+        reporting_period_id:
+          type: string
+          format: uuid
+    TransitionDecisionCommand:
+      type: object
+      required:
+      - final_decision
+      - rationale
+      - effective_date
+      properties:
+        final_decision:
+          type: string
+        rationale:
+          type: string
+        override_reason:
+          type:
+          - string
+          - 'null'
+        effective_date:
+          type: string
+          format: date
+    ReportingPeriod:
+      type: object
+      properties:
+        reporting_period_id:
+          type: string
+          format: uuid
+        period_code:
+          type: string
+        as_of_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+        source_snapshot_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+    PortfolioSummary:
+      type: object
+      properties:
+        scope:
+          type: object
+        as_of_at:
+          type: string
+          format: date-time
+        allocation_usd:
+          type: string
+        commitment_usd:
+          type: string
+        expenditure_usd:
+          type: string
+        open_po_usd:
+          type:
+          - string
+          - 'null'
+        active_project_count:
+          type: integer
+        qa:
+          $ref: '#/components/schemas/QaSummary'
+        source_freshness:
+          type: array
+          items:
+            type: object
+    ExportCreate:
+      type: object
+      required:
+      - report_code
+      - format
+      properties:
+        report_code:
+          type: string
+        format:
+          type: string
+          enum:
+          - CSV
+          - XLSX
+          - PDF
+        reporting_period_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        parameters:
+          type: object
+    ImportRun:
+      type: object
+      required:
+      - import_run_id
+      - source_system_code
+      - contract_version
+      - status
+      - source_row_count
+      - accepted_row_count
+      - quarantined_row_count
+      - duplicate_row_count
+      - ignored_row_count
+      properties:
+        import_run_id:
+          type: string
+          format: uuid
+        source_system_code:
+          type: string
+        source_snapshot_id:
+          type: string
+          format: uuid
+        contract_version:
+          type: string
+        status:
+          type: string
+          enum:
+          - RECEIVED
+          - VALIDATING
+          - FAILED
+          - QUARANTINED
+          - READY
+          - APPLIED
+          - RECONCILED
+          - REJECTED
+        query_manifest:
+          type: object
+        source_row_count:
+          type: integer
+        accepted_row_count:
+          type: integer
+        quarantined_row_count:
+          type: integer
+        duplicate_row_count:
+          type: integer
+        ignored_row_count:
+          type: integer
+        source_amount:
+          type:
+          - string
+          - 'null'
+        accepted_amount:
+          type:
+          - string
+          - 'null'
+        quarantined_amount:
+          type:
+          - string
+          - 'null'
+        duplicate_amount:
+          type:
+          - string
+          - 'null'
+        ignored_amount:
+          type:
+          - string
+          - 'null'
+        control_totals_reconciled:
+          type: boolean
+        classification_totals:
+          type: object
+          properties:
+            grant_delivery_amount:
+              type: string
+            management_fee_amount:
+              type: string
+            other_in_scope_amount:
+              type: string
+            excluded_amount:
+              type: string
+            unknown_amount:
+              type: string
+        error_summary:
+          type: object
+    ImportRecordOutcome:
+      type: object
+      required:
+      - raw_record_id
+      - source_row_number
+      - payload_hash
+      - disposition
+      properties:
+        raw_record_id:
+          type: string
+          format: uuid
+        source_row_number:
+          type: integer
+        source_record_key:
+          type:
+          - string
+          - 'null'
+        payload_hash:
+          type: string
+          pattern: ^[a-fA-F0-9]{64}$
+        duplicate_group_key:
+          type:
+          - string
+          - 'null'
+        disposition:
+          type: string
+          enum:
+          - ACCEPTED
+          - QUARANTINED
+          - DUPLICATE
+          - IGNORED
+        disposition_reason:
+          type:
+          - string
+          - 'null'
+        rule_ids:
+          type: array
+          items:
+            type: string
+        canonical_entity_type:
+          type:
+          - string
+          - 'null'
+        canonical_entity_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        redacted_payload:
+          type: object
+    Job:
+      type: object
+      required:
+      - job_id
+      - status
+      properties:
+        job_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - QUEUED
+          - RUNNING
+          - SUCCEEDED
+          - FAILED
+          - CANCELLED
+        progress_percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+        result_uri:
+          type:
+          - string
+          - 'null'
+        problem:
+          anyOf:
+          - $ref: '#/components/schemas/Problem'
+          - type: 'null'
