@@ -87,19 +87,29 @@ test("portfolio dashboard is integrated as a native route", async ({ page }, tes
 
   const stage = page.locator(".sgp-atlas-stage");
   const stageBeforeHover = await stage.boundingBox();
+  const mapBeforePanelHover = await map.boundingBox();
+  const mapGroupBeforePanelHover = await transform.getAttribute("transform");
   const widthBeforeHover = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth
   }));
-  await page.locator(".sgp-context-head").hover();
+  const contextHeadBox = await page.locator(".sgp-context-head").boundingBox();
+  expect(contextHeadBox).not.toBeNull();
+  await page.mouse.move(
+    contextHeadBox!.x + contextHeadBox!.width / 2,
+    contextHeadBox!.y + contextHeadBox!.height / 2
+  );
   const globalTooltip = page.locator(".global-tooltip");
   await expect(globalTooltip).toBeVisible();
   const globalTooltipBox = await globalTooltip.boundingBox();
   const stageAfterHover = await stage.boundingBox();
+  const mapAfterPanelHover = await map.boundingBox();
   expect(globalTooltipBox).not.toBeNull();
   expect(globalTooltipBox!.x).toBeGreaterThanOrEqual(8);
   expect(globalTooltipBox!.x + globalTooltipBox!.width).toBeLessThanOrEqual(viewport!.width - 8);
   expect(stageAfterHover).toEqual(stageBeforeHover);
+  expect(mapAfterPanelHover).toEqual(mapBeforePanelHover);
+  expect(await transform.getAttribute("transform")).toBe(mapGroupBeforePanelHover);
   expect(await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
     scrollWidth: document.documentElement.scrollWidth
