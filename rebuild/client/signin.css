@@ -1,0 +1,31 @@
+/* Sign-in page: choose a user type */
+.signin { min-height: 100vh; background: var(--paper); color: var(--ink); font-family: var(--font); }
+.signin-hero { background: var(--nav); color: #fff; padding: 36px max(24px, calc((100vw - 1180px) / 2)) 34px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px 44px; align-items: center; }
+.signin-logo { width: 170px; }
+.signin-logo img { width: 100%; height: auto; display: block; }
+.signin-eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: #9fb4c8; }
+.signin-hero h1 { margin: 0; font-size: 36px; line-height: 1.1; color: #fff; }
+.signin-lede { margin: 10px 0 0; max-width: 54ch; font-size: 16px; line-height: 1.5; color: #d3dde7; }
+.signin-figures { display: grid; grid-template-columns: repeat(2, auto); gap: 14px 34px; margin: 0; padding-left: 34px; border-left: 1px solid rgba(255, 255, 255, .16); }
+.signin-figures div { display: grid; gap: 2px; }
+.signin-figures dt { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #9fb4c8; }
+.signin-figures dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.signin-main { padding: 30px max(24px, calc((100vw - 1180px) / 2)) 48px; display: grid; gap: 26px; }
+.signin-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.signin-card { --tone: #3454d1; display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; text-align: left; padding: 16px 16px 14px; min-height: 172px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid var(--tone); border-radius: 12px; font: inherit; cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.signin-card.is-group-0 { --tone: #0b7259; } .signin-card.is-group-1 { --tone: #3454d1; } .signin-card.is-group-2 { --tone: #c2410c; } .signin-card.is-group-3 { --tone: #7c3aed; }
+.signin-card:hover:not(:disabled) { box-shadow: 0 8px 22px rgba(20, 35, 48, .13); transform: translateY(-2px); }
+.signin-card:focus-visible { outline: 3px solid rgba(52, 84, 209, .45); outline-offset: 2px; }
+.signin-card:disabled { cursor: progress; opacity: .7; }
+.signin-card-group { min-height: 21px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tone); }
+.signin-card-group em { font-style: normal; letter-spacing: 0; text-transform: none; font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; background: var(--selected); color: var(--primary); white-space: nowrap; }
+.signin-card strong { font-size: 18px; line-height: 1.2; }
+.signin-card-detail { font-size: 14px; line-height: 1.4; color: var(--muted); }
+.signin-card-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; font-weight: 650; color: var(--primary); }
+.signin-error { margin: 0; padding: 12px 14px; border-radius: 8px; background: #fdecec; color: #8f1d1d; }
+.signin-foot { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.signin-foot a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--primary); text-decoration: none; }
+.signin-foot a:hover { text-decoration: underline; }
+@media (max-width: 1100px) { .signin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .signin-hero { grid-template-columns: auto 1fr; } .signin-figures { grid-column: 1 / -1; grid-template-columns: repeat(4, auto); justify-content: start; padding-left: 0; border-left: 0; } }
+@media (max-width: 640px) { .signin-hero { grid-template-columns: 1fr; padding-top: 26px; gap: 16px; } .signin-hero h1 { font-size: 30px; } .signin-logo { width: 140px; } .signin-figures { grid-template-columns: repeat(2, auto); } .signin-figures dd { font-size: 19px; } .signin-grid { grid-template-columns: 1fr; } .signin-card { min-height: 0; } }
+@media (prefers-reduced-motion: reduce) { .signin-card { transition: none; } }

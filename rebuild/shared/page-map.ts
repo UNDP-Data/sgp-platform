@@ -5,7 +5,7 @@ export const MAP_AREAS: [string, string][] = [['public', 'Public pages'], ['home
 
 // id, area, name, what the page holds
 const PAGE_ROWS: [string, string, string, string, string?, string?][] = [
-  ['landing', 'public', 'Sign-in page', 'Programme figures from the records, and sign-in.', 'now'],
+  ['landing', 'public', 'Sign-in page', 'Programme figures from the records, and sign-in by user type.', 'now'],
   ['updates', 'public', 'Public updates', 'Published stories and country updates, open without an account.', 'now'],
   ['home', 'home', 'Home', 'What is waiting for the person, key figures, shortcuts and coming dates.', 'moves', 'Tasks now come before the list of records. Each user type has its own heading, figures and shortcuts.'],
   ['tasks', 'home', 'Tasks', 'Everything waiting for the person in one list: late, due soon, and by kind of work.', 'new', 'Replaces the separate waiting lists.'],
@@ -145,7 +145,7 @@ const USER_ROWS: (Omit<MapUser, 'account' | 'nav'> & { hash: string; fallback: s
 ];
 
 const NOTES: Record<string, Partial<Record<MapUserId, string>>> = {
-  landing: { pu: 'Sees how many grants and countries the programme holds, then signs in if they have an account.' },
+  landing: { pu: 'Sees how many grants and countries the programme holds, then signs in by choosing a user type.' },
   updates: { pu: 'Reads published stories and country updates.', ce: 'Everything they publish appears here.' },
   home: { gr: 'What they owe first: late reports, evidence asked for, the application in progress. Then approved, paid and the next instalment.', pa: 'Records to prepare and follow up, then the country’s figures.', nc: 'Approvals and decisions waiting, then the country’s figures, map and grants.', nm: 'Scorecards to file, then the applications before the committee.', ch: 'Decisions to confirm first, then scorecards to file.', tr: 'Assigned reviews and visits to write up.', cp: 'Work plans, annual reports and allocation changes waiting for a decision, then all-country figures.', pv: 'Figures and the map. No tasks.', ce: 'Corrections asked by a country, items ready to publish, then drafts.', it: 'Service health and failed jobs.' },
   tasks: { gr: 'Reports, evidence and follow-up they owe, with dates.', pa: 'Follow-up to close and records to complete.', nc: 'Enquiries to decide, visits to sign off, results to validate, the work plan and annual report to submit, stories to check.', nm: 'Scorecards to file.', ch: 'Decisions to confirm and scorecards to file.', tr: 'Reviews to file and visits to write up.', cp: 'Work plans to approve, annual reports to validate, allocation changes and serious cases to decide.', pv: 'Empty: a viewer has no tasks.', ce: 'Stories a country asked to correct, and items to review or publish.', it: 'Empty unless a support request is assigned.' },

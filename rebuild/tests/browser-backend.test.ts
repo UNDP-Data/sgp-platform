@@ -32,6 +32,7 @@ describe('the service inside the browser', () => {
     const server = new Store(':memory:', () => { const dataset = createReviewDataset(DATE); prepareDemonstration(dataset.state); return dataset; });
     try { const strip = (state: ReturnType<Store['read']>) => JSON.stringify(state).replace(/"(at|createdAt|updatedAt|generatedAt)":"[^"]*"/g, '"$1":""'); expect(strip(store.read() as never).length).toBe(strip(server.read()).length); expect(store.storageBytes()).toBe(server.storageBytes()); expect(memorySummary(store as never)).toEqual({ ...relationalSummary(server), rebuilt: true }); }
     finally { server.close(); }
+    const summary = json(await answer({ method: 'GET', url: '/api/core/public/summary' })); expect(summary).toMatchObject({ grants: store.read().projects.length, countries: 6 }); expect(summary.approvedUsd).toBeGreaterThan(100000);
     expect((await answer({ method: 'GET', url: '/api/core/bootstrap' })).status).toBe(401);
     expect((await answer({ method: 'GET', url: '/api/unknown' })).status).toBe(404);
   });

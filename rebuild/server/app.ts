@@ -100,6 +100,7 @@ export function createCoreHandler(store: Store, options: { staticRoot?: string }
       if (collection === 'public' && method === 'GET') {
         const state = store.read(); const content = publicProjection(state);
         if (id === 'assets' && action && extra === 'download') { const versionId = url.searchParams.get('version') || ''; if (!content.some(p => p.assets.some(a => a.id === action && a.versionId === versionId))) throw new CoreError(404, 'Published file not found.'); const asset = state.assets.find(a => a.id === action)!; const { file, version } = assetBytes(store, asset, versionId); attachment(response, file.bytes, file.mime, version.name); }
+        else if (id === 'summary') { const projects = state.projects; json(response, 200, { grants: projects.length, countries: new Set(projects.map(p => p.countryCode)).size, approvedUsd: Math.round(projects.reduce((sum, p) => sum + (p.currency === 'USD' ? p.grantAmount || 0 : 0), 0)), published: content.length }); }
         else if (!id || id === 'publications' || id === 'portfolio') json(response, 200, id === 'portfolio' ? content.filter(p => p.portfolio) : content);
         else throw new CoreError(404, 'Published content not found.'); return;
       }

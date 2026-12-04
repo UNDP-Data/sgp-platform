@@ -2,7 +2,7 @@
 
 This build runs the grant workflow of the joint workplan (*UNDP SGP Backend and Country Systems*, November 2026) on the synthetic review dataset, with a stand-in wherever a real connection is not yet in place. It was added on top of the 22 October Core rebuild; the earlier screens, service contracts and tests are unchanged.
 
-Open `/core/guide` for the page map: every page by user type, each opening as the user type that uses it. The six walkthroughs are on its second tab; each step opens the right screen as the person who performs it.
+The site address is the sign-in page: there are no passwords, so a visitor signs in by choosing one of the ten user types, and the account menu signs out or switches. Open `/core/guide` for the page map: every page by user type, each opening as the user type that uses it. The six walkthroughs are on its second tab; each step opens the right screen as the person who performs it.
 
 Since 2 December the build covers every feature of the register at a core level. The build record kept with the working copy (`LOCAL-BUILD.md`) lists what each tranche added, the stand-ins and the samples.
 
