@@ -1,0 +1,17 @@
+import {mkdtempSync,writeFileSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {initialBackendState} from '../../server/state';
+import {migrateLegacyBackup,type LegacyBackup} from './migration';
+import {Store} from './store';
+const root=mkdtempSync(path.join(tmpdir(),'sgp-migration-'));
+const source=initialBackendState() as unknown as LegacyBackup;
+const backup=path.join(root,'legacy-fixture-backup.json');writeFileSync(backup,JSON.stringify(source,null,2));
+const result=migrateLegacyBackup(JSON.parse(readFileSync(backup,'utf8')));
+const store=new Store(path.join(root,'rehearsal.sqlite'));
+store.db.prepare('UPDATE core_state SET value=? WHERE id=1').run(JSON.stringify(result.state));
+store.db.exec('CREATE TABLE migration_archive(checksum TEXT PRIMARY KEY, source_json TEXT NOT NULL)');
+store.db.prepare('INSERT INTO migration_archive VALUES (?,?)').run(result.reconciliation.sourceChecksum,JSON.stringify(source));
+const matches=JSON.stringify(migrateLegacyBackup(source).state)===JSON.stringify(store.read());store.close();
+const report={...result.reconciliation,repeatable:matches,oldDatabaseOpened:false,backupUnchanged:JSON.stringify(JSON.parse(readFileSync(backup,'utf8')))===JSON.stringify(source),rollback:'Switch back to the untouched source checkout/database; the rehearsal database is separate.',rehearsalDirectory:root};
+writeFileSync('docs/rebuild/migration-evidence.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

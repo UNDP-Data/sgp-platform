@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest';
+import {initialBackendState} from '../../server/state';
+import {migrateLegacyBackup,type LegacyBackup} from '../server/migration';
+import {Store} from '../server/store';
+describe('legacy fixture rehearsal',()=>{
+ it('preserves original backup and repeats without invented applications or permissions',()=>{const source=initialBackendState() as unknown as LegacyBackup;const before=JSON.stringify(source);const first=migrateLegacyBackup(source),second=migrateLegacyBackup(source);expect(JSON.stringify(source)).toBe(before);expect(first).toEqual(second);expect(first.state.projects).toHaveLength(1);expect(first.state.projects[0].id).toBe('KEN-GRT-014');expect(first.reconciliation.totalsByCurrency).toEqual({USD:48000});expect(first.state.applications).toEqual([]);expect(first.state.projects[0].applicationId).toBeNull();expect(first.archive).toEqual(source);expect(first.reconciliation.exceptions.some(e=>e.field==='plannedEnd')).toBe(true);const db=new Store(':memory:');db.db.prepare('UPDATE core_state SET value=? WHERE id=1').run(JSON.stringify(first.state));expect(db.read().projects[0].sourceIds).toContain('SGP-KEN-GRT-014');db.close();});
+ it('keeps missing files explicit and fails unsupported schemas',()=>{const source=initialBackendState() as unknown as LegacyBackup;source.records.find(r=>r.section==='grants')!.attachments=[{id:'missing-test',name:'Agreement.pdf'}];const result=migrateLegacyBackup(source);expect(result.state.assets[0].availability).toBe('Missing');expect(result.reconciliation.exceptions.some(e=>e.sourceId==='missing-test')).toBe(true);expect(()=>migrateLegacyBackup({...source,schemaVersion:12})).toThrow('schema 13');});
+});

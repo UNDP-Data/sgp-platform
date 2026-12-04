@@ -23,7 +23,6 @@ import { OPEN_GRANTS, openGrantById, openGrantHref } from "./data/open-grants";
 const PortfolioDashboard = lazy(() => import("./PortfolioDashboard").then((module) => ({ default: module.App })));
 const OpenGrantsExplorer = lazy(() => import("./components/OpenGrantsExplorer").then((module) => ({ default: module.OpenGrantsExplorer })));
 const OpenGrantPage = lazy(() => import("./components/OpenGrantsExplorer").then((module) => ({ default: module.OpenGrantPage })));
-const SignedInHomeDashboard = lazy(() => import("./SignedInPages").then((module) => ({ default: module.SignedInHomeDashboard })));
 
 type Opportunity = { id: string; slug: string; title: string; summary: string; managingAgency: string; agencyLabel: string; countries: string[]; regions: string[]; themes: string[]; eligibilitySummary: string; resourceIds: string[]; operationalDestination: string; externalUrl?: string; prototype: boolean };
 type Resource = { id: string; title: string; summary: string; resourceType: string; sourceLabel: string; language: string; year: number; themes: string[]; lifecycleStages: string[]; rightsLabel: string; prototype: boolean };
@@ -175,8 +174,7 @@ function SearchResultCard({ result }: { result: PlatformSearchResult }) {
   </AppLink>;
 }
 
-export function HomePage({ role, savedCount }: { role: Role; savedCount: number }) {
-  const signedIn = role !== "public";
+export function HomePage(_props: { role: Role; savedCount: number }) {
   return <>
     <section className="home-hero">
       <div className="home-hero-media" aria-hidden="true" />
@@ -195,7 +193,6 @@ export function HomePage({ role, savedCount }: { role: Role; savedCount: number 
         <span className="hero-next-icon" aria-hidden="true"><ChevronDown size={18} /></span>
       </a>
     </section>
-    {signedIn && <Suspense fallback={<Loading label="Loading your current assignment" />}><SignedInHomeDashboard role={role} savedCount={savedCount} /></Suspense>}
     <section id="journeys" className="journey-grid content-width" aria-label="Platform journeys">
       {[
         ["Access funding", "Find calls, understand requirements and continue with the managing agency.", "/funding", <Handshake />],
@@ -818,17 +815,6 @@ function ContactPage() {
   };
 
   return <><PageHero eyebrow="Help" title="Contact" intro="File a support request from any stakeholder group, including accessibility and language needs." compact /><div className="content-width form-layout contact-workspace"><div>{submittedId ? <div className="success-state" role="status"><CheckCircle2 /><h2>Support request recorded</h2><p>Reference <strong>{submittedId}</strong> has been retained by the available support service.</p><button type="button" className="button button--secondary" onClick={() => setSubmittedId("")}>Submit another request</button></div> : <form onSubmit={submit}><label>Your name<input name="name" autoComplete="name" required /></label><label>Email address<input name="email" type="email" autoComplete="email" required /></label><label>Request type<select name="category"><option>General support</option><option>Grant or application</option><option>Portfolio data correction</option><option>Knowledge or rights</option><option>Accessibility</option><option>Language support</option><option>Technical issue</option></select></label><label>How can we help?<textarea name="description" required rows={6} /></label><button className="button button--primary" type="submit">Submit request</button>{storageError && <p className="form-error" role="alert">The support service could not record this request. Check the connection or browser storage and try again.</p>}</form>}</div><section className="contact-case-history"><h2>Recent requests</h2>{requests.length ? requests.map((request) => <article key={request.id}><div><strong>{request.requestType}</strong><span>{request.status}</span></div><p>{request.description}</p><small>{request.id} · {new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(request.createdAt))}</small></article>) : <p>No recent requests have been recorded.</p>}</section></div></>;
-}
-
-const SignedInWorkspacePage = lazy(() => import("./SignedInPages").then((module) => ({ default: module.SignedInWorkspacePage })));
-const SignedInAdminPage = lazy(() => import("./SignedInPages").then((module) => ({ default: module.SignedInAdminPage })));
-
-export function WorkspacePage(props: { path: string; role: Role; saved: string[] }) {
-  return <Suspense fallback={<Loading />}><SignedInWorkspacePage {...props} /></Suspense>;
-}
-
-export function AdminPage(props: { path: string; role: Role }) {
-  return <Suspense fallback={<Loading />}><SignedInAdminPage {...props} /></Suspense>;
 }
 
 export function SearchPage() {

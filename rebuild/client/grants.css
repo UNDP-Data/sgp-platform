@@ -1,0 +1,45 @@
+.grants-register { min-width: 0; }
+.grant-stages { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-bottom: 1px solid var(--line); gap: 24px; margin: 4px 0 30px; }
+.grant-stages button { display: flex; align-items: baseline; justify-content: space-between; min-width: 0; min-height: 66px; padding: 15px 0 19px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); cursor: pointer; text-align: left; gap: 12px; }
+.grant-stages button span { font-size: 14px; font-weight: 550; }
+.grant-stages button strong { font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.8px; }
+.grant-stages button.active { color: var(--primary); border-bottom-color: var(--primary); }
+.grant-stages button:hover { color: var(--primary); }
+.grant-toolbar .search-box { flex: 1 1 280px; }
+.grants-table { width: 100%; }
+.grants-table th:first-child { width: 43%; }
+.grant-title { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.grant-title strong { color: var(--ink); }
+.grant-title:hover strong { color: var(--primary); }
+.grant-title small { overflow-wrap: anywhere; }
+.grant-next-step, .grant-amount-kind { display: block; margin-top: 5px; }
+.grant-open-cell { width: 45px; }
+.grants-table-wrap:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.grant-record-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.grant-pagination { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; }
+.grant-pagination > span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 1050px) {
+  .grant-stages { gap: 18px; }
+  .grants-table .grant-updated { display: none; }
+  .grants-table th:nth-last-child(2) { display: none; }
+}
+@media (max-width: 640px) {
+  .grant-stages { gap: 12px; margin-bottom: 23px; }
+  .grant-stages button { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .grant-stages button span { font-size: 12px; }
+  .grant-stages button strong { font-size: 24px; }
+  .grant-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+  .grant-toolbar .search-box { grid-column: 1/-1; width: auto; }
+  .grant-toolbar select { width: 100%; min-width: 0; }
+  .grant-toolbar .result-count { grid-column: 1/-1; }
+  .grants-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .grants-table tbody { display: block; }
+  .grants-table tr { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); position: relative; padding: 22px 0; gap: 15px 20px; border-bottom: 1px solid var(--line); }
+  .grants-table tr:last-child { border-bottom: 0; }
+  .grants-table td { display: block; min-width: 0; padding: 0; border: 0; }
+  .grants-table td.grant-main-cell { grid-column: 1/-1; padding-right: 28px; }
+  .grants-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .grants-table td.grant-open-cell { position: absolute; top: 16px; right: -8px; width: 36px; }
+  .grants-table td.grant-updated { display: block; }
+  .grant-title strong { font-size: 16px; }
+}

@@ -1,0 +1,1195 @@
+{
+  "assurance": "All generated files are synthetic review samples. No genuine field photographs or recordings are included.",
+  "assets": [
+    {
+      "id": "REVIEW-ASSET-KEN-001-AGREEMENT",
+      "projectId": "KEN-001",
+      "code": "AGREEMENT",
+      "title": "Kenya community agreement - sample",
+      "description": "Unsigned synthetic agreement with delivery, evidence and payment conditions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Agreement"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-agreement-v1.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-11T09:00:00.000Z",
+          "bytes": 2837,
+          "checksum": "d4d1606454ce02c164363fcb84ba8a2ec9ba2305a111bbd15ec2dea86e468017"
+        },
+        {
+          "file": "ken-agreement-v2.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-12T09:00:00.000Z",
+          "bytes": 2838,
+          "checksum": "ccbbbfd164fbc21c4fedaf5d52a9a58c8180323124ce33f7102a1189955620d9"
+        },
+        {
+          "file": "ken-agreement-v3.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-13T09:00:00.000Z",
+          "bytes": 2858,
+          "checksum": "bc2417172e2560c8e452fc4fe8842850281f1a9ccc49a908bb2f6cf73282e8ff"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-REPORT",
+      "projectId": "KEN-001",
+      "code": "REPORT",
+      "title": "Kenya interim report template - sample",
+      "description": "Illustrative report template, with example figures rather than project observations. Does not indicate closure or approval.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Interim report"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-progress-report.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2950,
+          "checksum": "470b2d342345dde807fe89819790c89e36fb0fb226b57ff3ce6c122d365cbfa6"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-BUDGET",
+      "projectId": "KEN-001",
+      "code": "BUDGET",
+      "title": "Kenya activity budget - sample",
+      "description": "Synthetic itemized budget in USD. Each row contains quantity, unit cost and planned amount.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-budget.csv",
+          "mime": "text/csv",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 423,
+          "checksum": "58fc533cfb4b90f9d9992c65eb6297d90db6beff0f025ec66f6611c2e2288865"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-NOTES",
+      "projectId": "KEN-001",
+      "code": "NOTES",
+      "title": "Kenya visit observations - sample",
+      "description": "Readable synthetic field notes and follow-up actions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Field visit"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Granted",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-field-notes.txt",
+          "mime": "text/plain",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 555,
+          "checksum": "ce855eea4e6c17d7602d2fa86d9ad4156a695a768d14c4a6970fad58c3978317"
+        }
+      ],
+      "activity": "A2"
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-DIAGRAM",
+      "projectId": "KEN-001",
+      "code": "DIAGRAM",
+      "title": "Kenya stewardship pathway - illustration",
+      "description": "Original synthetic illustration of a three-stage community activity pathway; not a field photograph.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Coastal stewardship"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Public",
+      "publicationStatus": "Approved",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-stewardship.png",
+          "mime": "image/png",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 41014,
+          "checksum": "18ae57732f666aa9221a3e8c96f3eb788c99432b518c7d184754c46f8e6c060a"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-VECTOR",
+      "projectId": "KEN-001",
+      "code": "VECTOR",
+      "title": "Kenya stewardship pathway - vector source",
+      "description": "Editable original SVG for the synthetic stewardship illustration.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Vector source"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-stewardship.svg",
+          "mime": "image/svg+xml",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 1667,
+          "checksum": "08e4334080237186b90f527ff7029ebf72b7c3f0093200391e7b8f898ab9a91c"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-MINUTES",
+      "projectId": "KEN-001",
+      "code": "MINUTES",
+      "title": "Kenya committee minutes - restricted sample",
+      "description": "Synthetic committee discussion demonstrating restricted document handling.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Committee minutes"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Restricted",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-committee-minutes.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2712,
+          "checksum": "f406f2a0a8ededd63b90e25451d371c67ff7c028de7eb23abb28fcf0a02fd942"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-AGREEMENT",
+      "projectId": "GEO-001",
+      "code": "AGREEMENT",
+      "title": "Georgia community agreement - sample",
+      "description": "Unsigned synthetic agreement with delivery, evidence and payment conditions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Agreement"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-agreement-v1.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2833,
+          "checksum": "e223654533f37a6c20191b00f892711353208f5768da7e9c45a40c64a57d6fa8"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-REPORT",
+      "projectId": "GEO-001",
+      "code": "REPORT",
+      "title": "Georgia final report template - sample",
+      "description": "Illustrative report template, with example figures rather than project observations. Does not indicate closure or approval.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Final report"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-progress-report.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2972,
+          "checksum": "c8026918a4c99f6fc6f9ea02d7a2c5bd99e10fbe203bb3d0dfb15264930ba987"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-BUDGET",
+      "projectId": "GEO-001",
+      "code": "BUDGET",
+      "title": "Georgia activity budget - sample",
+      "description": "Synthetic itemized budget in USD. Each row contains quantity, unit cost and planned amount.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-budget.csv",
+          "mime": "text/csv",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 423,
+          "checksum": "9afdcfe2771833f1457ad633c65a645ceb15641b9366843888286faed5f16823"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-NOTES",
+      "projectId": "GEO-001",
+      "code": "NOTES",
+      "title": "Georgia visit observations - sample",
+      "description": "Readable synthetic field notes and follow-up actions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Field visit"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Granted",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-field-notes.txt",
+          "mime": "text/plain",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 560,
+          "checksum": "9a43e222ada7f849f4bc415c5876dfabb447d49e0dded4647ca6daeba362b742"
+        }
+      ],
+      "activity": "A2"
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-DIAGRAM",
+      "projectId": "GEO-001",
+      "code": "DIAGRAM",
+      "title": "Georgia stewardship pathway - illustration",
+      "description": "Original synthetic illustration of a three-stage community activity pathway; not a field photograph.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Wetland stewardship"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Public",
+      "publicationStatus": "Approved",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-stewardship.png",
+          "mime": "image/png",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 41676,
+          "checksum": "e133d853d2c20254219d3f686799e786f24ca1ed347d7c7ce9c0af76d2a2291e"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-VECTOR",
+      "projectId": "GEO-001",
+      "code": "VECTOR",
+      "title": "Georgia stewardship pathway - vector source",
+      "description": "Editable original SVG for the synthetic stewardship illustration.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Vector source"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-stewardship.svg",
+          "mime": "image/svg+xml",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 1672,
+          "checksum": "4ee44f143d77df9e816b844fdd39f595e8014e6f8838508aff48e0e4e9ac924f"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-MINUTES",
+      "projectId": "GEO-001",
+      "code": "MINUTES",
+      "title": "Georgia committee minutes - restricted sample",
+      "description": "Synthetic committee discussion demonstrating restricted document handling.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Committee minutes"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Restricted",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-committee-minutes.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2712,
+          "checksum": "1e1b600c0b35fcd41fd5bb4beb3ce0ef6dd15ff1ba16a15c4e6fc9fa062d891e"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-NPL-001-AGREEMENT",
+      "projectId": "NPL-001",
+      "code": "AGREEMENT",
+      "title": "Nepal community agreement - sample",
+      "description": "Unsigned synthetic agreement with delivery, evidence and payment conditions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Agreement"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "npl-agreement-v1.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2846,
+          "checksum": "b5f06e875627f83248013a65ce248c8edaecd2fa604277be9de0ce65894cdef1"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-NPL-001-REPORT",
+      "projectId": "NPL-001",
+      "code": "REPORT",
+      "title": "Nepal interim report template - sample",
+      "description": "Illustrative report template, with example figures rather than project observations. Does not indicate closure or approval.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Interim report"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "npl-progress-report.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2962,
+          "checksum": "f0e42e549d7989f2c4abea83fe7a028fc56dab534a0ebfeafcc22eee99faa16e"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-NPL-001-BUDGET",
+      "projectId": "NPL-001",
+      "code": "BUDGET",
+      "title": "Nepal activity budget - sample",
+      "description": "Synthetic itemized budget in USD. Each row contains quantity, unit cost and planned amount.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "npl-budget.csv",
+          "mime": "text/csv",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 423,
+          "checksum": "b7516c315c40af4d4cd888a59fa068920986b6020bf34eb162aeaa92652e251d"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-NPL-001-NOTES",
+      "projectId": "NPL-001",
+      "code": "NOTES",
+      "title": "Nepal visit observations - sample",
+      "description": "Readable synthetic field notes and follow-up actions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Field visit"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Granted",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "npl-field-notes.txt",
+          "mime": "text/plain",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 560,
+          "checksum": "5a7cc656ac963b25f9c4c48cb6ada2850b00a43da16053b9099fccaf7047434e"
+        }
+      ],
+      "activity": "A2"
+    },
+    {
+      "id": "REVIEW-ASSET-NPL-001-DIAGRAM",
+      "projectId": "NPL-001",
+      "code": "DIAGRAM",
+      "title": "Nepal stewardship pathway - illustration",
+      "description": "Original synthetic illustration of a three-stage community activity pathway; not a field photograph.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Mountain resilience"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Nominated",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "npl-stewardship.png",
+          "mime": "image/png",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 39664,
+          "checksum": "160bbe799576834f13db0167e79217d948b890527cb924e0e933f793f6432f62"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-NPL-001-MINUTES",
+      "projectId": "NPL-001",
+      "code": "MINUTES",
+      "title": "Nepal committee minutes - restricted sample",
+      "description": "Synthetic committee discussion demonstrating restricted document handling.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Committee minutes"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Restricted",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "npl-committee-minutes.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2710,
+          "checksum": "44dd66df9100e39d9d56093dcb4d401715baee2e439a015bbd522c3c58c8d8c7"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-PER-001-AGREEMENT",
+      "projectId": "PER-001",
+      "code": "AGREEMENT",
+      "title": "Peru community agreement - sample",
+      "description": "Unsigned synthetic agreement with delivery, evidence and payment conditions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Agreement"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "per-agreement-v1.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2816,
+          "checksum": "e0d936b20eaf006aa66a5b2a41dc9d4baa42a4b6c68fcd4a97512fdbdf967905"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-PER-001-REPORT",
+      "projectId": "PER-001",
+      "code": "REPORT",
+      "title": "Peru final report template - sample",
+      "description": "Illustrative report template, with example figures rather than project observations. Does not indicate closure or approval.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Final report"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "per-progress-report.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2958,
+          "checksum": "a9adb21380d59da9603f0310cf88ea0dbcc80cb770494b2a822165a9fd269e60"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-PER-001-BUDGET",
+      "projectId": "PER-001",
+      "code": "BUDGET",
+      "title": "Peru activity budget - sample",
+      "description": "Synthetic itemized budget in USD. Each row contains quantity, unit cost and planned amount.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "per-budget.csv",
+          "mime": "text/csv",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 425,
+          "checksum": "03f17d99de3c5f88849c868d63013777fbf84329d343e4d2b315251b324e930b"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-PER-001-NOTES",
+      "projectId": "PER-001",
+      "code": "NOTES",
+      "title": "Peru visit observations - sample",
+      "description": "Readable synthetic field notes and follow-up actions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Field visit"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Pending",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "per-field-notes.txt",
+          "mime": "text/plain",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 553,
+          "checksum": "ea5bab8ee33e215065b32f86d9ff74a8eda022d232d92cc5d5aa628a4c845370"
+        }
+      ],
+      "activity": "A2"
+    },
+    {
+      "id": "REVIEW-ASSET-PER-001-DIAGRAM",
+      "projectId": "PER-001",
+      "code": "DIAGRAM",
+      "title": "Peru stewardship pathway - illustration",
+      "description": "Original synthetic illustration of a three-stage community activity pathway; not a field photograph.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Forest stewardship"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "per-stewardship.png",
+          "mime": "image/png",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 39468,
+          "checksum": "a5ee605ddbaf3ddeb25d6536ff82642cf1c922624d6488de3718a87c9ea383b8"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-SEN-001-AGREEMENT",
+      "projectId": "SEN-001",
+      "code": "AGREEMENT",
+      "title": "Senegal community agreement - sample",
+      "description": "Unsigned synthetic agreement with delivery, evidence and payment conditions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Agreement"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "sen-agreement-v1.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2844,
+          "checksum": "7e688fde241ac3a30c9349b81b90e4d51075ce605f7d813d8d0549b6af6983f2"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-SEN-001-REPORT",
+      "projectId": "SEN-001",
+      "code": "REPORT",
+      "title": "Senegal interim report template - sample",
+      "description": "Illustrative report template, with example figures rather than project observations. Does not indicate closure or approval.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Interim report"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "sen-progress-report.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2967,
+          "checksum": "c516b4955c155022c1305ec82777826e87a76ac70564dd3f987f83b558954e5e"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-SEN-001-BUDGET",
+      "projectId": "SEN-001",
+      "code": "BUDGET",
+      "title": "Senegal activity budget - sample",
+      "description": "Synthetic itemized budget in USD. Each row contains quantity, unit cost and planned amount.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "sen-budget.csv",
+          "mime": "text/csv",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 423,
+          "checksum": "fee86016949d98126684d96dd8e28a9e59308e3df6488d24f216c512785af6e9"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-SEN-001-NOTES",
+      "projectId": "SEN-001",
+      "code": "NOTES",
+      "title": "Senegal visit observations - sample",
+      "description": "Readable synthetic field notes and follow-up actions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Field visit"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Pending",
+      "consent": "Granted",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "sen-field-notes.txt",
+          "mime": "text/plain",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 562,
+          "checksum": "b33a8284265645ddf7766581a0810187a768f42a56c710d2ebf23be8f72cc739"
+        }
+      ],
+      "activity": "A2"
+    },
+    {
+      "id": "REVIEW-ASSET-SEN-001-DIAGRAM",
+      "projectId": "SEN-001",
+      "code": "DIAGRAM",
+      "title": "Senegal stewardship pathway - illustration",
+      "description": "Original synthetic illustration of a three-stage community activity pathway; not a field photograph.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Dryland resilience"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "sen-stewardship.png",
+          "mime": "image/png",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 40908,
+          "checksum": "99fbfa891af1a17ea2bfb4d88b76e5b58d3f7d2f7c8944ac579fdca35e1d3fde"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-FJI-001-AGREEMENT",
+      "projectId": "FJI-001",
+      "code": "AGREEMENT",
+      "title": "Fiji community agreement - sample",
+      "description": "Unsigned synthetic agreement with delivery, evidence and payment conditions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Agreement"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "fji-agreement-v1.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2826,
+          "checksum": "8b4ec093037e0f3483e7572d110b48c3e842eb46ca97a388093e82e416167738"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-FJI-001-REPORT",
+      "projectId": "FJI-001",
+      "code": "REPORT",
+      "title": "Fiji final report template - sample",
+      "description": "Illustrative report template, with example figures rather than project observations. Does not indicate closure or approval.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Final report"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "fji-progress-report.pdf",
+          "mime": "application/pdf",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 2955,
+          "checksum": "9a482554368a45e2e42ca34c6249031a9c8be630c41dc869e2d188e2b3c63bd1"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-FJI-001-BUDGET",
+      "projectId": "FJI-001",
+      "code": "BUDGET",
+      "title": "Fiji activity budget - sample",
+      "description": "Synthetic itemized budget in USD. Each row contains quantity, unit cost and planned amount.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "fji-budget.csv",
+          "mime": "text/csv",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 423,
+          "checksum": "605a4b522b54487f4f6ff65fa14e9a55a1791c0fbe883334af5d4fd7d8add24a"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-FJI-001-NOTES",
+      "projectId": "FJI-001",
+      "code": "NOTES",
+      "title": "Fiji visit observations - sample",
+      "description": "Readable synthetic field notes and follow-up actions.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Field visit"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Granted",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "fji-field-notes.txt",
+          "mime": "text/plain",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 556,
+          "checksum": "915316c0015bfdd8a9b41083bbd65daf6fcbbc43bbfbe047da15732c8d2ee3a8"
+        }
+      ],
+      "activity": "A2"
+    },
+    {
+      "id": "REVIEW-ASSET-FJI-001-DIAGRAM",
+      "projectId": "FJI-001",
+      "code": "DIAGRAM",
+      "title": "Fiji stewardship pathway - illustration",
+      "description": "Original synthetic illustration of a three-stage community activity pathway; not a field photograph.",
+      "kind": "Image",
+      "tags": [
+        "Synthetic sample",
+        "Illustration",
+        "Island stewardship"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "fji-stewardship.png",
+          "mime": "image/png",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 39296,
+          "checksum": "43e21b1d7c0ac63d6622f7dc27b1970a760c2ed62c5fc41f0ca21279b08b1902"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-AUDIO",
+      "projectId": "KEN-001",
+      "code": "AUDIO",
+      "title": "KEN synthetic listening sample",
+      "description": "Four-second synthesized musical cue for audio playback review. This is not a field recording.",
+      "kind": "Audio",
+      "tags": [
+        "Synthetic sample",
+        "Audio"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Public",
+      "publicationStatus": "Approved",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-synthetic-audio.wav",
+          "mime": "audio/wav",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 128044,
+          "checksum": "1082427bd92b3d4753d69524667385e2d08ce52e0974b3e75ac3fbccc2285fd3"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-FJI-001-AUDIO",
+      "projectId": "FJI-001",
+      "code": "AUDIO",
+      "title": "FJI synthetic listening sample",
+      "description": "Four-second synthesized musical cue for audio playback review. This is not a field recording.",
+      "kind": "Audio",
+      "tags": [
+        "Synthetic sample",
+        "Audio"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "fji-synthetic-audio.wav",
+          "mime": "audio/wav",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 128044,
+          "checksum": "1082427bd92b3d4753d69524667385e2d08ce52e0974b3e75ac3fbccc2285fd3"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-VIDEO",
+      "projectId": "KEN-001",
+      "code": "VIDEO",
+      "title": "Kenya activity pathway - synthetic video",
+      "description": "Four-second animated diagram with a synthetic musical cue. No real sites or people are depicted.",
+      "kind": "Video",
+      "tags": [
+        "Synthetic sample",
+        "Video"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Public",
+      "publicationStatus": "Approved",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-synthetic-video.mp4",
+          "mime": "video/mp4",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 99314,
+          "checksum": "41db31c8843f318cccadcfc742be9e9e7ef73dd85c2a670c60e7d331f78de2f0"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-WORKBOOK",
+      "projectId": "KEN-001",
+      "code": "WORKBOOK",
+      "title": "KEN activity budget workbook - sample",
+      "description": "Synthetic USD activity budget with editable quantities, unit costs and formula totals.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget",
+        "Workbook"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "ken-budget.xlsx",
+          "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 4476,
+          "checksum": "7b4bbd5c37f515b4acddc9650099392e3bdb7d591ac349430c754847c1c088df"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-WORKBOOK",
+      "projectId": "GEO-001",
+      "code": "WORKBOOK",
+      "title": "GEO activity budget workbook - sample",
+      "description": "Synthetic USD activity budget with editable quantities, unit costs and formula totals.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Budget",
+        "Workbook"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Cleared",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "Available",
+      "sourceUrl": "",
+      "files": [
+        {
+          "file": "geo-budget.xlsx",
+          "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "at": "2026-10-15T09:00:00.000Z",
+          "bytes": 4494,
+          "checksum": "9ddbb319dd09718eb2dfaee82388e8d70ffee2605dfd00c30855193a1f5ecaa4"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-ASSET-KEN-001-MISSING",
+      "projectId": "KEN-001",
+      "code": "MISSING",
+      "title": "Unretrieved signed agreement - missing sample",
+      "description": "Synthetic missing-original scenario. No original bytes are supplied.",
+      "kind": "Document",
+      "tags": [
+        "Synthetic sample",
+        "Missing"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Pending",
+      "consent": "Not required",
+      "classification": "Restricted",
+      "publicationStatus": "Internal",
+      "availability": "Missing",
+      "sourceUrl": "",
+      "files": []
+    },
+    {
+      "id": "REVIEW-ASSET-GEO-001-EXTERNAL",
+      "projectId": "GEO-001",
+      "code": "EXTERNAL",
+      "title": "Grant templates - retained local reference",
+      "description": "Reference to the retained local templates page; no external file is impersonated.",
+      "kind": "Link",
+      "tags": [
+        "Synthetic sample",
+        "External"
+      ],
+      "credit": "SGP review dataset - original synthetic material",
+      "rights": "Pending",
+      "consent": "Not required",
+      "classification": "Internal",
+      "publicationStatus": "Internal",
+      "availability": "External",
+      "sourceUrl": "/help/templates",
+      "files": []
+    }
+  ]
+}

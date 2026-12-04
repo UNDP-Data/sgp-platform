@@ -1,0 +1,40 @@
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowDownToLine, Check, FileText } from 'lucide-react';
+import type { Application, Asset, Bootstrap, Project } from '../shared/model';
+import { DOCUMENT_TYPES, INTAKE_CHANNELS, documentType, requiredDocuments, typeOf } from '../shared/documents';
+import { can } from '../shared/policy';
+import { download, useAction } from './api';
+import { Badge, Button, Empty, ErrorMessage, Field, Modal, SectionTitle, date } from './ui';
+
+/** The documents of a grant: each with its type and where it came from, the documents the stage requires, and duplicates waiting for review. */
+export function GrantDocuments({ project: p, origin, assets, data, refresh, action }: { project: Project; origin?: Application; assets: Asset[]; data: Bootstrap; refresh: () => Promise<void>; action?: ReactNode }) {
+  const [editing, setEditing] = useState<Asset | null>(null), [showReplaced, setShowReplaced] = useState(false); const { run, busy, error, setError } = useAction(refresh);
+  const required = requiredDocuments(p, assets); const missing = required.filter(r => !r.assetId);
+  const replaced = (a: Asset) => assets.find(next => next.supersedesId === a.id); const hidden = (a: Asset) => Boolean(replaced(a)) || a.intake?.resolution === 'Duplicate';
+  const rows = assets.filter(a => showReplaced || !hidden(a)); const duplicates = assets.filter(a => a.intake?.duplicateOf && !a.intake.resolution);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!editing) return; const f = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    const body: Record<string, unknown> = { expectedVersion: editing.version, docType: f.docType, documentDate: f.documentDate, supersedesId: f.supersedesId, description: f.description };
+    if (f.channel && (f.channel !== (editing.intake?.channel || editing.sourceChannel || 'Upload') || f.sender !== (editing.intake?.sender || '') || f.receivedAt !== (editing.intake?.receivedAt || ''))) body.intake = { channel: f.channel, sender: f.sender, receivedAt: f.receivedAt, note: f.intakeNote };
+    if (await run(`/assets/${editing.id}`, 'PATCH', body)) setEditing(null);
+  }
+  return <section className="record-section record-documents"><SectionTitle title="Documents & media" action={action}/><ErrorMessage error={editing ? '' : error}/>
+    {duplicates.map(a => { const twin = assets.find(x => x.id === a.intake!.duplicateOf); return <div className="step-note attention" key={a.id}><strong>{a.name} is the same file as {twin?.name || 'a document already held'}</strong><p>{a.intake!.channel !== 'Upload' ? `Received through ${a.intake!.channel}${a.intake!.sender ? ` from ${a.intake!.sender}` : ''}. ` : ''}Keep it as a separate document, or mark it as a duplicate so it leaves the list.</p>{can(data.account, 'file.edit', a) && <div className="row"><Button variant="secondary" disabled={busy} onClick={() => void run(`/assets/${a.id}`, 'PATCH', { expectedVersion: a.version, intakeResolution: 'Duplicate' })}>Mark as duplicate</Button><Button variant="ghost" disabled={busy} onClick={() => void run(`/assets/${a.id}`, 'PATCH', { expectedVersion: a.version, intakeResolution: 'Kept' })}>Keep both</Button></div>}</div>; })}
+    <div className="step-block required-documents"><h3>Required documents</h3><ul className="check-list">{required.map(r => <li key={`${r.stage}:${r.type}`} data-met={Boolean(r.assetId)}><span className="step-mark" aria-hidden="true">{r.assetId ? <Check size={13} strokeWidth={3}/> : ''}</span><span>{r.label}</span><small>{r.stage}. {r.assetName ? <>{r.assetName}{r.inferred ? ' (type read from the file name; confirm it)' : ''}</> : 'Missing'}</small></li>)}</ul>
+      <p className="muted step-hint">{missing.length ? `${missing.length} of ${required.length} still to add.` : 'All held.'} The required list is a sample until the official checklist per stage is supplied.</p></div>
+    {rows.length ? <div className="table-wrap" role="region" aria-label="Documents & media table" tabIndex={0}><table className="table"><thead><tr><th>File</th><th>Type</th><th>Sharing</th><th>Added</th><th/></tr></thead><tbody>{rows.map(a => { const type = typeOf(a); const next = replaced(a); const earlier = assets.find(x => x.id === a.supersedesId); return <tr key={a.id} data-replaced={Boolean(next) || undefined}>
+      <td><div className="row"><FileText size={18}/><div><a className="text-link" href={`/core/documents?asset=${encodeURIComponent(a.id)}`}><strong>{a.name}</strong></a><small>{a.projectId === origin?.id ? 'Application · ' : ''}{a.credit || a.description}{a.intake && a.intake.channel !== 'Upload' ? ` · received through ${a.intake.channel}${a.intake.sender ? ` from ${a.intake.sender}` : ''}` : ''}</small>{earlier && <small className="block">Replaces {earlier.name}</small>}{next && <small className="block">Replaced by {next.name}</small>}{a.intake?.resolution === 'Duplicate' && <small className="block">Marked as a duplicate</small>}</div></div></td>
+      <td>{documentType(type.key)?.label}{type.inferred && <small className="block muted">Not yet confirmed</small>}{a.documentDate && <small className="block muted">Dated {date(a.documentDate)}</small>}</td>
+      <td><Badge>{a.publicationStatus === 'Internal' ? a.classification : a.publicationStatus}</Badge></td><td>{date(a.createdAt)}{a.scan && <small className="block muted">Scan: {a.scan.status.toLowerCase()}</small>}</td>
+      <td><div className="row">{can(data.account, 'file.edit', a) && <Button variant="ghost" onClick={() => { setError(''); setEditing(a); }}>Details</Button>}{a.availability === 'Available' ? <Button variant="ghost" onClick={() => void download(`/assets/${a.id}/download`, a.name).catch(e => setError(e.message))}><ArrowDownToLine size={16}/>Download</Button> : <Badge>{a.availability}</Badge>}</div></td></tr>; })}</tbody></table></div> : <Empty title="No documents yet" description="Add the agreement, activity evidence or project media."/>}
+    {assets.some(hidden) && <label className="check-field"><input type="checkbox" checked={showReplaced} onChange={e => setShowReplaced(e.target.checked)}/>Show replaced documents and duplicates</label>}
+    {editing && <Modal className="record-modal" title="Document details" onClose={() => setEditing(null)}><form className="stack" onSubmit={save}>
+      <p className="muted">{editing.name}</p>
+      <div className="field-grid"><Field label="Document type"><select name="docType" defaultValue={editing.docType || typeOf(editing).key}>{DOCUMENT_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}</select></Field><Field label="Document date"><input type="date" name="documentDate" defaultValue={editing.documentDate || ''}/></Field></div>
+      <Field label="Description"><input name="description" defaultValue={editing.description}/></Field>
+      <Field label="Replaces" hint="The earlier document stays on record and leaves the current list."><select name="supersedesId" defaultValue={editing.supersedesId || ''}><option value="">Nothing</option>{assets.filter(a => a.id !== editing.id && a.projectId === editing.projectId).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
+      <div className="field-grid"><Field label="Received through"><select name="channel" defaultValue={editing.intake?.channel || ((INTAKE_CHANNELS as readonly string[]).includes(editing.sourceChannel) ? editing.sourceChannel : 'Upload')}>{INTAKE_CHANNELS.map(c => <option key={c}>{c}</option>)}</select></Field><Field label="Received on"><input type="date" name="receivedAt" defaultValue={editing.intake?.receivedAt || ''}/></Field></div>
+      <Field label="Sent by" hint="Needed when the document came by WhatsApp, email or in person."><input name="sender" defaultValue={editing.intake?.sender || ''}/></Field><Field label="Intake note"><input name="intakeNote" defaultValue={editing.intake?.note || ''}/></Field>
+      <ErrorMessage error={error}/><Button disabled={busy}>Save</Button></form></Modal>}
+  </section>;
+}

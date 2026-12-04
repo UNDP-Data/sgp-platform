@@ -27,10 +27,10 @@ function stop(code = 0) {
 
 process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
-start(process.execPath, ["--import", "tsx", "server/index.ts"], "backend");
+start(process.execPath, ["--import", "tsx", "rebuild/server/index.ts"], "backend");
 const frontend = spawn(process.execPath, ["./node_modules/vite/bin/vite.js", "--host", "127.0.0.1"], {
   stdio: "inherit",
-  env: { ...process.env, VITE_SGP_BACKEND_ENABLED: "true" }
+  env: { ...process.env, VITE_SGP_BACKEND_ENABLED: "false" }
 });
 frontend.on("exit", (code, signal) => {
   if (signal || code === 0) return;

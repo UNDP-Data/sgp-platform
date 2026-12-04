@@ -1,0 +1,21 @@
+/* Scope and task navigation are separate: one context, a small set of work areas. */
+.workspace-context{padding:20px 4px 24px}
+.workspace-context>button{width:100%;padding:12px 10px;text-align:left;background:#203441;border:1px solid #3b4c59;border-radius:6px;color:#fff;cursor:pointer}
+.workspace-context .scope-kind{display:block;color:#b8c8d8;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.workspace-context strong{display:flex;align-items:center;color:#fff;font-size:12px;line-height:1.5}
+.workspace-context strong>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-context strong svg{flex-shrink:0}
+.scope-picker{display:grid;gap:20px}
+.scope-picker h2{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.scope-picker section>button{display:flex;gap:16px;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:12px 10px;background:white;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}
+.scope-picker section>button:hover,.scope-picker section>button[aria-pressed=true]{background:var(--selected);color:#2943a5}
+.scope-selected{font-size:11px;color:#2943a5}
+.workspace-search-section h2{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:20px 0 6px}
+.workspace-search-section>a{display:flex;padding:14px 8px;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.workspace-search-section>a>div{flex:1;min-width:0}
+.workspace-search-section strong,.workspace-search-section small{display:block}
+.workspace-search-section strong{font-size:14px;color:var(--ink)}
+.workspace-search-section small{font-size:12px;color:var(--muted);margin-top:3px}
+.operations-summary{margin-top:24px}
+.work-list{max-height:640px;overflow:auto}
+@media(max-width:760px){.workspace-context{padding-top:16px}.breadcrumb{max-width:48vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.breadcrumb-scope{max-width:24vw;overflow:hidden;text-overflow:ellipsis}.work-list{max-height:none}}

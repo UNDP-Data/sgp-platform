@@ -1,0 +1,35 @@
+/* Shared Core motion. Opacity/transform carry movement; layout and data remain authoritative. */
+:root{view-transition-name:none;--motion-fast:130ms;--motion-standard:200ms;--motion-ease:cubic-bezier(.2,.8,.2,1)}
+.core-app .main-content{view-transition-name:core-content}
+.public-updates>main{view-transition-name:core-content}
+::view-transition-group(core-content){animation-duration:200ms;animation-timing-function:var(--motion-ease)}
+::view-transition-old(core-content){animation:core-leave 130ms ease-in both}
+::view-transition-new(core-content){animation:core-arrive 200ms var(--motion-ease) both}
+::view-transition-group(root){animation-duration:200ms}
+@keyframes core-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes core-leave{from{opacity:1}to{opacity:0}}
+@keyframes core-dialog-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes core-overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes core-popover-in{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.core-app :is(.dashboard,.workspace-view,.empty,.inline-error),.public-updates .publication-article{animation:core-arrive var(--motion-standard) var(--motion-ease) both}
+.modal[open]{animation:core-dialog-in var(--motion-standard) var(--motion-ease) both}
+.modal[open]::backdrop{animation:core-overlay-in var(--motion-standard) ease both;transition:background var(--motion-fast) ease}
+.modal[data-closing=true]::backdrop{background:transparent}
+.core-app :is(.account-popover,.notifications-popover){transform-origin:top right;animation:core-popover-in var(--motion-standard) var(--motion-ease) both}
+.core-app [data-motion-state=closing]{animation:core-leave var(--motion-fast) ease-in both;pointer-events:none}
+.core-app .nav-scrim{animation:core-overlay-in var(--motion-standard) ease both}
+.core-app .sidebar{transition:transform 240ms var(--motion-ease)}
+:where(.core-app,.public-updates) :is(.button,.icon-button,.text-link,.dashboard-destination,.publication-row,.asset-card,.public-card,.public-update-grid>button){transition:background-color var(--motion-fast) ease,color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,transform var(--motion-fast) var(--motion-ease)}
+:where(.core-app,.public-updates) :is(.button,.icon-button):active:not(:disabled){transform:scale(.97)}
+:where(.core-app,.public-updates) :is(input,textarea,select){transition:border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease,background-color var(--motion-fast) ease}
+.core-app :is(.sidebar a,.area-nav a,.record-tabs button,.badge,.scope-picker button){transition:background-color var(--motion-standard) ease,color var(--motion-standard) ease,border-color var(--motion-standard) ease}
+.core-app :is(.progress-line>span,progress){transition:width 300ms var(--motion-ease)}
+.core-app :is(.dashboard-destination,.dashboard-country-list>a,.dashboard-record-list>a,.row-link,.text-link)>svg:last-child{transition:transform var(--motion-standard) var(--motion-ease)}
+@media(hover:hover){
+.core-app :is(.dashboard-destination,.dashboard-country-list>a,.dashboard-record-list>a,.row-link,.text-link):hover>svg:last-child{transform:translateX(3px)}
+:where(.core-app,.public-updates) :is(.asset-card,.public-card,.public-update-grid>button):hover{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+:where(.core-app,.public-updates,.modal) *, .modal, .modal::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}

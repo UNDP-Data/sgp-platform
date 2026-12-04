@@ -1,0 +1,8 @@
+import {useEffect,useMemo,useState} from 'react';
+import {geoNaturalEarth1,geoPath} from 'd3';
+export function CountryMap({countries,selected,onSelect}:{countries:{code:string;name:string;count:number}[];selected:string;onSelect:(code:string)=>void}){
+ const [features,setFeatures]=useState<any[]>([]);
+ useEffect(()=>{fetch(`${import.meta.env.BASE_URL}generated/portfolio/geo/world-countries.geojson`).then(r=>r.json()).then(j=>setFeatures(j.features)).catch(()=>setFeatures([]));},[]);
+ const path=useMemo(()=>geoPath(geoNaturalEarth1().scale(110).translate([360,195])),[]);
+ return <div className="country-map"><svg viewBox="0 0 720 380" role="group" aria-label="Projects by country"><title>Projects by country. Select an assigned country to filter.</title>{features.map(f=>{const country=countries.find(c=>c.code===f.properties.iso3);return <path key={f.properties.iso3} d={path(f)||''} fill={country?selected===country.code?'#173f36':'#729a80':'#e5e9e0'} stroke="#fbfcf8" strokeWidth={0.6} tabIndex={country?0:undefined} role={country?'button':undefined} aria-label={country?`${country.name}: ${country.count} grants`:undefined} onClick={()=>country&&onSelect(selected===country.code?'':country.code)} onKeyDown={e=>{if(country&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSelect(selected===country.code?'':country.code);}}}><title>{f.properties.name}{country?`: ${country.count} grants`:''}</title></path>;})}</svg><div className="map-legend">{countries.map(c=><button key={c.code} className={selected===c.code?'selected':''} onClick={()=>onSelect(selected===c.code?'':c.code)}><span/>{c.name}<strong>{c.count}</strong></button>)}</div></div>;
+}

@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.local
+test-results
+rebuild/test-results
+rebuild/design
+rebuild/testing/*-2026-10-22
+docs.zip
+SGP_UNDP_Integrated_GMS_Build_Package
+SGP_Rebuild_Handover
+*.tsbuildinfo

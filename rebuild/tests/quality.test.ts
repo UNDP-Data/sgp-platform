@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest';
+import {createFixtures} from '../shared/fixtures';
+import {qualityFindings,resolveQualityFinding} from '../server/quality';
+describe('quality review',()=>{
+ it('keeps zero as data and scopes findings before lookup',()=>{const s=createFixtures(),a=s.accounts.find(a=>a.id==='amina')!;const f=qualityFindings(s,a);expect(f.every(f=>f.countryCode==='KEN')).toBe(true);expect(f.some(f=>f.field.startsWith('indicator:'))).toBe(false);expect(()=>resolveQualityFinding(s,a,{id:'GEO-001:location'})).toThrow('not found');});
+ it('records explanation without changing source values; changed source reopens the finding',()=>{const s=createFixtures(),a=s.accounts.find(a=>a.id==='amina')!;const f=qualityFindings(s,a).find(f=>f.field==='finance')!;const before=structuredClone(s.projects.find(p=>p.id===f.recordId)!.finance);resolveQualityFinding(s,a,{id:f.id,expectedVersion:f.version,fingerprint:f.fingerprint,decision:'Follow-up',note:'Source owner will refresh the feed.'});expect(qualityFindings(s,a).find(x=>x.id===f.id)!.disposition?.note).toContain('Source owner');expect(s.projects.find(p=>p.id===f.recordId)!.finance).toEqual(before);s.projects.find(p=>p.id===f.recordId)!.finance.asOf='2026-10-21';expect(qualityFindings(s,a).find(x=>x.id===f.id)!.disposition).toBeNull();});
+ it('blocks viewer disposition and stale decisions',()=>{const s=createFixtures(),a=s.accounts.find(a=>a.id==='amina')!,v=s.accounts.find(a=>a.id==='viewer')!;const f=qualityFindings(s,a)[0];expect(()=>resolveQualityFinding(s,v,{id:f.id})).toThrow('Editing access');expect(()=>resolveQualityFinding(s,a,{id:f.id,expectedVersion:0,fingerprint:f.fingerprint,decision:'Confirmed',note:'Checked'})).toThrow('changed');});
+});
